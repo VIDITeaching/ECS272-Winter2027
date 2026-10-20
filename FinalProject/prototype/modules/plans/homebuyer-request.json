@@ -1,0 +1,150 @@
+{
+  "meta": {
+    "pieces": "housing",
+    "rules": "default",
+    "audience": "homebuyer",
+    "freedom": "parameterize",
+    "request": "I only care about older homes built before 1950, and I have two kids",
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "generated_at": "2026-10-20T10:03:40.261Z",
+    "usage": {
+      "input": 20364,
+      "output": 3097
+    }
+  },
+  "goal": "Help a parent of two who wants a pre-1950 home see which city gets them a three-bedroom family home with more space for their money.",
+  "throughline": "Among older homes, San Francisco gives you more space per dollar and has far more three-bedroom family homes than New York, where older homes that size are rare and very expensive.",
+  "steps": [
+    {
+      "title": "Older homes: what a square foot costs",
+      "narrative": "This chart shows only homes built before 1950. Each tick is one listing, New York on the left and San Francisco on the right, placed by what one square foot costs. A typical older home in New York runs about $1,100 per square foot. In San Francisco it's closer to $750. Keep in mind this is a small sample of about 220 older listings, not the whole market, but the gap is hard to miss.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "city-ticks",
+          "params": {
+            "y": "price_per_sqft"
+          }
+        }
+      ],
+      "view": {
+        "city": "both",
+        "yearRange": [
+          1880,
+          1949
+        ]
+      }
+    },
+    {
+      "title": "Same budget, more room in SF",
+      "narrative": "Now look at home size. Each dot is one older home, and the further right it sits, the bigger it is. The typical older home in either city lists for about $1 million. But in San Francisco that buys about 1,500 square feet, while in New York it's closer to 1,050. For a family of four, that difference is roughly an extra bedroom's worth of space.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "dodge",
+          "params": {
+            "x": "sqft"
+          }
+        }
+      ],
+      "view": {
+        "city": "both",
+        "yearRange": [
+          1880,
+          1949
+        ]
+      }
+    },
+    {
+      "title": "Can you find room for two kids?",
+      "narrative": "If you want a bedroom for each child, you're probably looking for three bedrooms or more. Each square is one older home, with New York above the line and San Francisco below. Of the roughly 85 older New York listings, only about 10 have three or more bedrooms, and most are studios, one- or two-bedrooms. San Francisco has about 75 older homes with three or more bedrooms, so you'll have much more to choose from there.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "waffle",
+          "params": {
+            "field": "beds"
+          }
+        }
+      ],
+      "view": {
+        "city": "both",
+        "yearRange": [
+          1880,
+          1949
+        ]
+      }
+    },
+    {
+      "title": "What a family-sized older home costs",
+      "narrative": "Each dot here is one older home, with size along the bottom and price going up. Go right to the bigger homes and you'll see the trade-off clearly. Older San Francisco homes with three or more bedrooms typically list for about $1.4 million. The handful in New York are much larger brownstone-style homes, typically around $7 million. If you want an older family home on a normal budget, San Francisco is the more realistic city.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "scatter",
+          "params": {
+            "x": "sqft",
+            "y": "price"
+          }
+        }
+      ],
+      "view": {
+        "city": "both",
+        "yearRange": [
+          1880,
+          1949
+        ]
+      }
+    },
+    {
+      "title": "Your takeaway, and your turn",
+      "narrative": "The bottom line: if you want an older home with room for two kids, San Francisco gives you more space for your money and many more three-bedroom options. In New York, older homes that size are rare and very expensive. This line shows how cost per square foot changes with the year a home was built. Older homes are cheaper per square foot than newer ones in both cities, and the difference is biggest in New York. The year built doesn't cause the price, but it's a useful thing to look for when you search.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "trend",
+          "params": {
+            "y": "price_per_sqft",
+            "window": 25
+          }
+        }
+      ],
+      "view": {
+        "city": "both",
+        "yearRange": [
+          1880,
+          1949
+        ]
+      },
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Drag the year slider out past 1950 to see how much more newer homes cost, especially in New York. Then switch between SF only and NY only to look at each city on its own."
+    }
+  ],
+  "omitted": [
+    {
+      "ref": "splom",
+      "why": "Too dense for a non-technical reader, and not allowed for this audience."
+    },
+    {
+      "ref": "decision-tree",
+      "why": "Machine learning; the reader asked to avoid it."
+    },
+    {
+      "ref": "tree-performance",
+      "why": "Machine learning; not relevant to buying a home."
+    },
+    {
+      "ref": "models",
+      "why": "Machine learning; not relevant to buying a home."
+    },
+    {
+      "ref": "heatmap",
+      "why": "Shows one city at a time and needs a side-by-side grid. The waffle already answers the layout question more simply."
+    }
+  ],
+  "rationale": "The reader is a non-technical parent who only wants pre-1950 homes and needs space for two kids. So every chart except the last opens filtered to homes built 1880–1949, and the bedroom step focuses on three or more bedrooms. The story starts with one easy comparison (cost per square foot), then moves to size for the same budget, then to whether family layouts exist at all, then to what those homes cost. It ends with the takeaway and a view across build years that the reader can explore. Jargon like 'correlation' and 'moving average' is left out, numbers are rounded, the small-sample caveat comes in step one, and the trend line is described without claiming cause."
+}

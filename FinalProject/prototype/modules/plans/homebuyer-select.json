@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "pieces": "housing",
+    "rules": "default",
+    "audience": "homebuyer",
+    "freedom": "select",
+    "request": "",
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "generated_at": "2026-10-20T10:00:29.569Z",
+    "usage": {
+      "input": 16278,
+      "output": 2675
+    }
+  },
+  "goal": "Help a first-time buyer choosing between San Francisco and New York see, in plain terms, where their money buys more space, which family layouts are realistic, and how a home's age changes the price.",
+  "throughline": "In these listings, your money generally buys a bigger home with more bedrooms in San Francisco than in New York, and the gap is largest for newer homes.",
+  "steps": [
+    {
+      "title": "Where do you get more room?",
+      "narrative": "Each dot here is one home, placed by its size. One note first: this is a sample of about 500 listings, not the whole market, so use it to get your bearings, not as a final answer. Even so, the pattern is clear: a typical San Francisco home here is about 1,450 square feet, while a typical New York home is about 1,050. If space for your family matters, San Francisco starts out ahead.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "dodge"
+        }
+      ]
+    },
+    {
+      "title": "Can you find a 3-bedroom?",
+      "narrative": "Each square is one home, grouped by number of bedrooms, with New York on top and San Francisco below. Nearly half the San Francisco homes have 3 or more bedrooms, compared with only about 1 in 6 in New York, where 1- and 2-bedrooms are the norm. If you need a room for each child, you'll have far more choices in San Francisco.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "waffle"
+        }
+      ]
+    },
+    {
+      "title": "Older or newer: what's the price of a new build?",
+      "narrative": "This line shows the typical price per square foot depending on when the home was built, for each city. In New York, homes built since 2000 average about $2,000 per square foot, compared with about $1,100 for homes built before 1950. San Francisco changes much less, from about $750 to about $930. So in New York, choosing an older building is one of your biggest ways to save. This shows a pattern, not the reason behind it.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "trend"
+        }
+      ]
+    },
+    {
+      "title": "Your turn: look for the homes that fit you",
+      "narrative": "Here's the main point: in these listings, a typical home costs about $1 million in San Francisco and about $1.6 million in New York, and San Francisco space averages under $800 per square foot versus about $1,400 in New York. In general, you get more room and more bedrooms for less money in San Francisco. Every dot is a home, so hover over one to see its details.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "scatter"
+        }
+      ],
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Switch between 'SF only' and 'NY only' to see each city by itself, then drag the year slider to compare older homes (say, before 1950) with newer ones (2000 and later) and see how the prices shift."
+    }
+  ],
+  "omitted": [
+    {
+      "ref": "splom",
+      "why": "Too crowded for a non-technical reader, and not allowed for this audience."
+    },
+    {
+      "ref": "decision-tree",
+      "why": "Machine learning content the buyer asked to avoid."
+    },
+    {
+      "ref": "tree-performance",
+      "why": "Technical model accuracy that doesn't help with a buying decision."
+    },
+    {
+      "ref": "models",
+      "why": "Comparing models is irrelevant to choosing a home."
+    },
+    {
+      "ref": "city-ticks",
+      "why": "By default it shows elevation, which has little to do with space or price for this buyer."
+    },
+    {
+      "ref": "heatmap",
+      "why": "Shows one city at a time and needs a side-by-side pair to compare; the waffle already answers the layout question more simply."
+    }
+  ],
+  "rationale": "The buyer feels overwhelmed and wants practical answers, so every slide answers one of the questions they asked (space, layouts, old vs new) and supports one claim: San Francisco gives more home for the money in this sample. The story starts with a single easy-to-read size comparison, moves to layouts with an intuitive waffle chart, then to age and price, and ends with a takeaway plus an exploration chart they can filter by city and year. All machine learning and dense charts are left out. The language is warm, second person, and uses rounded numbers. The sample caveat appears once, early, and the trend slide avoids claiming that age causes price."
+}

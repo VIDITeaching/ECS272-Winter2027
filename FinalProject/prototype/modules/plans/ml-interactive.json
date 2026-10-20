@@ -1,0 +1,136 @@
+{
+  "meta": {
+    "pieces": "housing",
+    "rules": "interactive-presentation",
+    "audience": "ml-instructor",
+    "freedom": "parameterize",
+    "request": "",
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "generated_at": "2026-10-20T10:01:46.727Z",
+    "usage": {
+      "input": 25995,
+      "output": 2905
+    }
+  },
+  "goal": "Give an ML instructor a lecture-ready, reader-driven sequence that moves from raw features to visible class separation (SF vs NY) to a decision tree and a model comparison.",
+  "throughline": "A classifier can only exploit the class separation we can already see in the features: elevation and price per sqft separate SF from NY, and the decision tree learns exactly those splits.",
+  "steps": [
+    {
+      "title": "Our features, our two classes",
+      "narrative": "We have 492 labelled examples: 268 SF homes and 224 NY homes, each with numeric features. Before any model, we look at every feature pair at once and ask which panels show the two colors pulling apart.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "splom",
+          "params": {
+            "dimensions": [
+              "beds",
+              "price",
+              "year_built",
+              "sqft",
+              "elevation",
+              "price_per_sqft"
+            ]
+          }
+        }
+      ],
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Which feature panels keep the two colors most clearly apart? Switch to SF only, then NY only: which feature's range shrinks the most?"
+    },
+    {
+      "title": "Feature usefulness: one variable at a time",
+      "narrative": "On the left, elevation: no NY home sits above 73 ft, while 93 of 268 SF homes do. On the right, price per sqft: NY's median is $1,416 versus SF's $768.5. Can you find a single threshold on either feature that classifies most of the homes correctly?",
+      "layout": "side-by-side",
+      "pieces": [
+        {
+          "ref": "city-ticks",
+          "params": {
+            "y": "elevation"
+          }
+        },
+        {
+          "ref": "dodge",
+          "params": {
+            "x": "price_per_sqft"
+          }
+        }
+      ],
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Move the crosshair to about 73 ft: what lies above it? Then set yearRange to 2000–2016. Does elevation still separate the cities? (Post-2000 SF median drops to 9 ft, next to NY's 10 ft.)"
+    },
+    {
+      "title": "Drawing a decision boundary by hand",
+      "narrative": "We combine the two features. Above 73 ft every home is in SF; below it, a price-per-sqft cut near $1,072 leaves 162 NY versus 35 SF homes on the high side. Where would you draw axis-parallel lines to separate the classes, and which points would you still misclassify?",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "scatter",
+          "params": {
+            "x": "elevation",
+            "y": "price_per_sqft"
+          }
+        }
+      ],
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Sketch one vertical line and one horizontal line. Then narrow yearRange to recent construction: does your boundary still hold, or do the classes overlap more?"
+    },
+    {
+      "title": "The decision tree learns the same splits",
+      "narrative": "A decision tree chooses axis-parallel splits greedily. Elevation is its root split, the same feature we found by eye. How do its accuracy and confusion matrix compare with our two-line boundary from the last step?",
+      "layout": "side-by-side",
+      "pieces": [
+        {
+          "ref": "decision-tree"
+        },
+        {
+          "ref": "tree-performance"
+        }
+      ],
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Compare the tree's first two splits with the thresholds you chose on the scatter plot. Where does the tree make most of its errors: low-elevation SF homes?"
+    },
+    {
+      "title": "Comparing classifiers",
+      "narrative": "Last, we compare the tree with other classifiers on the same task. Given the overlap we saw among low-elevation, recently built homes, which model would you expect to handle it best, and why?",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "models"
+        }
+      ],
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Before you read the scores, predict which model wins. Then go back to the scatter step and connect each model's decision-boundary shape to the overlap region."
+    }
+  ],
+  "omitted": [
+    {
+      "ref": "waffle",
+      "why": "Bedroom counts differ (NY has 28 studios vs SF's 3) but are a weaker separator; would dilute the feature-usefulness step."
+    },
+    {
+      "ref": "trend",
+      "why": "Time trends are descriptive, not a classification feature story; yearRange already covers the time dimension."
+    },
+    {
+      "ref": "heatmap",
+      "why": "Single-city view; it cannot show class separation directly."
+    }
+  ],
+  "rationale": "The instructor wants features → separation → tree → comparison, and does not want the model shown before feature usefulness is visible. So we open with a trimmed SPLOM, isolate the two strongest separators (elevation, price per sqft) in one-dimensional views, and then have readers draw a boundary by hand on the 2-D scatter. That way the tree's root split on elevation confirms what they already found. The yearRange prompts expose a real subtlety: after 2000, SF and NY elevations overlap (medians 9 vs 10 ft), which motivates why model choice matters. The text is precise, uses 'we', and names the concepts (features, threshold, decision boundary, confusion matrix)."
+}

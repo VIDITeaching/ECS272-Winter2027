@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "pieces": "housing",
+    "rules": "default",
+    "audience": "ml-instructor",
+    "freedom": "parameterize",
+    "request": "",
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "generated_at": "2026-10-20T10:01:16.568Z",
+    "usage": {
+      "input": 25542,
+      "output": 3324
+    }
+  },
+  "goal": "Give an ML instructor a lecture-ready sequence that takes students from raw features to visible class separation, then to a decision tree and a comparison with other classifiers.",
+  "throughline": "Before we fit a model, we can see which features separate SF from NY (elevation first, then price per sqft), and the decision tree simply formalizes those visible thresholds into decision boundaries.",
+  "steps": [
+    {
+      "title": "The task: features, labels, and the data we actually have",
+      "narrative": "We frame this as binary classification: the label is in_sf (SF = 1, NY = 0), and the features are numeric attributes of each listing. Our dataset is a small sample of 492 listings (268 SF, 224 NY), not the housing market, so everything we learn describes this sample. In the scatterplot matrix, each panel is a feature pair colored by class. Before any modeling, we ask: in which panels do the two colors pull apart?",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "splom",
+          "params": {
+            "dimensions": [
+              "elevation",
+              "price_per_sqft",
+              "sqft",
+              "year_built",
+              "beds"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "One feature at a time: where does class separation appear?",
+      "narrative": "Here we compare two features side by side, each split by class. Look at elevation on the left: NY homes range from 0 to 73 ft (median 10), while SF homes reach 238 ft (median 55), and all 93 homes above 73 ft are in SF. Price per sqft, on the right, separates in the opposite direction: NY median $1,416 vs SF median $768.50, and all 43 homes above $2,240/sqft are in NY. Each feature by itself gives us a clean region for one class and an overlap zone in the middle. That is how we judge whether a feature is useful.",
+      "layout": "side-by-side",
+      "pieces": [
+        {
+          "ref": "city-ticks",
+          "params": {
+            "y": "elevation"
+          }
+        },
+        {
+          "ref": "city-ticks",
+          "params": {
+            "y": "price_per_sqft"
+          }
+        }
+      ]
+    },
+    {
+      "title": "A counter-example: a feature that separates poorly",
+      "narrative": "For contrast, we look at square footage in a beeswarm. Medians differ (NY 1,050 vs SF 1,450 sqft), but the two colors overlap across most of the range. A difference in medians does not make a good feature. What we need is regions where one class dominates, and sqft gives us few of them. That's why we should check separation visually instead of trusting summary statistics.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "dodge",
+          "params": {
+            "x": "sqft"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Two features together: sketching a decision boundary",
+      "narrative": "Now we plot elevation against price per sqft in a single feature space. High-elevation points are all SF. In the crowded low-elevation band (≤16 ft: 169 NY, 65 SF), price per sqft does most of the remaining separation (NY median $1,400 vs SF $944 within that band). Try drawing axis-aligned lines that split the colors. Those lines are exactly the kind of decision boundary a tree learns. Note also that the pooled correlation (r = −0.37) is much weaker within each city (SF −0.27, NY −0.07), because much of it comes from the class difference rather than a within-city relationship.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "scatter",
+          "params": {
+            "x": "elevation",
+            "y": "price_per_sqft"
+          }
+        }
+      ]
+    },
+    {
+      "title": "The decision tree formalizes what we saw",
+      "narrative": "On the left is a fitted decision tree, and its first split is on elevation, the same feature we found separating best by eye. Each later split is another axis-aligned threshold that refines the overlap zone. On the right is the tree's performance summary. We read it in terms of which class gets confused with which, and we connect those errors back to the overlap region from the previous slide.",
+      "layout": "side-by-side",
+      "pieces": [
+        {
+          "ref": "decision-tree",
+          "params": {}
+        },
+        {
+          "ref": "tree-performance",
+          "params": {}
+        }
+      ]
+    },
+    {
+      "title": "Comparing models, then exploring on our own",
+      "narrative": "Finally, we compare the decision tree with other classifiers trained on the same task. This is a good point to discuss bias/variance and interpretability vs accuracy. Takeaway: the features a model relies on were already visible in the raw data, and a model comparison only means something once we know where the classes overlap. For an exercise, use the controls on the scatter to check whether the separation holds within subsets.",
+      "layout": "side-by-side",
+      "pieces": [
+        {
+          "ref": "models",
+          "params": {}
+        },
+        {
+          "ref": "scatter",
+          "params": {
+            "x": "elevation",
+            "y": "price_per_sqft"
+          }
+        }
+      ],
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Narrow yearRange to post-2000 construction and then to pre-1925 homes, and see whether the elevation/price-per-sqft boundary moves. Toggle city to SF only or NY only to see how the within-class spread drives the overlap zone."
+    }
+  ],
+  "omitted": [
+    {
+      "ref": "waffle",
+      "why": "Bedroom counts are a weak, discrete feature for this task and would not add to the separation argument."
+    },
+    {
+      "ref": "trend",
+      "why": "Temporal moving averages don't help motivate classification; the yearRange control covers time in the exploration step."
+    },
+    {
+      "ref": "heatmap",
+      "why": "Layout-over-time for one city at a time is off the classification through-line."
+    }
+  ],
+  "rationale": "The instructor wants the sequence features → visible separation → decision tree → model comparison, and explicitly does not want feature usefulness skipped before the model appears. Because the audience is technical, we open with a trimmed scatterplot matrix as a feature overview. Next come single-feature class comparisons, including a deliberately weak feature (sqft) as a teaching contrast, and then a 2-D feature space where decision boundaries can be sketched by hand. Only after that do the tree, its performance, and the model comparison appear, so each model artifact connects to something students have already seen. Every number was computed with the data tools; no accuracy figures are claimed because we don't have them from the tools. The tone is instructional, uses 'we', and names the concepts (label, feature, class separation, decision boundary, confusion)."
+}

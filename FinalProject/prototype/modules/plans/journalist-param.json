@@ -1,0 +1,121 @@
+{
+  "meta": {
+    "pieces": "housing",
+    "rules": "default",
+    "audience": "journalist",
+    "freedom": "parameterize",
+    "request": "",
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "generated_at": "2026-10-20T10:00:31.146Z",
+    "usage": {
+      "input": 19710,
+      "output": 3026
+    }
+  },
+  "goal": "Give a data journalist a defensible, quotable angle: in this sample of listings, New York and San Francisco differ in kind, not just degree. New York sells less space at a higher price and has a much wider price spread.",
+  "throughline": "In these listings, New York buyers pay nearly twice as much per square foot as San Francisco buyers for smaller homes, and the gap between New York's cheapest and most expensive homes is far wider.",
+  "steps": [
+    {
+      "title": "New York space costs nearly double",
+      "narrative": "The headline figure: the median New York listing in this sample asks $1,416 per square foot, against $768.50 in San Francisco, about 1.8 times as much. Each dot in the beeswarm is one home. New York's dots spread far to the right, up to $4,601 per square foot, while San Francisco's top out at $2,240. One caveat applies to everything that follows: these are 492 listings (224 NY, 268 SF), a small sample and not the whole housing market.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "dodge",
+          "params": {
+            "x": "price_per_sqft"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Paying more, getting less",
+      "narrative": "The higher price does not come with more room. The median New York listing is 1,050 sq ft, compared with 1,450 in San Francisco. Layouts show the same thing. Studios make up 28 of 224 New York listings (12.5%) but only 3 of 268 in San Francisco. Homes with three or more bedrooms make up 47% of San Francisco listings and 17% of New York's. The two charts are meant to be read together: size on the left, layout on the right.",
+      "layout": "side-by-side",
+      "pieces": [
+        {
+          "ref": "city-ticks",
+          "params": {
+            "y": "sqft"
+          }
+        },
+        {
+          "ref": "waffle",
+          "params": {
+            "field": "beds"
+          }
+        }
+      ]
+    },
+    {
+      "title": "A wider gap at the top",
+      "narrative": "The difference goes beyond averages. New York's market is more stretched. The priciest New York listing asks $27.5 million, against $9.9 million in San Francisco, and 26 New York listings ask $5 million or more, compared with 7 in San Francisco. In the scatter, New York's dots climb steeply: price and price per square foot track each other closely there (correlation 0.82, versus 0.56 in San Francisco). In New York, the most expensive homes are also the most expensive per foot.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "scatter",
+          "params": {
+            "x": "price",
+            "y": "price_per_sqft"
+          }
+        }
+      ]
+    },
+    {
+      "title": "The gap is widest in new construction",
+      "narrative": "The moving average shows how price per square foot changes with the year a home was built. Among homes built since 2000, New York's median is $1,987 per square foot, more than twice San Francisco's $928. For older stock the figures are $1,138 and $750. The pattern describes these listings only. It does not show that new construction causes higher prices.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "trend",
+          "params": {
+            "y": "price_per_sqft",
+            "window": 25
+          }
+        }
+      ]
+    },
+    {
+      "title": "Takeaway: two different markets, and your turn to check",
+      "narrative": "Takeaway: in this sample, New York is not just a pricier San Francisco. It sells smaller homes, more studios, at nearly double the price per square foot, with a much longer luxury tail. Every home appears as a tick, so readers and fact-checkers can verify the spread themselves.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "city-ticks",
+          "params": {
+            "y": "price_per_sqft"
+          }
+        }
+      ],
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Slide the year range to post-2000 to watch New York's ticks move up while San Francisco's barely shift. Then toggle to one city to see how wide that city's range is on its own."
+    }
+  ],
+  "omitted": [
+    {
+      "ref": "splom",
+      "why": "Dense analyst overview; the story needs one quotable contrast per slide, not seven attributes at once."
+    },
+    {
+      "ref": "heatmap",
+      "why": "Layout-by-era detail is secondary; the waffle already makes the bedroom contrast in five seconds."
+    },
+    {
+      "ref": "decision-tree",
+      "why": "ML image; the audience is public-facing, not technical."
+    },
+    {
+      "ref": "tree-performance",
+      "why": "Model diagnostics don't serve an affordability story."
+    },
+    {
+      "ref": "models",
+      "why": "Classifier comparison is off-angle for a newsroom piece."
+    }
+  ],
+  "rationale": "The journalist needs a headline-worthy contrast that survives a fact check, so the story leads with the single most quotable number (price per square foot, about 1.8x) in a chart that reads at a glance. It states the sample caveat right away. The next slides build the 'different in kind' angle: less space and different layouts (a direct side-by-side comparison), then inequality at the top end, then the temporal view with explicit non-causal wording. The ML images and the scatterplot matrix are left out as too technical or too dense for a public-facing piece. The ending pairs a plain takeaway with a transparent every-home chart and filters, so the reporter can check the claims."
+}

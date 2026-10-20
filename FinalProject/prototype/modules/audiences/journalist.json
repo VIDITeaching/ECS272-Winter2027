@@ -1,0 +1,9 @@
+{
+  "id": "journalist",
+  "name": "Data journalist",
+  "tags": ["semi-technical", "public-facing"],
+  "background": "Writing a story on housing in major US cities to inform the public and raise awareness. Comfortable reading charts; needs defensible, quotable facts and a clear angle. An intern left behind preliminary analysis that must be salvaged.",
+  "wants": "A story angle with a headline-worthy contrast, supported by specific numbers and a chart that would survive a fact check. Interested in inequality, affordability, and how the two cities differ in kind, not just degree.",
+  "avoid": "Overclaiming from a sample, causal language, charts that need explanation to read.",
+  "tone": "Crisp, third person, newsroom voice. Lead with the finding."
+}

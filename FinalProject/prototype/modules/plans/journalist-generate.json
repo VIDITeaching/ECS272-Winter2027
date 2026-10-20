@@ -1,0 +1,128 @@
+{
+  "meta": {
+    "pieces": "housing",
+    "rules": "default",
+    "audience": "journalist",
+    "freedom": "generate",
+    "request": "",
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "generated_at": "2026-10-20T10:01:12.992Z",
+    "usage": {
+      "input": 19557,
+      "output": 3122
+    }
+  },
+  "goal": "Give a data journalist a headline angle they can defend: in this sample, New York and San Francisco listings differ in kind as well as price. New York sells small space at a steep premium, while San Francisco sells larger family homes at about half the cost per square foot.",
+  "throughline": "In these listings, a square foot in New York costs about 1.8 times what it does in San Francisco, and that gap reflects a different kind of housing: smaller, more unequal and more expensive per foot in New York, roomier and more uniform in San Francisco.",
+  "steps": [
+    {
+      "title": "A New York square foot costs nearly twice as much",
+      "narrative": "In a sample of 492 listings (224 in New York, 268 in San Francisco), the median New York home is listed at $1,416 per square foot, against $768.50 in San Francisco, about 1.8 times as much. Each tick is one home: New York's column runs from $467 to $4,601, while San Francisco's tops out at $2,240. These are listings, not sales, and a small sample, not the whole market, so the figures describe this dataset rather than either city as a whole.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "city-ticks",
+          "params": {
+            "y": "price_per_sqft"
+          }
+        }
+      ]
+    },
+    {
+      "title": "New York's prices stretch much further",
+      "narrative": "Listing prices in New York spread much wider. The median is $1.56 million against $989,000 in San Francisco, and one in four New York listings asks $3 million or more. The most expensive New York home in the sample is listed at $27.5 million, almost three times San Francisco's top listing of $9.9 million. The dots that trail off to the right show how the high end separates in New York.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "dodge",
+          "params": {
+            "x": "price"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Different cities, different homes",
+      "narrative": "The gap is about what is being sold, not only what it costs. Studios make up 28 of 224 New York listings but just 3 of 268 in San Francisco. Homes with three or more bedrooms make up 127 of San Francisco's listings and only 37 of New York's. San Francisco's median listing is also larger, at 1,450 sq ft against 1,050.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "waffle",
+          "params": {
+            "field": "beds"
+          }
+        }
+      ]
+    },
+    {
+      "title": "In New York, pricier homes also cost more per foot",
+      "narrative": "Each dot is one home, with total price across the bottom and price per square foot up the side. In New York the two move closely together (correlation 0.82), so the most expensive listings are also the most expensive per foot. In San Francisco the link is looser (0.56), meaning a higher price there more often just buys more space. This is an association in the sample, not proof of what drives prices.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "scatter",
+          "params": {
+            "x": "price",
+            "y": "price_per_sqft"
+          }
+        }
+      ]
+    },
+    {
+      "title": "The gap is widest in new buildings",
+      "narrative": "The lines show the moving average of price per square foot by the year each home was built. For homes built before 1950, the New York median is $1,083 against $753 in San Francisco, about 1.4 times as much. For homes built since 2000 it is $1,987 against $928, more than double. The chart shows that newer New York listings carry a bigger premium in this sample; it does not show why.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "trend",
+          "params": {
+            "y": "price_per_sqft",
+            "window": 25
+          }
+        }
+      ]
+    },
+    {
+      "title": "Takeaway: check it yourself",
+      "narrative": "Takeaway: in this sample, a New York listing costs about 1.8 times as much per square foot as a San Francisco listing and buys a smaller, more often studio-sized home. That premium more than doubles among buildings put up since 2000. Use the controls to check any figure before quoting it.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "city-ticks",
+          "params": {
+            "y": "price_per_sqft"
+          }
+        }
+      ],
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Drag the year slider to 2000–2016 and watch the New York column pull away; then set it to before 1950 to see the gap narrow. Toggle to one city at a time to read its full range."
+    }
+  ],
+  "omitted": [
+    {
+      "ref": "splom",
+      "why": "Too dense for a public-facing piece and needs explaining before it can be read."
+    },
+    {
+      "ref": "heatmap",
+      "why": "The waffle already shows the layout contrast more simply; adding build-year detail doesn't help the angle."
+    },
+    {
+      "ref": "decision-tree",
+      "why": "A machine-learning image; this audience isn't technical and needs quotable facts, not a model."
+    },
+    {
+      "ref": "tree-performance",
+      "why": "A technical model diagnostic, not relevant to a housing affordability story."
+    },
+    {
+      "ref": "models",
+      "why": "Comparing models is off-angle for a newsroom audience."
+    }
+  ],
+  "rationale": "The journalist wants a headline contrast that survives a fact check, so the story opens with the single most quotable number, the gap in price per square foot, on a chart that takes seconds to read. The sample caveat comes right away. The next steps move from one attribute (spread of prices, mix of bedroom counts) to two attributes (price against price per square foot) to time (build year). Each step backs the claim that the cities differ in kind, not just degree, which is the angle the profile asks for. All numbers come from the data tools. Wording avoids causal claims, and the ML images and scatterplot matrix are left out. The closing step repeats the takeaway and gives the reader the year and city controls to verify the new-construction finding."
+}

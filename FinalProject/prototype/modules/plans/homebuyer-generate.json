@@ -1,0 +1,115 @@
+{
+  "meta": {
+    "pieces": "housing",
+    "rules": "default",
+    "audience": "homebuyer",
+    "freedom": "generate",
+    "request": "",
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "generated_at": "2026-10-20T10:00:20.488Z",
+    "usage": {
+      "input": 19311,
+      "output": 2334
+    }
+  },
+  "goal": "Help a first-time buyer choosing between San Francisco and New York see, in plain terms, which city gives a family more home for the money and what trade-offs come with older or newer homes.",
+  "throughline": "In these listings, your money buys roughly twice as much space in San Francisco as in New York, and family-sized homes are far more common there, though newer homes cost more per square foot in both cities.",
+  "steps": [
+    {
+      "title": "What each square foot costs you",
+      "narrative": "Each tick is one listed home: New York on the left, San Francisco on the right, sorted by price per square foot. A typical San Francisco listing asks about $770 per square foot, and a typical New York one about $1,400, so it's close to double. One caveat: these are about 500 listings, a small sample and not the whole market, so use them as a guide, not a guarantee.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "city-ticks",
+          "params": {
+            "y": "price_per_sqft"
+          }
+        }
+      ]
+    },
+    {
+      "title": "How much room you actually get",
+      "narrative": "Here every dot is a home, lined up by size. San Francisco homes tend to be bigger: a typical one is about 1,450 square feet, while a typical New York one is about 1,050. If your family needs space, the San Francisco dots cluster where you want to be.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "dodge",
+          "params": {
+            "x": "sqft"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Will you find enough bedrooms?",
+      "narrative": "Each square is one home, counted by number of bedrooms, with New York above the line and San Francisco below. Three-bedroom homes are common in San Francisco (82 listings) but rare in New York (22). They also cost very different amounts: a typical three-bedroom asks about $1.2 million in San Francisco and close to $5 million in New York.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "waffle",
+          "params": {
+            "field": "beds"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Older homes, lower prices",
+      "narrative": "These lines show how the price per square foot changes with the year a home was built, one line per city. In both cities, newer homes cost more. In New York, homes built since 2000 ask about $2,000 per square foot, compared with about $1,100 for homes built before 1950. In San Francisco the gap is smaller, about $930 compared with $750. If you're happy with an older home, you'll get more for your budget, especially in New York. Remember this shows a pattern, not the reason behind it.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "trend",
+          "params": {
+            "y": "price_per_sqft",
+            "window": 25
+          }
+        }
+      ]
+    },
+    {
+      "title": "Your takeaway, and try it yourself",
+      "narrative": "The takeaway: in these listings, San Francisco gives you about twice the space per dollar and many more three-bedroom options, and choosing an older home stretches your budget further in either city. Now check the homes that fit your plans. Each dot is a home, with size across and price up the side.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "scatter",
+          "params": {
+            "x": "sqft",
+            "y": "price"
+          }
+        }
+      ],
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Switch to one city at a time and see which homes fall within your budget. Then drag the year slider to show only newer homes, and then only older ones, and watch how many affordable family-sized homes remain."
+    }
+  ],
+  "omitted": [
+    {
+      "ref": "splom",
+      "why": "Too dense for a non-technical reader and not allowed for this audience."
+    },
+    {
+      "ref": "decision-tree",
+      "why": "Machine learning; the audience asked to avoid it."
+    },
+    {
+      "ref": "tree-performance",
+      "why": "Machine learning; not relevant to a buying decision."
+    },
+    {
+      "ref": "models",
+      "why": "Machine learning; not relevant to a buying decision."
+    },
+    {
+      "ref": "heatmap",
+      "why": "Showing both cities would need two grids side by side, which is more than this reader needs; the waffle already covers layouts."
+    }
+  ],
+  "rationale": "The buyer feels overwhelmed and wants practical answers, so the story follows the questions they'd ask in order: what does space cost, how much space do I get, will there be enough bedrooms, and does an older home save money. It opens with a simple one-number comparison, moves to size and layouts, and then looks at year built. Wording is plain, uses 'you', and gives round typical (median) values. It avoids words like correlation and moving average, and it includes no machine learning. The closing slide states the takeaway and then hands over a simple size-versus-price chart with the city and year controls, so the buyer can look for homes in their own budget."
+}

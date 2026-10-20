@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "pieces": "housing",
+    "rules": "default",
+    "audience": "homebuyer",
+    "freedom": "parameterize",
+    "provider": "none",
+    "model": "hand-written",
+    "generated_at": "2026-10-20",
+    "usage": {
+      "input": 0,
+      "output": 0
+    }
+  },
+  "goal": "Help a first-time buyer see what their money buys in SF versus NY before they pick a city.",
+  "throughline": "In this sample, New York charges far more per square foot; San Francisco gives you more room for the money.",
+  "steps": [
+    {
+      "title": "Same budget, very different homes",
+      "narrative": "Start with the simplest comparison: price per square foot. Each tick is one listing. The typical San Francisco home here costs about $770 per square foot; the typical New York home about $1,400 \u2014 nearly twice as much \u2014 and New York's long tail reaches past $4,000. This is a sample of a few hundred listings, not the whole market, but the gap is hard to miss.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "city-ticks",
+          "params": {
+            "y": "price_per_sqft"
+          }
+        }
+      ]
+    },
+    {
+      "title": "How much space do you actually get?",
+      "narrative": "Now look at size. The typical San Francisco listing is about 1,450 square feet; the typical New York listing about 1,050. New York has many more small apartments under 1,000 square feet, though both cities have a few very large homes. If you need room for a family, San Francisco delivers it more often in this sample.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "dodge",
+          "params": {
+            "x": "sqft"
+          }
+        }
+      ]
+    },
+    {
+      "title": "What layouts are realistic?",
+      "narrative": "Count the bedrooms. New York (above the line) is dominated by one- and two-bedroom homes \u2014 about 160 of its 224 listings. San Francisco (below) leans to two and three bedrooms, with 82 three-bedroom listings versus 22 in New York. If three bedrooms is non-negotiable, San Francisco has far more options here.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "waffle",
+          "params": {
+            "field": "beds"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Old homes, new homes, and what they cost",
+      "narrative": "Does the age of the home change the price? The lines show price per square foot for homes built in each era. Homes built since 2000 cost more per square foot in both cities, but the jump is much bigger in New York: about $2,000 per square foot for new construction versus about $1,100 for pre-1950 homes. In San Francisco the same comparison is roughly $930 versus $750. An older home may be your best value, especially in New York.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "trend",
+          "params": {
+            "y": "price_per_sqft",
+            "window": 25
+          }
+        }
+      ]
+    },
+    {
+      "title": "Explore it yourself",
+      "narrative": "Use the controls to narrow the data to one city or to the years you care about, and watch both charts update together. Try limiting to homes built before 1950: where does the price-per-square-foot advantage go?",
+      "layout": "side-by-side",
+      "pieces": [
+        {
+          "ref": "scatter",
+          "params": {
+            "x": "sqft",
+            "y": "price"
+          }
+        },
+        {
+          "ref": "city-ticks",
+          "params": {
+            "y": "price_per_sqft"
+          }
+        }
+      ],
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Drag the year sliders; toggle SF / NY."
+    }
+  ],
+  "omitted": [
+    {
+      "ref": "splom",
+      "why": "Too dense for a non-technical reader; forbidden by the rules for this audience."
+    },
+    {
+      "ref": "decision-tree",
+      "why": "ML content is irrelevant to a buyer."
+    },
+    {
+      "ref": "tree-performance",
+      "why": "Same."
+    },
+    {
+      "ref": "models",
+      "why": "Same."
+    },
+    {
+      "ref": "heatmap",
+      "why": "Single-city view adds little over the waffle for this question."
+    }
+  ],
+  "rationale": "The buyer wants practical trade-offs, so each step answers one buying question with one chart, moving from money to space to layout to age, and ends with a guided exploration."
+}

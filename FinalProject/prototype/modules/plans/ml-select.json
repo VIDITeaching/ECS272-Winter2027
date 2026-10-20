@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "pieces": "housing",
+    "rules": "default",
+    "audience": "ml-instructor",
+    "freedom": "select",
+    "request": "",
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "generated_at": "2026-10-20T10:01:14.699Z",
+    "usage": {
+      "input": 15386,
+      "output": 3080
+    }
+  },
+  "goal": "Give an ML instructor a lecture-ready sequence that takes students from raw features, through visible class separation, to a decision tree and a comparison of models on the task of classifying homes as SF or NY.",
+  "throughline": "A classifier can only exploit separation that already exists in the features; here elevation, and then price per square foot, visibly split SF from NY before any model is fitted, and the decision tree simply formalizes those splits.",
+  "steps": [
+    {
+      "title": "The task and the raw features",
+      "narrative": "We frame a binary classification problem: given a home's attributes, predict the label in_sf (SF = 1, NY = 0). Our dataset is a small sample of 492 listings (268 SF, 224 NY), not the housing market, so we treat it as a teaching set rather than a census. In the scatterplot matrix each panel is a pair of features colored by class; we ask students which panels show the two colors pulling apart and which show them fully overlapping.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "splom"
+        }
+      ]
+    },
+    {
+      "title": "One feature that separates, one that doesn't",
+      "narrative": "Now we look at single features, one at a time. On the left, elevation: every NY home sits at or below 73 ft (median 10 ft), while SF homes reach 238 ft (median 55 ft), and 93 SF homes are above 73 ft, a region with no NY homes at all. On the right, square footage: the medians are 1,050 sqft (NY) and 1,450 sqft (SF), but the two classes overlap heavily. We compare the panels directly to name the idea of feature usefulness: a threshold on elevation already isolates a pure group, but no threshold on sqft does.",
+      "layout": "side-by-side",
+      "pieces": [
+        {
+          "ref": "city-ticks"
+        },
+        {
+          "ref": "dodge"
+        }
+      ]
+    },
+    {
+      "title": "Two features, and where a boundary could go",
+      "narrative": "In two dimensions we can start drawing decision boundaries. Below 73 ft, elevation alone leaves 224 NY and 175 SF homes mixed together, but price per square foot pulls them apart: the median is $1,416 in NY and $828 in SF within that group. We ask students to sketch the axis-aligned lines that would carve the plot into mostly single-color regions. Those lines are exactly what a decision tree learns. The pattern is descriptive; it does not mean elevation or price causes the location.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "scatter"
+        }
+      ]
+    },
+    {
+      "title": "The decision tree formalizes the splits",
+      "narrative": "Here is a fitted decision tree. Its first split is on elevation, the same feature we found by eye in the previous slides, and its lower splits refine the mixed low-elevation region using other features. We use this slide to name the concepts: root node, threshold split, impurity, leaf, and the recursive partitioning that turns our sketched boundaries into a model.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "decision-tree"
+        }
+      ]
+    },
+    {
+      "title": "How well does it do, and compared to what?",
+      "narrative": "On the left is the tree's performance summary. On the right, several classifiers are trained on the same task. We read them together on purpose: the tree's errors show up where we saw the classes overlap, and the model comparison asks whether a different inductive bias handles that overlap better. This sets up the discussion of overfitting, tree depth, and how we pick a model.",
+      "layout": "side-by-side",
+      "pieces": [
+        {
+          "ref": "tree-performance"
+        },
+        {
+          "ref": "models"
+        }
+      ]
+    },
+    {
+      "title": "Takeaway and exploration: check the boundary yourself",
+      "narrative": "Takeaway: the model worked because the features already separated the classes. Elevation gives a pure SF region above 73 ft, and price per square foot separates most of what remains. Now we hand over control: we switch the city toggle to see each class's spread on its own, and we narrow the year-built range to check whether the separation holds for older and newer construction.",
+      "layout": "side-by-side",
+      "pieces": [
+        {
+          "ref": "city-ticks"
+        },
+        {
+          "ref": "scatter"
+        }
+      ],
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Toggle SF only / NY only to see each class's range; drag the yearRange slider to a narrow era (e.g., pre-1940 or post-2000) and check whether elevation still splits the classes cleanly. Ask students where the tree would make its mistakes."
+    }
+  ],
+  "omitted": [
+    {
+      "ref": "waffle",
+      "why": "Bedroom counts are a weak, overlapping feature; it would dilute the separation story."
+    },
+    {
+      "ref": "trend",
+      "why": "Temporal moving averages don't advance the classification argument; the yearRange control covers time instead."
+    },
+    {
+      "ref": "heatmap",
+      "why": "Single-city layout-over-time view says nothing about class separation."
+    }
+  ],
+  "rationale": "The instructor wants students to see feature usefulness before any model appears, so the sequence follows the classification pipeline: the problem framing and a raw-feature overview (the scatterplot matrix suits this technical audience), then one discriminative feature next to one non-discriminative feature, then a 2D view that motivates axis-aligned decision boundaries. Only after that do we introduce the decision tree, whose elevation root split confirms what students already saw, and then its performance and a model comparison. The ML images are included because the audience is technical. The tone is instructional, uses 'we', and names each concept as it comes up. I quoted no accuracy figures because none were computed."
+}

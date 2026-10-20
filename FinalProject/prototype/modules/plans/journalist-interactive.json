@@ -1,0 +1,133 @@
+{
+  "meta": {
+    "pieces": "housing",
+    "rules": "interactive-presentation",
+    "audience": "journalist",
+    "freedom": "parameterize",
+    "request": "",
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "generated_at": "2026-10-20T10:01:39.435Z",
+    "usage": {
+      "input": 18296,
+      "output": 2071
+    }
+  },
+  "goal": "Give a data journalist a fact-checkable, headline-worthy contrast: in this sample, New York listings cost far more per square foot than San Francisco listings and are smaller, and the gap is widest in new construction.",
+  "throughline": "In this 492-listing sample, a square foot in New York costs about 1.8 times as much as in San Francisco at the median, and the gap widens to roughly 2 to 1 for homes built since 2000.",
+  "steps": [
+    {
+      "title": "Two cities, one dataset",
+      "narrative": "The sample has 492 listings: 224 in New York and 268 in San Francisco. Price, size and price per square foot all sit in the same view. Which panel shows the two cities' colors furthest apart?",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "splom",
+          "params": {
+            "dimensions": [
+              "price",
+              "sqft",
+              "price_per_sqft",
+              "year_built"
+            ]
+          }
+        }
+      ],
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Switch the city toggle back and forth and see which panels change shape the most."
+    },
+    {
+      "title": "New York pays nearly double per square foot",
+      "narrative": "The median New York listing asks $1,416 per square foot, against $769 in San Francisco. San Francisco's most expensive listing ($2,240/sqft) is below New York's upper quartile ($1,952). How many San Francisco homes reach New York's typical price?",
+      "layout": "side-by-side",
+      "pieces": [
+        {
+          "ref": "city-ticks",
+          "params": {
+            "y": "price_per_sqft"
+          }
+        },
+        {
+          "ref": "dodge",
+          "params": {
+            "x": "price_per_sqft"
+          }
+        }
+      ],
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Move the crosshair to about $1,400 and compare how many ticks sit above it in each column."
+    },
+    {
+      "title": "Paying more for less space",
+      "narrative": "The median New York listing is 1,050 sq ft; in San Francisco it is 1,450. The sample has 28 New York studios but only 3 in San Francisco, while 3-bedroom homes run 82 in SF to 22 in NY. Which layout makes up the biggest share in each city?",
+      "layout": "side-by-side",
+      "pieces": [
+        {
+          "ref": "waffle",
+          "params": {
+            "field": "beds"
+          }
+        },
+        {
+          "ref": "dodge",
+          "params": {
+            "x": "sqft"
+          }
+        }
+      ],
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Narrow the year slider to homes built after 2000 and see whether the layout mix changes."
+    },
+    {
+      "title": "New construction widens the gap",
+      "narrative": "For homes built before 1950, the median is $1,083/sqft in New York and $753 in San Francisco. For homes built since 2000, it is $1,987 against $928. When does the New York line start pulling away?",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "trend",
+          "params": {
+            "y": "price_per_sqft",
+            "window": 25
+          }
+        }
+      ],
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Set the year slider to 2000–2016, then to 1880–1950, and compare the gap between the two lines."
+    }
+  ],
+  "omitted": [
+    {
+      "ref": "decision-tree",
+      "why": "A classifier image doesn't help a public story about affordability, and it would need explaining."
+    },
+    {
+      "ref": "tree-performance",
+      "why": "Model accuracy has nothing to do with the housing angle."
+    },
+    {
+      "ref": "models",
+      "why": "Comparing models is an ML lesson, not a newsroom fact."
+    },
+    {
+      "ref": "scatter",
+      "why": "The tick, beeswarm and trend views make the same point in charts that are easier to read."
+    },
+    {
+      "ref": "heatmap",
+      "why": "Shows one city per chart and repeats the layout point the waffle already makes."
+    }
+  ],
+  "rationale": "The journalist needs one quotable contrast that survives a fact check, so every step serves a single claim: price per square foot. One overview opens the story, and then each step adds a separate, defensible number: the price gap, the space gap and the new-construction gap. Charts were chosen to be easy to read (ticks, beeswarm, waffle, one trend line), and the dense matrix is cut to four dimensions. The narrative uses medians and counts, describes the data as a sample of listings, and avoids causal language. Elevation, which separates the cities but isn't an affordability story, and the ML images are left out."
+}

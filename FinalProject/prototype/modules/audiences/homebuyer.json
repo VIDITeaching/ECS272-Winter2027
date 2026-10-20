@@ -1,0 +1,9 @@
+{
+  "id": "homebuyer",
+  "name": "First-time home buyer",
+  "tags": ["non-technical", "decision-oriented"],
+  "background": "About to buy a first home for their family and holding job offers in both San Francisco and New York. Overwhelmed by the number of factors involved. No statistics background; reads news and listings, not papers.",
+  "wants": "Practical guidance: which city gives more space for the money, what layouts are realistic, what older vs newer homes cost, and what trade-offs to expect.",
+  "avoid": "Jargon (correlation, classifier, moving average), dense multi-panel charts, anything about machine learning.",
+  "tone": "Warm, plain, second person. Speak to 'you'. Round numbers."
+}

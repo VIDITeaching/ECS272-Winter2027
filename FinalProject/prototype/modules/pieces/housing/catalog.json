@@ -1,0 +1,123 @@
+{
+  "id": "housing",
+  "title": "SF vs NY housing",
+  "description": "492 homes listed in San Francisco and New York. Each piece below is a pre-designed chart (or static image) that the storyteller can select, order, and parameterize.",
+  "data": {
+    "file": "data/housing.csv",
+    "fields": {
+      "in_sf": "1 if the home is in San Francisco, 0 if in New York (categorical)",
+      "beds": "number of bedrooms",
+      "bath": "number of bathrooms",
+      "price": "listing price in USD",
+      "year_built": "year the home was built",
+      "sqft": "size in square feet",
+      "price_per_sqft": "price / sqft, USD",
+      "elevation": "elevation of the home in feet"
+    },
+    "numeric_fields": ["beds", "bath", "price", "year_built", "sqft", "price_per_sqft", "elevation"]
+  },
+  "coordination": {
+    "description": "Every chart piece reads a shared view state. A step may expose controls that change it; all pieces in the step re-render together.",
+    "controls": {
+      "city": "toggle between both cities / SF only / NY only",
+      "yearRange": "a [min,max] slider on year_built that filters every chart in the step"
+    }
+  },
+  "pieces": [
+    {
+      "id": "splom",
+      "title": "Housing overview (scatterplot matrix)",
+      "kind": "chart",
+      "shows": "Pairwise relationships among several numeric attributes at once, colored by city. Good as an opening overview; dense and hard to read for non-technical audiences.",
+      "params": {
+        "dimensions": {
+          "type": "array", "items": {"enum": ["beds", "bath", "price", "year_built", "sqft", "elevation", "price_per_sqft"]},
+          "minItems": 3, "maxItems": 7,
+          "default": ["beds", "bath", "price", "year_built", "sqft", "elevation", "price_per_sqft"],
+          "doc": "Which attributes to include. Fewer is more readable."
+        }
+      }
+    },
+    {
+      "id": "scatter",
+      "title": "Two-attribute scatter plot",
+      "kind": "chart",
+      "shows": "One dot per home for any two numeric attributes, colored by city, with hover tooltips. Reveals correlation and city separation (e.g. price_per_sqft vs price, or elevation vs price_per_sqft).",
+      "params": {
+        "x": {"type": "string", "enum": ["beds", "bath", "price", "year_built", "sqft", "elevation", "price_per_sqft"], "default": "price"},
+        "y": {"type": "string", "enum": ["beds", "bath", "price", "year_built", "sqft", "elevation", "price_per_sqft"], "default": "price_per_sqft"}
+      }
+    },
+    {
+      "id": "city-ticks",
+      "title": "Side-by-side comparison of one attribute",
+      "kind": "chart",
+      "shows": "Every home as a horizontal tick in two columns (NY, SF) for one numeric attribute, with a crosshair. Makes the range and density difference between the cities obvious. Originally used for elevation.",
+      "params": {
+        "y": {"type": "string", "enum": ["beds", "bath", "price", "year_built", "sqft", "elevation", "price_per_sqft"], "default": "elevation"}
+      }
+    },
+    {
+      "id": "dodge",
+      "title": "Distribution of one attribute (beeswarm)",
+      "kind": "chart",
+      "shows": "Every home as a dot stacked along one numeric axis (a beeswarm), colored by city. Shows where homes cluster and where the outliers are. Originally used for sqft.",
+      "params": {
+        "x": {"type": "string", "enum": ["price", "year_built", "sqft", "elevation", "price_per_sqft"], "default": "sqft"}
+      }
+    },
+    {
+      "id": "waffle",
+      "title": "Count comparison by layout (waffle)",
+      "kind": "chart",
+      "shows": "Back-to-back waffle counts of homes per bedroom (or bathroom) count, NY above the axis and SF below. Intuitive for non-technical readers; answers 'what layouts are common in each city'.",
+      "params": {
+        "field": {"type": "string", "enum": ["beds", "bath"], "default": "beds"}
+      }
+    },
+    {
+      "id": "trend",
+      "title": "Trend over year built (moving average)",
+      "kind": "chart",
+      "shows": "A moving-average line per city of one attribute against year_built. Shows how new vs old construction differs. Originally used for price_per_sqft.",
+      "params": {
+        "y": {"type": "string", "enum": ["price", "sqft", "elevation", "price_per_sqft", "beds", "bath"], "default": "price_per_sqft"},
+        "window": {"type": "integer", "minimum": 5, "maximum": 60, "default": 25, "doc": "Moving-average window (number of homes)."}
+      }
+    },
+    {
+      "id": "heatmap",
+      "title": "Layout over time for one city (heatmap)",
+      "kind": "chart",
+      "shows": "A cell grid of year_built x bedroom count for one city, shaded by number of homes. Shows when different layouts were built. Only one city at a time, so pair two side by side to compare.",
+      "params": {
+        "city": {"type": "string", "enum": ["SF", "NY"], "default": "SF"},
+        "y": {"type": "string", "enum": ["beds", "bath"], "default": "beds"}
+      }
+    },
+    {
+      "id": "decision-tree",
+      "title": "Decision tree classifier (image)",
+      "kind": "image",
+      "file": "images/decision_tree.png",
+      "shows": "A fitted decision tree that predicts whether a home is in SF or NY from its attributes. Elevation is the first split. Technical; suited to ML-oriented audiences.",
+      "params": {}
+    },
+    {
+      "id": "tree-performance",
+      "title": "Decision tree performance (image)",
+      "kind": "image",
+      "file": "images/performance.png",
+      "shows": "Accuracy / confusion-style summary of the decision tree classifier. Technical.",
+      "params": {}
+    },
+    {
+      "id": "models",
+      "title": "Comparison of classification models (image)",
+      "kind": "image",
+      "file": "images/models.png",
+      "shows": "Several classifiers compared on the same task. Technical; the natural closing piece for an ML lesson.",
+      "params": {}
+    }
+  ]
+}

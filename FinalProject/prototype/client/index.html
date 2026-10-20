@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agentic Data Storyteller</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <aside id="config">
+    <h1>Agentic Data Storyteller</h1>
+    <p class="muted">Pieces × rules × audience → story plan → slideshow</p>
+    <form id="form">
+      <label>Audience <select name="audience"></select></label>
+      <label>Reader request (optional) <textarea name="request" rows="2" placeholder="e.g. I care most about older homes"></textarea></label>
+      <label>Rules <select name="rules"></select></label>
+      <label>Freedom
+        <select name="freedom">
+          <option value="select">select — pick & order pieces only</option>
+          <option value="parameterize" selected>parameterize — also set piece params</option>
+          <option value="generate">generate — also create new Vega-Lite charts</option>
+        </select>
+      </label>
+      <label>Provider
+        <select name="provider">
+          <option value="anthropic">Anthropic</option>
+          <option value="openai">OpenAI-compatible</option>
+        </select>
+      </label>
+      <label>Model (optional) <input name="model" placeholder="provider default" /></label>
+      <label>Effort
+        <select name="effort"><option value="">default</option><option>low</option><option>medium</option><option>high</option></select>
+      </label>
+      <label>Save plan as (optional) <input name="save" placeholder="e.g. homebuyer-v1" /></label>
+      <button type="submit" id="go">Generate story</button>
+    </form>
+    <hr />
+    <label>Or load a saved plan <select id="plans"><option value="">—</option></select></label>
+    <div id="log" class="log"></div>
+  </aside>
+
+  <main id="story">
+    <div id="empty" class="muted">Generate a story or load a saved plan.</div>
+    <div id="deck" hidden>
+      <header id="deck-head">
+        <div><div class="muted small" id="deck-meta"></div><h2 id="deck-goal"></h2><p id="deck-through" class="muted"></p></div>
+        <nav><button id="prev">←</button> <span id="counter"></span> <button id="next">→</button></nav>
+      </header>
+      <section id="slide">
+        <h3 id="slide-title"></h3>
+        <p id="slide-text"></p>
+        <div id="controls"></div>
+        <div id="charts"></div>
+        <p id="slide-hint" class="muted small"></p>
+      </section>
+      <details id="inspector">
+        <summary>Inspect plan &amp; agent trace</summary>
+        <div class="cols"><pre id="plan-json"></pre><pre id="trace-json"></pre></div>
+      </details>
+    </div>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

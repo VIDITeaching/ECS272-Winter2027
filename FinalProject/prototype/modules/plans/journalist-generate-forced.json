@@ -1,0 +1,187 @@
+{
+  "meta": {
+    "pieces": "housing",
+    "rules": "default",
+    "audience": "journalist",
+    "freedom": "generate",
+    "request": "I specifically want a chart of bathrooms versus bedrooms for both cities, and a histogram of listing prices",
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "generated_at": "2026-10-20T10:03:45.982Z",
+    "usage": {
+      "input": 28400,
+      "output": 3990
+    }
+  },
+  "goal": "Give a journalist a defensible, quotable angle: in this sample of listings, New York sells less space for more money and has a far longer luxury tail, while San Francisco listings are larger, more family-shaped, and more tightly bunched in price.",
+  "throughline": "New York and San Francisco listings differ in kind, not just degree: New York charges nearly twice as much per square foot for smaller, studio-heavy homes and has an extreme top end, while San Francisco offers more bedrooms per listing in a narrower price band.",
+  "steps": [
+    {
+      "title": "New York's price tail runs far past San Francisco's",
+      "narrative": "Among 492 listings (224 in New York, 268 in San Francisco), the median New York asking price is $1.56 million against $989,000 in San Francisco. The gap is sharpest at the top: 26 of the 33 listings priced at $5 million or more are in New York, and the most expensive one asks $27.5 million, close to three times San Francisco's top listing of $9.9 million. This is a small sample of listings, not the whole housing market, so treat every figure here as describing these listings only.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "generated",
+          "spec": {
+            "transform": [
+              {
+                "calculate": "datum.in_sf == 1 ? 'San Francisco' : 'New York'",
+                "as": "city"
+              }
+            ],
+            "mark": "bar",
+            "encoding": {
+              "x": {
+                "field": "price",
+                "type": "quantitative",
+                "bin": {
+                  "maxbins": 40
+                },
+                "title": "Listing price (USD)"
+              },
+              "y": {
+                "aggregate": "count",
+                "type": "quantitative",
+                "title": "Number of listings"
+              },
+              "color": {
+                "field": "city",
+                "type": "nominal",
+                "title": "City"
+              },
+              "row": {
+                "field": "city",
+                "type": "nominal",
+                "title": null
+              }
+            }
+          },
+          "caption": "Histogram of listing prices, New York (top) vs San Francisco (bottom)."
+        }
+      ],
+      "view": {
+        "city": "both"
+      }
+    },
+    {
+      "title": "New York charges nearly double per square foot",
+      "narrative": "Each tick is one listing's price per square foot. The median New York listing asks $1,416 per square foot; the median San Francisco listing asks $769. San Francisco's most expensive listing by this measure, $2,240, sits below New York's top quarter, which starts at $1,952. That gap in what a square foot costs is the core of the story.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "city-ticks",
+          "params": {
+            "y": "price_per_sqft"
+          }
+        }
+      ],
+      "view": {
+        "city": "both"
+      }
+    },
+    {
+      "title": "Studios in New York, family homes in San Francisco",
+      "narrative": "Counting listings by bedroom number shows two different housing stocks. New York has 28 studio (zero-bedroom) listings to San Francisco's 3, while San Francisco has 82 three-bedroom listings to New York's 22. The typical San Francisco listing is also larger, with a median of 1,450 square feet against 1,050 in New York.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "waffle",
+          "params": {
+            "field": "beds"
+          }
+        }
+      ],
+      "view": {
+        "city": "both"
+      }
+    },
+    {
+      "title": "Bathrooms follow bedrooms in both cities",
+      "narrative": "Each dot is one listing, with bedrooms on the horizontal axis and bathrooms on the vertical. The two move together in both cities, more closely in New York (correlation 0.92) than in San Francisco (0.78), and both cities have a median of 2 bathrooms. Room by room, the cities build homes the same way; what differs is which home sizes come up for sale and what they cost.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "scatter",
+          "params": {
+            "x": "beds",
+            "y": "bath"
+          }
+        }
+      ],
+      "view": {
+        "city": "both"
+      }
+    },
+    {
+      "title": "The gap is widest in new construction",
+      "narrative": "The lines show a moving average of price per square foot by the year each home was built. Among listings built before 1950, the median New York price per square foot is $1,083 against $753 in San Francisco. For listings built in 2000 or later it is $1,987 against $928. This describes asking prices in the sample only. It does not show that newer construction causes the higher prices.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "trend",
+          "params": {
+            "y": "price_per_sqft",
+            "window": 25
+          }
+        }
+      ],
+      "view": {
+        "city": "both"
+      }
+    },
+    {
+      "title": "Takeaway: two markets, two kinds of housing",
+      "narrative": "In this sample, New York listings cost more, are smaller, include more studios, and reach much higher prices at the top. San Francisco listings are larger, have more bedrooms, and sit in a narrower price band. Use the controls to check any comparison before quoting it.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "scatter",
+          "params": {
+            "x": "sqft",
+            "y": "price"
+          }
+        }
+      ],
+      "view": {
+        "city": "both"
+      },
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Toggle New York only and San Francisco only to compare how price rises with size in each city. Drag the year slider to pre-1950 and then post-2000 to see whether the gap holds in older and newer buildings. Hover over the extreme dots to find the listings behind the outlier figures."
+    }
+  ],
+  "omitted": [
+    {
+      "ref": "splom",
+      "why": "An analyst's overview that needs explaining. It would not hold up as a published chart."
+    },
+    {
+      "ref": "dodge",
+      "why": "The requested price histogram and the price-per-square-foot ticks already show the distributions."
+    },
+    {
+      "ref": "heatmap",
+      "why": "Bedroom mix over time is a side topic, and showing both cities would take two panels."
+    },
+    {
+      "ref": "decision-tree",
+      "why": "Machine-learning image. Not useful for a public-facing news story."
+    },
+    {
+      "ref": "tree-performance",
+      "why": "Machine-learning image. Not useful for a public-facing news story."
+    },
+    {
+      "ref": "models",
+      "why": "Machine-learning image. Not useful for a public-facing news story."
+    },
+    {
+      "ref": "waffle",
+      "why": "Used once for bedrooms. A bathroom version would repeat the bedrooms-versus-bathrooms scatter."
+    }
+  ],
+  "rationale": "The journalist needs a headline contrast backed by numbers that survive a fact check. The story opens with the requested price histogram because it reads in five seconds and carries the inequality angle (the New York luxury tail), with the sample caveat stated there. It then moves to price per square foot, the affordability figure most worth quoting, and to the bedroom waffle, which shows the cities differ in kind (studios against family homes). The requested bathrooms-versus-bedrooms scatter comes next, framed as a check showing the difference lies in which homes are listed, not how they are built. The trend chart adds construction year with explicit non-causal wording. The last step hands the reader controls to verify the claims. The price histogram is the only generated chart because no pre-designed piece is a histogram."
+}

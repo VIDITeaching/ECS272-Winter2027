@@ -1,0 +1,30 @@
+:root { --bg:#fff; --fg:#1a1a1a; --muted:#6b6b6b; --line:#e3e3e3; --accent:#164883; --sf:#459c2d; --ny:#164883; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
+* { box-sizing: border-box; }
+body { margin:0; display:grid; grid-template-columns: 320px 1fr; min-height:100vh; color:var(--fg); background:var(--bg); }
+#config { border-right:1px solid var(--line); padding:16px; overflow:auto; }
+#config h1 { font-size:18px; margin:0 0 4px; }
+.muted { color:var(--muted); } .small { font-size:12px; }
+form label { display:block; font-size:13px; margin:10px 0 0; }
+form select, form input, form textarea { display:block; width:100%; margin-top:4px; font: inherit; font-size:13px; padding:5px; border:1px solid var(--line); border-radius:4px; }
+button { margin-top:12px; font:inherit; padding:7px 12px; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:4px; cursor:pointer; }
+button:disabled { opacity:.5; cursor:wait; }
+nav button { margin:0; padding:4px 10px; }
+.log { font-family: ui-monospace, Menlo, monospace; font-size:11px; white-space:pre-wrap; margin-top:12px; max-height:40vh; overflow:auto; color:var(--muted); }
+.log .err { color:#b00020; }
+#story { padding:24px 32px; overflow:auto; }
+#deck-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; border-bottom:1px solid var(--line); padding-bottom:12px; }
+#deck-head h2 { margin:4px 0; font-size:20px; }
+#slide { padding:16px 0; }
+#slide h3 { font-size:24px; margin:0 0 8px; }
+#slide-text { font-size:16px; line-height:1.5; max-width:70ch; }
+#charts { display:grid; gap:24px; margin:12px 0; }
+#charts.side-by-side { grid-template-columns: 1fr 1fr; }
+#charts figure { margin:0; } #charts figcaption { font-size:13px; color:var(--muted); margin-top:4px; }
+#charts img { max-width:100%; height:auto; border:1px solid var(--line); }
+#controls { display:flex; gap:20px; align-items:center; flex-wrap:wrap; font-size:13px; margin:8px 0; }
+#controls .seg button { margin:0; border-radius:0; background:#fff; color:var(--fg); border-color:var(--line); }
+#controls .seg button.on { background:var(--fg); color:#fff; border-color:var(--fg); }
+#controls input[type=range] { width:140px; vertical-align:middle; }
+#inspector { margin-top:24px; border-top:1px solid var(--line); padding-top:8px; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+pre { font-size:11px; background:#f6f6f6; padding:8px; overflow:auto; max-height:60vh; }

@@ -1,0 +1,140 @@
+{
+  "meta": {
+    "pieces": "housing",
+    "rules": "default",
+    "audience": "ml-instructor",
+    "freedom": "generate",
+    "request": "",
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "generated_at": "2026-10-20T10:01:15.340Z",
+    "usage": {
+      "input": 18764,
+      "output": 3281
+    }
+  },
+  "goal": "Give an ML instructor a lecture sequence that takes students from raw features to visible class separation, then to a decision tree, and then to a comparison of models, using SF vs NY homes as the classification task.",
+  "throughline": "A classifier can only find a decision boundary that is already visible in the features. Here, elevation and price per sq ft separate SF from NY, and the decision tree turns that into explicit splits.",
+  "steps": [
+    {
+      "title": "The task: is this home in SF or NY?",
+      "narrative": "We frame a binary classification problem. Each home is one instance, the label is in_sf, and the features are beds, bath, price, year_built, sqft, price_per_sqft and elevation. Our sample has 492 listings: 268 in SF and 224 in NY. That makes the classes roughly balanced, and always guessing SF would be right about 54% of the time, which is the baseline every model has to beat. Note that this is a small sample of listings, not the housing market, so we treat it as a teaching dataset and not as ground truth about either city.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "dodge",
+          "params": {
+            "x": "sqft"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Feature usefulness: a weak feature vs a strong one",
+      "narrative": "Compare the two panels directly. On the left, sqft overlaps heavily: the median is 1,450 sq ft in SF and 1,050 in NY, but the two distributions cover nearly the same range. On the right, elevation is very different between the cities. NY homes have a median of 10 ft and a maximum of 73 ft, while SF homes have a median of 55 ft and reach 238 ft. This is what 'class separation' means: a single threshold on elevation already isolates a pure group of homes.",
+      "layout": "side-by-side",
+      "pieces": [
+        {
+          "ref": "dodge",
+          "params": {
+            "x": "sqft"
+          }
+        },
+        {
+          "ref": "city-ticks",
+          "params": {
+            "y": "elevation"
+          }
+        }
+      ]
+    },
+    {
+      "title": "A threshold gives a pure region, but not a complete one",
+      "narrative": "Every home above 73 ft is in SF: that is 93 homes and 0 from NY. So the rule 'elevation > 73 → SF' has perfect precision on that region. But it covers only 93 of 268 SF homes, and the remaining 175 SF homes sit in the same low-elevation band as all of NY. To classify them, we need a second feature. Elevation alone leaves a large impure region.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "city-ticks",
+          "params": {
+            "y": "elevation"
+          }
+        }
+      ]
+    },
+    {
+      "title": "A second feature: price per square foot",
+      "narrative": "Among homes at or below 73 ft, price per sq ft separates the classes: the median is $828 for SF and $1,416 for NY. The two interquartile ranges ($662–$1,035 for SF, $995–$1,952 for NY) barely overlap. In the scatter of elevation against price per sq ft, we can now see a two-dimensional decision boundary. SF fills the high-elevation strip and the low-price corner, and NY fills the low-elevation, high-price corner. The two features are only moderately correlated (r = −0.37 overall), so each one adds information the other lacks.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "scatter",
+          "params": {
+            "x": "elevation",
+            "y": "price_per_sqft"
+          }
+        }
+      ]
+    },
+    {
+      "title": "From visible boundaries to a decision tree",
+      "narrative": "A decision tree turns what we just saw by eye into a procedure. At each node it chooses the feature and threshold that best purify the child nodes. As expected, the fitted tree splits on elevation first and then refines the low-elevation branch with further splits. The performance summary beside it shows the tree's held-out results. We should ask students to compare those results with the 54% baseline and look at which class gets confused more often.",
+      "layout": "side-by-side",
+      "pieces": [
+        {
+          "ref": "decision-tree"
+        },
+        {
+          "ref": "tree-performance"
+        }
+      ]
+    },
+    {
+      "title": "Comparing classifiers on the same task",
+      "narrative": "Finally, we put the tree next to other classifiers trained on the same features and labels. Every model in this comparison is drawing a boundary through the same feature space we inspected earlier: they differ in the shape of that boundary (axis-aligned splits, linear, or more flexible) and in how well it generalizes. This is the point to introduce the bias–variance trade-off and the reasons for using held-out evaluation.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "models"
+        }
+      ]
+    },
+    {
+      "title": "Explore, and the takeaway",
+      "narrative": "Takeaway: the model can only be as good as the separation that is already in the features. We saw that separation in elevation and price per sq ft before fitting any model, and the tree's first splits confirm it. Use the controls to test how stable that boundary is: restrict the year range, or show one city at a time. Remember that a trend in this sample is a pattern for the classifier to use, not a cause.",
+      "layout": "single",
+      "pieces": [
+        {
+          "ref": "scatter",
+          "params": {
+            "x": "elevation",
+            "y": "price_per_sqft"
+          }
+        }
+      ],
+      "controls": [
+        "city",
+        "yearRange"
+      ],
+      "interaction_hint": "Drag the yearRange slider to older homes only (e.g. before 1940), then to newer homes only (after 2000), and check whether the elevation and price-per-sq-ft boundary still holds. Toggle to SF only to see how much SF spreads over elevation compared with NY."
+    }
+  ],
+  "omitted": [
+    {
+      "ref": "splom",
+      "why": "Too many dimensions for a first lecture. The step-by-step feature reveal teaches separation more clearly."
+    },
+    {
+      "ref": "waffle",
+      "why": "Bedroom counts do not help motivate class separation."
+    },
+    {
+      "ref": "trend",
+      "why": "The temporal moving average is off the classification through-line."
+    },
+    {
+      "ref": "heatmap",
+      "why": "Layout over time is single-city and does not show class separation."
+    }
+  ],
+  "rationale": "The instructor asked for raw features first, visible feature usefulness before any model, and then a tree and a model comparison. So the sequence moves from the task and its baseline, to a weak vs strong feature compared directly, to a pure but incomplete threshold, to a 2-D boundary, to the tree, to other models. I placed sqft and elevation side by side so that 'class separation' is something students see, not something they are told. The ML images are included because the audience is technical. The narrative uses 'we' and names the concepts (instance, label, baseline, precision, decision boundary, impurity, generalization). Every figure quoted comes from the data tools, and there are no accuracy numbers because I did not compute any."
+}

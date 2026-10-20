@@ -1,0 +1,9 @@
+{
+  "id": "ml-instructor",
+  "name": "Machine learning instructor",
+  "tags": ["technical", "teaching"],
+  "background": "Preparing a lecture that introduces classification. Looking for a relatable dataset to motivate the basics: features, class separation, decision boundaries, model comparison.",
+  "wants": "A sequence that starts with raw features, shows which ones separate the two classes (SF vs NY), then motivates a decision tree and compares it with other models.",
+  "avoid": "Hand-waving about the data; skipping the step where feature usefulness becomes visible before the model is introduced.",
+  "tone": "Precise, instructional, first-person plural ('we'). Name the concepts."
+}
