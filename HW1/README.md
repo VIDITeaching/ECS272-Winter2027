@@ -35,6 +35,8 @@ Ask AI to create two candidate visualizations using the same data, to help the a
 
 These two candidates should differ in (1) chart types AND/OR (2) data processing.
 
+For this assignment, each candidate should use **one chart type to help the audience answer the question in your communication brief**. You may use repeated facets to compare groups if every facet uses the same chart type and scale. However, do not add a supplementary panel, inset, or mini-chart with a different chart type. Titles, labels, reference lines, and annotations within the chart are allowed.
+
 Document the following:
 
 - Explain how your two candidates differ in terms of chart types and/or data processing.
@@ -58,6 +60,8 @@ And finally,
 ## Step 5: Revise the weaker candidate with AI
 
 Revise the candidate you did not prefer. Discuss with AI or instruct AI to revise the candidate visualization that you did not pick, so that it helps the audience answer the question better.
+
+The revision should continue to use one chart type, following the same scope described in Step 3.
 
 Document the following:
 
