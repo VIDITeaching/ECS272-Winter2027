@@ -75,11 +75,11 @@ List each important encoding:
 | Area | Length  | Population count                         |
 | Area | Color   | Region                                   |
 
-### Pattern and objective
+### Visualization objective
 
 Enter the complete visualization objective.
 
-### Parameters (to be improved
+### Parameters (to be improved; depend on testing)
 
 Define at least one meaningful parameter for each piece. A parameter is a choice that changes what data the piece shows while preserving its purpose and basic visual design. Examples include:
 
