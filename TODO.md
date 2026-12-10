@@ -3,14 +3,9 @@
 ## Overall
 
 - [YH] **Write one short course policy page** covering permitted AI assistance, work students must do independently, disclosure expectations, privacy/secrets, and collaboration boundaries. Link it from every homework?
-- [ ] **Add one page that explains how to obtain transcripts for all AI providers**: ChatGPT/Codex is straightforward. But we have to do this for Claude, Gemini, Co-pilot, and Cursor?
+- [N/A] **Add one page that explains how to obtain transcripts for all AI providers**: We don't collect the transcripts.
 - [ ] **An API key shared by students to test their assignments and final project** JEV? Claude?
 - [ ] **If HW3 and HW4 ask them to use final project data, do we ask students on the same team to work on different stuff?** Maybe we give them the option to use data from HW1 and HW2
-
-## Study
-
-- [] **Should students start a fresh chart for each HW?**
-- [] **AI memory for personal account?**
 
 ## Class
 
