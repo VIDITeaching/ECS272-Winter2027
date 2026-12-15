@@ -49,9 +49,7 @@ Each piece must also meet the following:
 
 ## Step 3: Write a design specification for each new piece
 
-Complete the HW3 fields in the Studio for each new piece: Brief, Encodings, Visualization objective, Parameters, and Appropriate uses and limitations.
-
-For an interactive piece, what the reader changes is a parameter. Define it as you did in HW3, with its name, allowed values, and a description that includes the value the piece opens with.
+Complete the HW3 fields in the Studio for each new piece: Audience, Opening question, Reasoning, Analysis tasks, Data pattern, Audience action, Encodings, and Visualization objective.
 
 Then describe the **interaction** in the Studio, in your own words:
 
