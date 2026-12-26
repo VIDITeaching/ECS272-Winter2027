@@ -1,0 +1,14 @@
+/* Rules only the piece "Building age" needs: its tiles and the words printed on them. */
+
+/* A tile is a button. While the reader points at one, or reaches one by keyboard, the others step back. */
+.tile { outline: 0; cursor: pointer; transition: opacity .12s; }
+.vz:has(.tile.twin) .tile:not(.twin), .vz:has(.tile:focus-visible) .tile:not(:focus-visible) { opacity: .45; }
+
+/* The words on a tile: ink on a pale tile, white on a dark one, the median a size larger. */
+.tt { font-size: var(--t-note); font-weight: var(--w-mark); fill: var(--ink); pointer-events: none; }
+.tt.lt { fill: #fff; }
+.tt.big { font-size: var(--t-body); }
+.vz .over .tile text { stroke: none; }
+
+/* The name of the building age the reader chose. */
+.cl.on { font-weight: var(--w-strong); }

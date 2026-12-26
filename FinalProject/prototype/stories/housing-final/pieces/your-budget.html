@@ -1,0 +1,356 @@
+<!doctype html>
+<!-- The piece "Your budget" of the housing story, as a plain page: its words, its claim and
+     its chart, drawn with D3. Floor area against budget, with each city's median line. The
+     reader drags the budget, and it is kept for the pieces that follow. The data is
+     housing.csv, beside this file. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your budget</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="common/piece.css" />
+  <style>
+    /* The marks only this chart draws. */
+    #dots circle { transition: opacity .5s, r .32s cubic-bezier(.3, .75, .2, 1); }
+    .mk { stroke: var(--sec); stroke-width: 1.2; } /* the line at the budget */
+    .sqa { fill-opacity: .1; stroke-width: 1.6; } /* a city's median home, as a square */
+    .room { fill: var(--sheet); stroke: var(--ink); stroke-width: 1; } /* the bedroom inside it */
+    .ratio { font-size: var(--t-body); font-weight: var(--w-mark); fill: var(--ink); }
+    #hover-ring { transition: opacity .12s; }
+  </style>
+</head>
+<body>
+  <main class="piece">
+    <section class="words">
+      <!-- The words when both cities have a median near the budget. -->
+      <h1 data-when="both">Your money goes further in <b data-n="more_room_city"></b></h1>
+      <p class="text" data-when="both">Put your own number on the chart and read the two lines. Near <b data-n="budget"></b> the median home has <b data-n="ny_sqft"></b> in New York and <b data-n="sf_sqft"></b> in San Francisco. Every dot is an old asking price from a small sample, so read this as a clue.</p>
+      <p class="claim" data-when="both"><strong>What this shows.</strong> <b data-n="more_room_city"></b> leads on space here, with <b data-n="extra_sqft"></b> added for about the same money. If a job or relatives pull you the other way, that space is the cost. It suits a family that needs room first, if it comes as bedrooms.</p>
+      <!-- The words when a city has fewer than three listings there, so the chart draws no median for it. -->
+      <h1 data-when="few" hidden>Too few listings here to compare the cities</h1>
+      <p class="text" data-when="few" hidden>Put your own number on the chart and read the two lines. Near <b data-n="budget"></b> New York has <b data-n="ny_listings"></b> and San Francisco has <b data-n="sf_listings"></b>, and a median takes three. Every dot is an old asking price from a small sample, so read this as a clue.</p>
+      <p class="claim" data-when="few" hidden><strong>What this shows.</strong> Nothing yet at this budget. A median of one or two homes says little, so the chart draws none here. Move the budget to where both cities have a line.</p>
+    </section>
+    <section class="chart">
+      <div class="read" id="read"></div>
+      <svg class="vz" id="vz" role="group" aria-label="Every home by asking price and floor area, with each city's median floor area near every budget and a budget the reader moves">
+        <g id="axes"></g><g id="bands"></g><g id="dots"></g>
+        <g class="over">
+          <g id="lines"></g><g id="rings"></g>
+          <!-- The budget: a press anywhere on the plot moves it, and the pill takes the arrow keys. -->
+          <g class="grabx" id="marker" data-drag="budget" tabindex="0" role="slider" aria-label="Your budget" aria-valuemin="300000" aria-valuemax="30000000">
+            <rect class="reach" fill="transparent"></rect><line class="mk"></line>
+            <g class="hdl"><rect></rect><path></path><text class="pl" text-anchor="middle"></text></g>
+          </g>
+          <g id="squares"></g><g id="cards"></g>
+        </g>
+        <rect class="hover-ring" id="hover-ring" opacity="0"></rect>
+      </svg>
+      <div class="note"><div class="legend" id="legend"></div></div>
+    </section>
+  </main>
+  <script type="module">
+    import * as d3 from "d3";
+    import { loadHomes, spread, usd, area, times, fill, cityName, reader, choose } from "./common/homes.js";
+    import { fontsReady, printedWidth, handleBox, cardChips, dragX } from "./common/stage.js";
+
+    const BUDGET_MIN = 300000, BUDGET_MAX = 30000000, BUDGET_STEP = 10000; // every budget a drag can land on
+    const BUDGET_TICKS = [300000, 1000000, 3000000, 10000000, 30000000]; // each a little over three times the last
+    const AREA_MIN = 300, AREA_MAX = 8000, AREA_TICKS = [500, 1000, 2000, 4000, 8000];
+    const ENOUGH = 3; // a city has a median near a budget with this many homes there
+    const HEIGHT = 560, LEFT = 58, TOP = 10, BASE = HEIGHT - 40; // the plot's edges. Its right edge is 12 short of the svg's.
+    const DOT = 2.8, NEAR_DOT = 0.55, PALE_DOT = 0.15, HOVER_REACH = 11; // PALE_DOT is a home at another price: faint, but it still reads on hover
+    const CURVE_STEPS = 80; // a line keeps one point in each of these steps along the budget axis
+    const MIN_RUN_WIDTH = 20, MIN_DASH = 6; // the least width of a stretch of line that holds the ring, and of any other
+    const RING_ROOM = 9; // pixels each side of the budget that the flat end of another stretch keeps clear of
+    const SQUARE_SCALE = 120 / Math.sqrt(3000), BEDROOM = [10, 12]; // pixels per foot for both squares, and a room a reader can picture, in feet
+
+    // The building age a reader may have chosen on another piece. The chart then reads only those homes.
+    const ERAS = {
+      old: { label: "built before 1950", has: (d) => d.year_built < 1950 },
+      mid: { label: "built 1950 to 1999", has: (d) => d.year_built >= 1950 && d.year_built < 2000 },
+      new: { label: "built 2000 or later", has: (d) => d.year_built >= 2000 },
+    };
+    const era = ERAS[reader().built];
+    const inEra = (d) => !era || era.has(d);
+
+    const roundBudget = (value) => Math.max(BUDGET_MIN, Math.min(BUDGET_MAX, Math.round(value / BUDGET_STEP) * BUDGET_STEP));
+    const shortMoney = (value) => (value >= 1000000 ? `$${value / 1000000}M` : `$${value / 1000}K`);
+    const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+    const bedsLabel = (beds) => (beds < 1 ? "Studio" : beds === 1 ? "1 bed" : `${beds} beds`);
+    const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    const set = (selection, attrs) => { for (const [name, value] of Object.entries(attrs)) selection.attr(name, value); };
+    const words = (x, y, text, cls = "ax", anchor = "start") => ({ x, y, text, cls, anchor }); // one line on a card
+
+    // ---------- the numbers ----------
+    const homes = await loadHomes();
+    const CITIES = [{ id: "NY", name: "New York", tint: "var(--ny)" }, { id: "SF", name: "San Francisco", tint: "var(--sf)" }];
+    for (const city of CITIES) city.homes = homes.filter((d) => cityName(d) === city.name && inEra(d));
+
+    // "Near a budget" means a price within a quarter of it.
+    const isNear = (d, budget) => d.price >= 0.75 * budget && d.price <= 1.25 * budget;
+    const areasNear = (city, budget) => city.homes.filter((d) => isNear(d, budget)).map((d) => d.sqft);
+    // The median floor area and the middle half of it, or nothing when the homes are too few.
+    function quartiles(areas, budget) {
+      if (areas.length < ENOUGH) return null;
+      const [low, median, high] = spread(areas, (sqft) => sqft);
+      return { budget, low, median, high };
+    }
+
+    // A city's line: the quartiles near every budget a drag can land on. Budgets with too few
+    // homes split it into runs. One home entering the band can jump a median, so a line through
+    // every budget is noise. A run keeps its two ends, which say exactly where the line stops,
+    // and between them the middle median of each step along the axis.
+    const stepOf = (budget) => Math.floor((Math.log(budget / BUDGET_MIN) / Math.log(BUDGET_MAX / BUDGET_MIN)) * CURVE_STEPS);
+    function curveOf(city) {
+      const runs = [];
+      let run = null;
+      for (let budget = BUDGET_MIN; budget <= BUDGET_MAX; budget += BUDGET_STEP) {
+        const point = quartiles(areasNear(city, budget), budget);
+        if (!point) run = null;
+        else if (run) run.push(point);
+        else runs.push((run = [point]));
+      }
+      const middle = (step) => d3.sort(step, (p) => p.median)[Math.floor(step.length / 2)];
+      return runs.map((run) => ({ first: run[0], last: run.at(-1), middles: d3.groups(run, (p) => stepOf(p.budget)).map(([, step]) => middle(step)) }));
+    }
+    for (const city of CITIES) city.curve = curveOf(city);
+
+    // ---------- the chart ----------
+    const svg = d3.select("#vz"), read = d3.select("#read"), hoverRing = svg.select("#hover-ring");
+    const x = d3.scaleLog().domain([BUDGET_MIN, BUDGET_MAX]);
+    const y = d3.scaleLog().domain([AREA_MIN, AREA_MAX]).range([BASE, TOP + 12]); // both axes are log scales, so one step along an axis is the same ratio anywhere
+    let budget = roundBudget(reader().budget);
+    let width = 0, right = 0; // of the svg, and the plot's right edge
+    const columnWidth = () => Math.max(320, Math.round(svg.node().getBoundingClientRect().width));
+
+    function draw() {
+      width = columnWidth();
+      right = width - 12;
+      x.range([LEFT, right]);
+      svg.attr("viewBox", `0 0 ${width} ${HEIGHT}`).attr("height", HEIGHT);
+      // What each city has near the reader's budget: its homes' floor areas, and their quartiles if they are enough.
+      for (const city of CITIES) {
+        city.areas = areasNear(city, budget);
+        city.own = quartiles(city.areas, budget);
+      }
+      drawAxes();
+      drawDots();
+      drawCurves();
+      const pill = drawMarker();
+      drawReadings(pill);
+      drawLegend();
+      writeWords();
+    }
+
+    function drawAxes() {
+      const grid = [...BUDGET_TICKS.map((tick) => ({ x1: x(tick), x2: x(tick), y1: TOP, y2: BASE })), ...AREA_TICKS.map((tick) => ({ x1: LEFT, x2: right, y1: y(tick), y2: y(tick) }))];
+      svg.select("#axes").selectAll("line").data(grid).join("line").attr("stroke", "var(--grid)").each(function (line) { set(d3.select(this), line); });
+      const anchorOf = (i) => (i === 0 ? "start" : i === BUDGET_TICKS.length - 1 ? "end" : "middle"); // the first and last tick keep their words inside the plot
+      const labels = [
+        ...BUDGET_TICKS.map((tick, i) => words(x(tick), HEIGHT - 16, shortMoney(tick), "ax", anchorOf(i))),
+        ...AREA_TICKS.map((tick) => words(52, y(tick) + 5, d3.format(",")(tick), "ax", "end")),
+        words(52, 9, "sq ft", "ax", "end"), words(52, HEIGHT - 16, "budget", "ax", "end"),
+      ];
+      svg.select("#axes").selectAll("text").data(labels).join("text").attr("class", "ax").attr("x", (l) => l.x).attr("y", (l) => l.y).attr("text-anchor", (l) => l.anchor).text((l) => l.text);
+    }
+
+    // Every home is a dot. The homes near the budget stand out, and a home priced off the axis is hidden.
+    function drawDots() {
+      for (const d of homes) {
+        const near = isNear(d, budget) && inEra(d);
+        d.x = x(d.price);
+        d.y = y(d.sqft);
+        d.r = DOT * (near ? 0.85 : 0.7);
+        d.opacity = d.price < BUDGET_MIN || d.price > BUDGET_MAX ? 0 : !inEra(d) ? 0.05 : near ? NEAR_DOT : PALE_DOT;
+      }
+      svg.select("#dots").selectAll("circle").data(homes).join("circle").attr("class", (d) => (d.in_sf ? "sf" : "ny"))
+        .attr("cx", (d) => d.x).attr("cy", (d) => d.y).attr("r", (d) => d.r).style("opacity", (d) => d.opacity);
+    }
+
+    // Each run of each city's line, its band for the middle half, and a ring where the line meets the budget.
+    function drawCurves() {
+      const markerX = x(budget);
+      const runs = CITIES.flatMap((city) => city.curve.map((run) => {
+        const holdsRing = !!city.own && budget >= run.first.budget && budget <= run.last.budget;
+        // In the step that holds the reader's budget, the median there stands for the step, so the ring sits on its line.
+        const kept = run.middles.map((p) => (holdsRing && stepOf(p.budget) === stepOf(budget) ? city.own : p));
+        return { city, holdsRing, points: [...new Set([run.first, ...kept, run.last])] };
+      }));
+      const band = d3.area().x((p) => x(p.budget)).y0((p) => y(p.low)).y1((p) => y(p.high));
+      svg.select("#bands").selectAll("path").data(runs).join("path").attr("fill", (run) => run.city.tint).attr("opacity", 0.12).attr("d", (run) => band(run.points));
+      // Round joins, so a sharp turn beside the ring ends at its median, not in a point past it.
+      svg.select("#lines").selectAll("path").data(runs).join("path").attr("class", "cv").attr("stroke", (run) => run.city.tint).attr("stroke-linejoin", "round").attr("d", (run) => linePath(run, markerX));
+      svg.select("#rings").selectAll("circle").data(CITIES.filter((city) => city.own)).join("circle")
+        .attr("cx", markerX).attr("cy", (city) => y(city.own.median)).attr("r", 6).attr("fill", "var(--sheet)").attr("stroke", (city) => city.tint).attr("stroke-width", 2.6);
+    }
+
+    // The line of one run. A run of one or two budgets would be too short to see, so it gets flat
+    // ends that make it wide enough. The ends may reach anywhere on the plot but across the budget
+    // line, unless the run holds the ring there. What one side has no room for goes to the other.
+    function linePath({ points, holdsRing }, markerX) {
+      const line = points.map((p) => [x(p.budget), y(p.median)]);
+      const [[firstX, firstY], [lastX, lastY]] = [line[0], line.at(-1)];
+      const least = holdsRing ? MIN_RUN_WIDTH : MIN_DASH;
+      const spare = (least - (lastX - firstX)) / 2;
+      if (spare > 0) {
+        const [roomLeft, roomRight] = holdsRing ? [LEFT, right] : lastX < markerX ? [LEFT, Math.max(lastX, markerX - RING_ROOM)] : [Math.min(firstX, markerX + RING_ROOM), right];
+        line.unshift([Math.max(roomLeft, Math.min(firstX - spare, roomRight - least)), firstY]);
+        line.push([Math.min(roomRight, Math.max(lastX + spare, roomLeft + least)), lastY]);
+      }
+      return d3.line()(line);
+    }
+
+    // The line at the budget and the dark pill on it. Returns the pill's box, so labels can stay clear of it.
+    function drawMarker() {
+      const markerX = x(budget), marker = svg.select("#marker").attr("aria-valuenow", budget).attr("aria-valuetext", usd(budget));
+      set(marker.select(".reach"), { x: LEFT, y: TOP, width: right - LEFT, height: BASE - TOP });
+      set(marker.select(".mk"), { x1: markerX, x2: markerX, y1: TOP, y2: BASE });
+      const pill = handleBox(markerX, HEIGHT - 64, usd(budget), { left: LEFT, right });
+      set(marker.select(".hdl rect"), pill.rect);
+      set(marker.select(".hdl text").text(usd(budget)), pill.text);
+      marker.select(".hdl path").attr("d", pill.arrows);
+      return pill.rect;
+    }
+
+    // What the chart says at the budget, on cards: the two median homes as squares drawn to one scale,
+    // how much more space the larger has, and beside each ring its median and how many listings it reads.
+    function drawReadings(pill) {
+      const markerX = x(budget), ringed = CITIES.filter((city) => city.own);
+      const taken = [{ left: pill.x, right: pill.x + pill.width, top: HEIGHT - 78, bottom: HEIGHT - 50 }]; // where no label may go
+      for (const city of ringed) taken.push({ left: markerX - 7, right: markerX + 7, top: y(city.own.median) - 7, bottom: y(city.own.median) + 7 });
+
+      const squares = [], space = [];
+      if (ringed.length === 2) {
+        const sideOf = (city) => Math.sqrt(city.own.median) * SQUARE_SCALE;
+        const side = Math.max(...CITIES.map(sideOf)), left = 74, top = 26, bottom = top + side;
+        const [ny, sf] = CITIES;
+        for (const city of [sf, ny]) squares.push({ class: "sqa", x: left, y: bottom - sideOf(city), width: sideOf(city), height: sideOf(city), fill: city.tint, stroke: city.tint });
+        const [roomWide, roomLong] = BEDROOM.map((feet) => feet * SQUARE_SCALE);
+        squares.push({ class: "room", x: left, y: bottom - roomLong, width: roomWide, height: roomLong });
+
+        const [more, less] = sf.own.median >= ny.own.median ? [sf, ny] : [ny, sf];
+        const roomy = `${times(more.own.median / less.own.median)} the space`;
+        // Squares too large for the words beside them leave a narrow chart no room up here, so the
+        // words go low on the right, where no home reaches.
+        const low = left + side + 12 + printedWidth(roomy, "ratio") + 9 > width;
+        const anchor = low ? "end" : "start";
+        const [readingX, readingTop] = low ? [width - 21, HEIGHT - 190] : [left + side + 12, top];
+        const [captionX, captionY] = low ? [width - 21, HEIGHT - 112] : [left, Math.max(bottom, top + 66) + 20];
+        const caption = ["the median home, to scale", `with a ${BEDROOM[0]} by ${BEDROOM[1]} ft bedroom`];
+        space.push([words(captionX, captionY, caption[0], "ax", anchor), words(captionX, captionY + 20, caption[1], "ax", anchor)]);
+        space.push([words(readingX, readingTop + 12, `${more.name} has`, "ax", anchor), words(readingX, readingTop + 32, roomy, "ratio", anchor),
+          words(readingX, readingTop + 52, `${area(more.own.median - less.own.median)} more`, "ax", anchor)]);
+        const span = (at, wide) => (low ? { left: at - wide - 9, right: at + 9 } : { left: at - 9, right: at + wide + 9 });
+        taken.push({ left: left - 9, right: left + side + 12, top: top - 5, bottom: bottom + 5 });
+        taken.push({ ...span(readingX, printedWidth(roomy, "ratio")), top: readingTop - 5, bottom: readingTop + 62 });
+        taken.push({ ...span(captionX, printedWidth(caption[1], "ax")), top: captionY - 19, bottom: captionY + 30 });
+      }
+
+      // Under the floor a city gets its count in place of a ring, and the dots are all there is.
+      const absent = CITIES.filter((city) => !city.own);
+      const tooFew = ({ name, areas }) => {
+        const count = plural(areas.length, `${name} listing`);
+        const wordings = areas.length ? [`${count}, too few for a median`, `${count}, too few`] : [`No ${name} listing near this budget`, `No ${name} listing here`];
+        return wordings.find((line) => 74 + printedWidth(line, "an") + 9 <= width) ?? wordings.at(-1);
+      };
+      const none = absent.length === 2 && absent.every((city) => !city.areas.length);
+      const missing = none ? [[words(74, 44, "No listing near this budget", "an")]] : absent.map((city, i) => [words(74, 44 + i * 32, tooFew(city), "an")]);
+      if (absent.length) taken.push({ left: 65, right: 400, top: 25, bottom: 54 + (absent.length - 1) * 32 });
+
+      const ringLabels = ringed.map((city) => {
+        const label = `<tspan class="ann">median </tspan>${area(city.own.median)}, ${plural(city.areas.length, "listing")}`;
+        const spot = ringLabelSpot(city, markerX, y(city.own.median), printedWidth(label, "an"), taken);
+        taken.push(spot.box);
+        return [words(spot.x, spot.y, label, "an", spot.anchor)];
+      });
+
+      svg.select("#squares").selectAll("rect").data(squares).join("rect").each(function (square) { set(d3.select(this), square); });
+      svg.select("#cards").selectAll("g").data([...ringLabels, ...space, ...missing]).join("g").attr("class", "chip")
+        .selectAll("text").data((card) => card).join("text").attr("class", (l) => l.cls).attr("x", (l) => l.x).attr("y", (l) => l.y).attr("text-anchor", (l) => l.anchor).html((l) => l.text);
+      cardChips(svg.node());
+    }
+
+    // The first place beside a ring where its label clears the chart's edges and all that is
+    // already placed. New York's reads best under its ring and San Francisco's over it.
+    function ringLabelSpot(city, ringX, ringY, labelWidth, taken) {
+      const toRight = { anchor: "start", x: ringX + 18, left: ringX + 9, right: ringX + 27 + labelWidth };
+      const toLeft = { anchor: "end", x: ringX - 18, left: ringX - 27 - labelWidth, right: ringX - 9 };
+      const [above, below, farBelow] = [ringY - 18, ringY + 26, ringY + 46];
+      const order = city.id === "NY"
+        ? [[toRight, below], [toLeft, below], [toRight, above], [toLeft, above]]
+        : [[toLeft, above], [toRight, above], [toLeft, below], [toRight, below], [toLeft, farBelow], [toRight, farBelow]];
+      const spots = order.map(([side, labelY]) => ({ x: side.x, y: labelY, anchor: side.anchor, box: { left: side.left, right: side.right, top: labelY - 19, bottom: labelY + 10 } }));
+      // A narrow chart can have no room on either side, so a label slides over or under its ring.
+      const slid = spots.map((spot) => {
+        const by = Math.max(54 - spot.box.left, 0) || Math.min(width - spot.box.right, 0);
+        return { ...spot, x: spot.x + by, box: { ...spot.box, left: spot.box.left + by, right: spot.box.right + by } };
+      });
+      return [...spots, ...slid].find(({ box }) => box.left >= 54 && box.right <= width && box.top >= 0 && !taken.some((t) => overlaps(box, t))) ?? slid[0];
+    }
+
+    function drawLegend() {
+      const prices = `${usd(0.75 * budget)} to ${usd(1.25 * budget)}`;
+      const marks = [["kd", `a home ${era ? era.label : "near your budget"}, ${prices}`], ["kl", `median, ${ENOUGH} homes or more`], ["km", "the median at your budget"], ["kb", "the middle half of homes"]];
+      if (era) marks.push(["kd ff", "another building age"]);
+      d3.select("#legend").selectAll("span").data(marks).join("span").html(([mark, label]) => `<i class="${mark}"></i>${label}`);
+    }
+
+    // The numbers in the words on the left. They compare the cities only where the chart does:
+    // where each has enough homes near the budget for a median. Elsewhere the other words show.
+    function writeWords() {
+      const [ny, sf] = CITIES.map((city) => city.own?.median);
+      const both = ny !== undefined && sf !== undefined;
+      for (const el of document.querySelectorAll("[data-when]")) el.hidden = (el.dataset.when === "both") !== both;
+      const listings = (city) => (city.areas.length ? plural(city.areas.length, "listing") : "no listing");
+      fill({
+        budget: usd(budget), ny_listings: listings(CITIES[0]), sf_listings: listings(CITIES[1]),
+        ...(both ? { ny_sqft: area(ny), sf_sqft: area(sf), extra_sqft: area(Math.abs(sf - ny)), more_room_city: sf >= ny ? "San Francisco" : "New York" } : {}),
+      });
+    }
+
+    // ---------- what the reader does ----------
+    // The line above the chart reads the home under the pointer, and a ring marks that home.
+    function readIdle() {
+      hoverRing.attr("opacity", 0);
+      read.classed("on", false).text(era ? `Only homes ${era.label}` : "");
+    }
+    function readHome(d) {
+      const half = d.r + 1.5;
+      set(hoverRing, { x: d.x - half, y: d.y - half, width: 2 * half, height: 2 * half, rx: half, opacity: 1 });
+      read.classed("on", true).text(`${cityName(d)}: ${usd(d.price)}, ${bedsLabel(d.beds)}, ${area(d.sqft)}, built ${d.year_built}`);
+    }
+    let dragging = false;
+    svg.on("pointermove", (event) => {
+      if (dragging) return;
+      const [px, py] = d3.pointer(event, svg.node());
+      const reach = (d) => Math.hypot(d.x - px, d.y - py);
+      const home = d3.least(homes.filter((d) => d.opacity >= PALE_DOT && reach(d) < HOVER_REACH), reach);
+      if (home) readHome(home);
+      else readIdle();
+    }).on("pointerleave", readIdle);
+
+    // The budget snaps to $10,000 and stays on the axis. It is kept for the pieces that follow.
+    function setBudget(value) {
+      if (roundBudget(value) === budget) return;
+      budget = choose({ budget: roundBudget(value) }).budget;
+      draw();
+    }
+    function grab(px) {
+      dragging = true;
+      readIdle();
+      setBudget(x.invert(px));
+    }
+    // A press anywhere on the plot brings the budget there, and a drag then moves it. An arrow key moves it by a twentieth.
+    dragX(svg.node(), { budget: { jump: true, to: grab, step: (direction) => setBudget(budget * 1.05 ** direction), done: () => { dragging = false; } } });
+
+    // Labels are placed by measuring their words, so the chart is drawn again once the typeface
+    // has arrived and whenever the column changes width.
+    readIdle();
+    draw();
+    fontsReady.then(draw);
+    new ResizeObserver(() => { if (columnWidth() !== width) draw(); }).observe(svg.node().parentNode);
+  </script>
+</body>
+</html>

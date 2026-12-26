@@ -1,0 +1,377 @@
+<!doctype html>
+<!-- The piece "Home by home" of the housing story, as a plain page: its words, its claim
+     and its chart, drawn with D3. The chart has three parts in one svg: the picked New York
+     home and its San Francisco twin as squares to scale, every home by size and price to
+     pick from, and every pair ranked by how much more space the twin has.
+     The data is housing.csv, beside this file. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Home by home</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="common/piece.css" />
+  <style>
+    /* Only this piece draws a home as a square, and lets the reader press anywhere among the dots. */
+    .sqa { fill-opacity: .2; stroke-width: 1.6; }
+    .dots circle { transition: r .32s cubic-bezier(.3, .75, .2, 1), opacity .5s; } /* the twin's dot swells as the pick changes */
+    .hover-ring { transition: opacity .12s; }
+    .grab { fill: transparent; }
+    .grab.pick { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main class="piece">
+    <section class="words">
+      <h1>San Francisco's extra space costs you in age</h1>
+      <p class="text">Pick a New York home you could see yourself in. The chart finds its twin, the San Francisco listing nearest its price, and draws both to the same scale. A twin built first has more space in <b data-n="older_larger"></b> of <b data-n="older_pairs"></b> pairs. One as new or newer does in <b data-n="as_new_larger"></b> of <b data-n="as_new_pairs"></b>.</p>
+      <p class="claim"><strong>What this shows.</strong> An older twin runs a median <b data-n="older_ratio"></b> the size of its New York home, against <b data-n="as_new_ratio"></b> for one as new or newer. So much of the extra room comes with an older building. Hold that against the homes left on your list.</p>
+    </section>
+    <section class="chart">
+      <div class="read"></div>
+      <svg class="vz" role="group" aria-label="A New York home and its San Francisco twin drawn to scale, every home by size and price, and every pair ranked by the twin's extra space."></svg>
+      <div class="note"><div class="legend"></div></div>
+    </section>
+  </main>
+  <script type="module">
+    import * as d3 from "d3";
+    import { loadHomes, usd, area, times, percent, cityName, fill } from "./common/homes.js";
+    import { fontsReady, printedWidth, handleBox, cardChips } from "./common/stage.js";
+
+    // ---------- the numbers ----------
+
+    const homes = (await loadHomes()).map((d, id) => ({ ...d, id }));
+    const newYork = homes.filter((d) => !d.in_sf), sanFrancisco = homes.filter((d) => d.in_sf);
+    const byPrice = [...newYork].sort((a, b) => a.price - b.price || a.id - b.id);
+    const nearestSf = (home) => sanFrancisco.reduce((best, r) => (Math.abs(r.price - home.price) < Math.abs(best.price - home.price) ? r : best));
+    const priceGap = (home, other) => Math.abs(other.price - home.price) / home.price;
+
+    // A twin is the San Francisco listing nearest a New York home's asking price, if that price is
+    // within 5 percent. Price is all that is matched. The pairs are ranked by the twin's extra space.
+    const PRICE_BAND = 0.05;
+    const pairs = [], alone = [];
+    for (const home of newYork) {
+      const twin = nearestSf(home);
+      if (priceGap(home, twin) <= PRICE_BAND) pairs.push({ home, twin, ratio: twin.sqft / home.sqft });
+      else alone.push(home);
+    }
+    pairs.sort((p, q) => q.ratio - p.ratio || p.home.id - q.home.id);
+    const pairOf = new Map(pairs.map((p) => [p.home, p]));
+    const medianRatio = d3.median(pairs, (p) => p.ratio);
+    const larger = (list) => list.filter((p) => p.ratio > 1).length;
+
+    // The words on the left compare the pairs by the twin's age.
+    const older = pairs.filter((p) => p.twin.year_built < p.home.year_built), asNew = pairs.filter((p) => p.twin.year_built >= p.home.year_built);
+    fill({
+      older_pairs: older.length, older_larger: larger(older), older_ratio: times(d3.median(older, (p) => p.ratio)),
+      as_new_pairs: asNew.length, as_new_larger: larger(asNew), as_new_ratio: times(d3.median(asNew, (p) => p.ratio)),
+    });
+
+    // The home on show. The page opens on the pair nearest the median, neither the best nor the worst.
+    let picked = [...pairs].sort((p, q) => Math.abs(p.ratio - medianRatio) - Math.abs(q.ratio - medianRatio) || p.home.id - q.home.id)[0].home;
+
+    const beds = (r) => (r.beds < 1 ? "Studio" : r.beds === 1 ? "1 bed" : `${r.beds} beds`);
+    const rooms = (r) => `${beds(r)}, ${r.bath === 1 ? "1 bath" : `${r.bath} baths`}`;
+    const homeLine = (r) => `${cityName(r)}: ${usd(r.price)}, ${beds(r)}, ${area(r.sqft)}, built ${r.year_built}`;
+
+    // ---------- the layout ----------
+
+    const H = 560, LEFT = 58, RIGHT = 12, DOT = 2.8;
+    const STACK_BELOW = 620; // narrower than this, the three parts stack
+    const CELL_SIDE = 10; // one cell of the paper is 100 sq ft, so its side is 10 in the root of sq ft
+    const PRICE_TICKS = [[500000, "$500K"], [1000000, "$1M"], [2000000, "$2M"], [5000000, "$5M"], [10000000, "$10M"]];
+    const SIZE_TICKS = [500, 1000, 2000, 5000];
+    const RATIO_TICKS = [[5, "5 times"], [2, "2 times"], [1, ""], [0.5, "half"]]; // the same space is named on its line
+    const CARD_PAD = 9, CARD_ABOVE = 18, CARD_BELOW = 9, CLEAR = 4; // a card round its words, and the air between two
+    const HEADING_AT = 9, WORDS_ABOVE = 12, WORDS_BELOW = 3; // a line of words round its baseline
+    const TAG_ROOM = 28, TAG_HALF = 13, TAG_GAP = 26, TAG_BESIDE = 16, TAG_LEAN = 6; // "this home", and how far from its home
+    const HANDLE_LIFT = 24, HANDLE_HALF = 14; // from the top of the picked bar to the middle of its handle
+    const HEADING = `${newYork.length} New York homes, pick one`;
+    const MEDIAN_WORDS = `median ${times(medianRatio)}`;
+
+    // Wide: the pair on the left, the field of homes on the right, the ranking across the bottom.
+    function zones(w) {
+      if (w >= STACK_BELOW) {
+        const stripTop = H - Math.max(150, Math.round(H * 0.36)), pairRight = Math.round(w * 0.47), fieldLeft = pairRight + 18;
+        return { wide: true, pair: { left: 12, right: pairRight, top: 28, base: stripTop - 146 }, field: { left: fieldLeft, top: 8, width: w - fieldLeft, height: stripTop - 16 }, strip: { top: stripTop, bottom: H - 8 } };
+      }
+      const fieldTop = 214, stripTop = H - 124;
+      return { wide: false, pair: { left: 12, right: w - RIGHT, top: 28, base: 118 }, field: { left: 0, top: fieldTop, width: w, height: stripTop - fieldTop - 4 }, strip: { top: stripTop, bottom: H - 8 } };
+    }
+
+    // One scale for every pair, set by the biggest homes, so a larger home draws a larger square.
+    // Both homes stand on paper ruled in 100 sq ft cells, so the size can be counted.
+    function paperFor(box) {
+      const cellsAcross = (list) => Math.ceil(Math.sqrt(d3.max(list, (r) => r.sqft)) / CELL_SIDE);
+      const nyCells = cellsAcross(pairs.map((p) => p.home)), sfCells = cellsAcross(pairs.map((p) => p.twin));
+      const width = box.right - box.left, height = box.base - box.top;
+      const cell = Math.min(width / (nyCells + sfCells), height / cellsAcross([...alone, ...pairs.map((p) => p.twin)]));
+      const columns = Math.floor(width / cell), rows = Math.floor(height / cell);
+      return {
+        cell, top: box.base - rows * cell, right: box.left + columns * cell, columns, rows,
+        sfLeft: box.left + Math.round((width * nyCells) / (nyCells + sfCells) / cell) * cell,
+        side: (r) => (Math.sqrt(r.sqft) * cell) / CELL_SIDE,
+      };
+    }
+
+    // Lines of words in one group. Each line is [x, y, words, class, anchor, fill].
+    const write = (group, lines) => group.selectAll("text").data(lines).join("text")
+      .attr("x", (d) => d[0]).attr("y", (d) => d[1]).text((d) => d[2])
+      .attr("class", (d) => d[3] ?? "ax").attr("text-anchor", (d) => d[4] ?? "start").attr("fill", (d) => d[5] ?? null);
+    const rule = (group, x1, y1, x2, y2, stroke = "var(--grid)") => group.append("line").attr("x1", x1).attr("y1", y1).attr("x2", x2).attr("y2", y2).attr("stroke", stroke);
+    const clashes = (a, b) => a.left < b.right + CLEAR && b.left < a.right + CLEAR && a.top < b.bottom + CLEAR && b.top < a.bottom + CLEAR;
+    const covered = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+
+    const svg = d3.select("svg.vz"), read = document.querySelector(".read");
+    let w, zone, paper, fx, fy, sx, sy, step; // the geometry, set for the column's width
+    let live; // the marks that follow the picked home
+
+    // ---------- what never changes at one width ----------
+
+    function draw() {
+      const focused = document.activeElement?.dataset?.drag;
+      w = Math.max(320, Math.round(svg.node().getBoundingClientRect().width));
+      zone = zones(w);
+      const { pair: box, field, strip } = zone;
+      paper = paperFor(box);
+      // The field is a map of price against size on log scales, so one step is the same ratio anywhere.
+      fx = d3.scaleLog([300, 8000], [field.left + LEFT, field.left + field.width - RIGHT]);
+      fy = d3.scaleLog([200000, 30000000], [field.top + field.height - 40, field.top + 22]);
+      sy = d3.scaleLog([0.3, 5.2], [strip.bottom, strip.top + 28]);
+      step = (w - LEFT - RIGHT) / pairs.length;
+      sx = (rank) => LEFT + (rank + 0.5) * step;
+      const [left, right] = fx.range(), bottom = fy.range()[0];
+      // The ranking's title is the longest wording that fits. Words are measured here, before the dots
+      // are made, so that a new dot is first seen at its own size and does not grow into it.
+      const title = ["sorted by how much more space the twin has", "by the twin's extra space"].map((how) => `All ${pairs.length} pairs, ${how}`)
+        .find((words) => printedWidth(words, "pl") <= w - RIGHT - LEFT) ?? `All ${pairs.length} pairs`;
+
+      svg.attr("viewBox", [0, 0, w, H]).attr("height", H).selectAll("*").remove();
+      const under = svg.append("g"), dots = svg.append("g").attr("class", "dots");
+      const ring = svg.append("circle").attr("class", "hover-ring").attr("opacity", 0);
+      const over = svg.append("g").attr("class", "over");
+
+      // The ruled paper, the field's axes and the ranking's axes.
+      under.append("path").attr("fill", "none").attr("stroke", "var(--grid)").attr("d",
+        d3.range(paper.columns + 1).map((i) => `M${box.left + i * paper.cell} ${paper.top}V${box.base}`).join("")
+        + d3.range(paper.rows + 1).map((i) => `M${box.left} ${paper.top + i * paper.cell}H${paper.right}`).join(""));
+      rule(under, box.left, box.base, paper.right, box.base, "var(--border)");
+      for (const [price] of PRICE_TICKS) rule(under, left, fy(price), right, fy(price));
+      for (const size of SIZE_TICKS) rule(under, fx(size), field.top + 22, fx(size), bottom);
+      for (const [ratio] of RATIO_TICKS) rule(under, LEFT, sy(ratio), w - RIGHT, sy(ratio), ratio === 1 ? "var(--border)" : "var(--grid)");
+      write(under.append("g"), [
+        ...PRICE_TICKS.map(([price, label]) => [left - 6, fy(price) + 5, label, "ax", "end"]),
+        ...SIZE_TICKS.map((size) => [fx(size), bottom + 24, d3.format(",")(size), "ax", "middle"]),
+        [left - 6, bottom + 24, "sq ft", "ax", "end"],
+        ...RATIO_TICKS.filter(([, label]) => label).map(([ratio, label]) => [LEFT - 6, sy(ratio) + 5, label, "ax", "end"]),
+        [LEFT + 4, sy(1) + 18, "same space"],
+      ]);
+
+      // Under the dots: the two squares, the price band, and one bar for each pair.
+      const square = (city) => under.append("rect").attr("class", "sqa").attr("fill", `var(--${city})`).attr("stroke", `var(--${city})`);
+      const nySquare = square("ny"), sfSquare = square("sf");
+      const band = under.append("rect").attr("class", "bandr").attr("x", left).attr("width", right - left);
+      under.append("g").attr("stroke-width", Math.max(1, step - 0.7)).selectAll("line").data(pairs).join("line")
+        .attr("x1", (p, rank) => sx(rank)).attr("x2", (p, rank) => sx(rank)).attr("y1", sy(1)).attr("y2", (p) => sy(p.ratio))
+        .attr("stroke", (p) => (p.ratio > 1 ? "var(--sf)" : "var(--ny)"));
+      const pickedBar = under.append("line").attr("stroke", "var(--ink)").attr("stroke-width", Math.max(2.5, step)).attr("y1", sy(1));
+      const marks = dots.selectAll("circle").data(homes).join("circle").attr("class", (d) => (d.in_sf ? "sf" : "ny"))
+        .attr("cx", (d) => fx(d.sqft)).attr("cy", (d) => fy(d.price));
+
+      // Over the dots: the headings, the cards, and the two controls the reader holds.
+      write(over.append("g"), [
+        [box.left, 17, "The pitch, one New York home and its twin", "cnn"],
+        [left, field.top + HEADING_AT, HEADING, "pl", "start", "var(--ny-t)"],
+        [LEFT, strip.top + 12, title, "pl", "start", "var(--ink)"],
+      ]);
+      const card = () => over.append("g").attr("class", "chip");
+      const nyCard = card();
+      const note = zone.wide ? "Each small square is 100 sq ft" : "Small square, 100 sq ft";
+      write(card(), [[box.left + 9, paper.top + 21, note]]);
+      paper.noteRight = box.left + 18 + printedWidth(note, "ax") + CLEAR; // where the card of that note ends
+      const sfCard = card(), ratioCard = card();
+      const link = over.append("line").attr("class", "lead"), twinName = card();
+      const control = (name, label) => over.append("g").attr("class", "grabx").attr("data-drag", name).attr("tabindex", 0).attr("role", "slider").attr("aria-label", label).attr("aria-valuemin", 1);
+      const fieldControl = control("field", "New York home").attr("aria-valuemax", byPrice.length);
+      fieldControl.append("rect").attr("class", "grab pick").attr("x", left - 8).attr("y", field.top + 14).attr("width", right - left + 16).attr("height", field.height - 46);
+      const knob = fieldControl.append("circle").attr("class", "knob").attr("r", 10), core = fieldControl.append("circle").attr("r", 3.6).attr("fill", "var(--ny)");
+      const tag = fieldControl.append("g").attr("class", "ptag");
+      tag.append("rect").attr("height", 2 * TAG_HALF).attr("rx", TAG_HALF);
+      tag.append("text").attr("class", "pl").attr("text-anchor", "middle").text("this home");
+      rule(over, LEFT, sy(medianRatio), w - RIGHT, sy(medianRatio), "var(--ink)").attr("stroke-dasharray", "3 3");
+      const median = over.append("text").attr("class", "an").attr("text-anchor", "end").attr("y", sy(medianRatio) - 7).text(MEDIAN_WORDS);
+      const stripControl = control("strip", "Pair in the ranking").attr("aria-valuemax", pairs.length);
+      stripControl.append("rect").attr("class", "grab").attr("x", LEFT).attr("y", strip.top + 18).attr("width", w - RIGHT - LEFT).attr("height", strip.bottom - strip.top - 18);
+      const stem = stripControl.append("line").attr("stroke", "var(--ink)").attr("stroke-width", 1.5);
+      const pill = stripControl.append("g").attr("class", "hdl");
+      pill.append("rect").attr("height", 2 * HANDLE_HALF).attr("rx", HANDLE_HALF);
+      pill.append("path");
+      pill.append("text").attr("class", "pl").attr("text-anchor", "middle").text("the pair above");
+
+      live = { nySquare, sfSquare, band, pickedBar, marks, ring, nyCard, sfCard, ratioCard, link, twinName, fieldControl, knob, core, tag, median, stripControl, stem, pill };
+      update();
+      if (focused) svg.select(`[data-drag="${focused}"]`).node().focus();
+    }
+
+    // ---------- what follows the reader ----------
+
+    function update() {
+      const { pair: box, field, strip, wide } = zone;
+      const home = picked, pair = pairOf.get(home), other = pair?.twin ?? nearestSf(home);
+      const [left, right] = fx.range();
+
+      // The pitch: both homes as squares on the paper, with a card under each.
+      const cardY = box.base + (wide ? 24 : 21);
+      const homeCard = (x, name, r, city) => [
+        [x + 9, cardY, name, "pl", "start", `var(--${city}-t)`], [x + 9, cardY + 21, usd(r.price), "cnn"],
+        ...(wide ? [rooms(r), area(r.sqft), `${usd(r.price_per_sqft)} per sq ft`, `built ${r.year_built}`] : [area(r.sqft)]).map((line, i) => [x + 9, cardY + 40 + i * 19, line]),
+      ];
+      const place = (rect, x, side) => rect.attr("x", x).attr("y", box.base - side).attr("width", side).attr("height", side);
+      place(live.nySquare, box.left, paper.side(home));
+      place(live.sfSquare, paper.sfLeft, pair ? paper.side(pair.twin) : 0).attr("display", pair ? null : "none");
+      write(live.nyCard, homeCard(box.left, "New York home", home, "ny"));
+      if (pair) {
+        // The card sits over the twin's square, and under the note about the squares when a tall twin would push it into that note.
+        const ratioTop = paper.sfLeft < paper.noteRight ? paper.top + 52 : paper.top + 20;
+        const change = pair.twin.sqft - home.sqft, ratioY = Math.max(ratioTop, box.base - paper.side(pair.twin) - 33);
+        write(live.sfCard, homeCard(paper.sfLeft, "San Francisco twin", pair.twin, "sf"));
+        write(live.ratioCard, [[paper.sfLeft + 9, ratioY, `${times(pair.ratio)} the space`, "cnn"], [paper.sfLeft + 9, ratioY + 19, `${area(Math.abs(change))} ${change > 0 ? "more" : "less"}`]]);
+      } else {
+        // A home with no twin shows the nearest San Francisco asking price, and how far off it is.
+        write(live.sfCard, [[paper.sfLeft + 9, cardY, "San Francisco", "pl", "start", "var(--sf-t)"], [paper.sfLeft + 9, cardY + 21, usd(other.price), "cnn"],
+          [paper.sfLeft + 9, cardY + 40, "the nearest asking price"], [paper.sfLeft + 9, cardY + 59, `${percent(priceGap(home, other))} away`]]);
+        write(live.ratioCard, [[paper.right - 9, box.base - 33, "No twin", "cnn", "end"], [paper.right - 9, box.base - 14, "none within 5 percent", "ax", "end"]]);
+      }
+
+      // The field: every home, the band at the picked home's price, the ring on it and its twin.
+      const x = fx(home.sqft), y = fy(home.price), otherX = fx(other.sqft), otherY = fy(other.price);
+      const inField = (value, margin) => Math.max(left + margin, Math.min(right - margin, value));
+      live.marks.attr("r", (d) => DOT * (!d.in_sf ? 1 : d === other ? 2 : 0.8))
+        .attr("opacity", (d) => (d.in_sf ? (d === other ? 1 : 0.14) : pairOf.has(d) ? 1 : 0.3));
+      live.band.attr("y", fy(home.price * (1 + PRICE_BAND))).attr("height", fy(home.price * (1 - PRICE_BAND)) - fy(home.price * (1 + PRICE_BAND)));
+      live.link.attr("x1", x).attr("y1", y).attr("x2", otherX).attr("y2", otherY);
+      const otherWords = pair ? "its twin" : "nearest", nameAt = inField(otherX, 34), nameHalf = printedWidth(otherWords, "pl") / 2;
+      write(live.twinName, [[nameAt, otherY + 26, otherWords, "pl", "middle", "var(--sf-t)"]]);
+      live.knob.attr("cx", x).attr("cy", y);
+      live.core.attr("cx", x).attr("cy", y);
+
+      // "this home" goes over the home, under it, to either side, leaning off it, then lower, on the
+      // first spot that covers neither the heading nor the twin's name. If none is clear, it takes
+      // the spot that covers the fewest letters.
+      const half = (printedWidth("this home", "pl") + TAG_ROOM) / 2;
+      const tagBox = ([cx, cy]) => ({ left: cx - half, right: cx + half, top: cy - TAG_HALF, bottom: cy + TAG_HALF });
+      const heading = { left, right: left + printedWidth(HEADING, "pl"), top: field.top + HEADING_AT - WORDS_ABOVE, bottom: field.top + HEADING_AT + WORDS_BELOW };
+      const twinWords = { left: nameAt - nameHalf, right: nameAt + nameHalf, top: otherY + 26 - WORDS_ABOVE, bottom: otherY + 26 + WORDS_BELOW };
+      const twinCard = { left: twinWords.left - CARD_PAD, right: twinWords.right + CARD_PAD, top: otherY + 26 - CARD_ABOVE, bottom: otherY + 26 + CARD_BELOW };
+      const cover = (spot) => covered(tagBox(spot), heading) + covered(tagBox(spot), twinWords);
+      const centered = inField(x, half), leaning = [x - half + TAG_LEAN, x + half - TAG_LEAN];
+      const spots = [
+        [centered, y - TAG_GAP], [centered, y + TAG_GAP], [x - TAG_BESIDE - half, y], [x + TAG_BESIDE + half, y],
+        ...[y + TAG_GAP, y - TAG_GAP].flatMap((cy) => leaning.map((cx) => [cx, cy])),
+        ...[1.25, 1.5, 1.75, 2].flatMap((steps) => [centered, ...leaning].map((cx) => [cx, y + steps * TAG_GAP])),
+      ].filter(([cx, cy]) => (cx === centered || (cx - half >= left && cx + half <= right)) && cy > field.top + 26 && cy + TAG_HALF <= field.top + field.height - 40);
+      const [tagX, tagY] = spots.find((spot) => !clashes(tagBox(spot), heading) && !clashes(tagBox(spot), twinCard))
+        ?? spots.reduce((best, spot) => (cover(spot) < cover(best) ? spot : best), spots[0]) ?? [centered, y + TAG_GAP];
+      live.tag.select("rect").attr("x", tagX - half).attr("y", tagY - TAG_HALF).attr("width", 2 * half);
+      live.tag.select("text").attr("x", tagX).attr("y", tagY + 5);
+      live.fieldControl.attr("aria-valuenow", byPrice.indexOf(home) + 1).attr("aria-valuetext", `${usd(home.price)}, ${area(home.sqft)}`);
+
+      // The ranking: the picked pair's bar turns ink, and its handle stands on the bar's top end on a
+      // stem, or over the bar where a tall one leaves no room under the title.
+      const rank = pairs.indexOf(pair);
+      let medianEnd = w - RIGHT;
+      live.pickedBar.attr("display", pair ? null : "none");
+      live.stem.attr("display", "none");
+      live.pill.attr("display", pair ? null : "none");
+      if (pair) {
+        const barX = sx(rank), end = Math.min(sy(1), sy(pair.ratio)), pillY = Math.max(strip.top + 20 + HANDLE_HALF, end - HANDLE_LIFT);
+        const shape = handleBox(barX, pillY, "the pair above", { left: LEFT, right: w - 8 });
+        live.pickedBar.attr("x1", barX).attr("x2", barX).attr("y2", sy(pair.ratio));
+        if (pillY + HANDLE_HALF < end) live.stem.attr("display", null).attr("x1", barX).attr("x2", barX).attr("y1", pillY + HANDLE_HALF).attr("y2", end);
+        live.pill.select("rect").attr("x", shape.rect.x).attr("y", shape.rect.y).attr("width", shape.rect.width);
+        live.pill.select("path").attr("d", shape.arrows);
+        live.pill.select("text").attr("x", shape.text.x).attr("y", shape.text.y);
+        // The median's words stand at the right end of its line, or just left of the handle when it stands on them.
+        const start = shape.rect.x, onWords = start < medianEnd + CLEAR && start + shape.rect.width > medianEnd - printedWidth(MEDIAN_WORDS, "an") - CLEAR;
+        if (onWords && Math.abs(pillY - (sy(medianRatio) - 11)) < HANDLE_HALF + 12) medianEnd = start - 10;
+      }
+      live.median.attr("x", medianEnd);
+      live.stripControl.attr("aria-valuenow", pair ? rank + 1 : null)
+        .attr("aria-valuetext", pair ? `Number ${rank + 1} of ${pairs.length}, ${times(pair.ratio)} the space` : "This home has no twin");
+      cardChips(svg.node());
+    }
+
+    // ---------- the reader's hand ----------
+
+    function pick(home) {
+      if (home === picked) return;
+      picked = home;
+      update();
+    }
+
+    // The home under the pointer, among the dots on show: every New York home, and the twin.
+    function homeAt([px, py], reach) {
+      const twin = pairOf.get(picked)?.twin ?? nearestSf(picked);
+      return d3.least([...newYork, twin].filter((d) => (fx(d.sqft) - px) ** 2 + (fy(d.price) - py) ** 2 < reach ** 2), (d) => (fx(d.sqft) - px) ** 2 + (fy(d.price) - py) ** 2);
+    }
+
+    // Either control jumps to the pointer and follows it. In the field that is the nearest New York
+    // home, and in the ranking it is the pair whose bar the pointer is over.
+    const moves = {
+      field: (point) => pick(d3.least(newYork, (d) => (fx(d.sqft) - point[0]) ** 2 + (fy(d.price) - point[1]) ** 2)),
+      strip: (point) => pick(pairs[Math.max(0, Math.min(pairs.length - 1, Math.floor((point[0] - LEFT) / step)))].home),
+    };
+    // The arrow keys step through the New York homes by price, or through the pairs by rank.
+    const steps = {
+      field: (direction) => pick(byPrice[Math.max(0, Math.min(byPrice.length - 1, byPrice.indexOf(picked) + direction))]),
+      strip(direction) {
+        const from = pairOf.has(picked) ? pairs.indexOf(pairOf.get(picked)) : Math.floor(pairs.length / 2);
+        pick(pairs[Math.max(0, Math.min(pairs.length - 1, from + direction))].home);
+      },
+    };
+
+    let dragging = null;
+    const idle = () => { read.classList.remove("on"); read.textContent = ""; live.ring.attr("opacity", 0); };
+    svg.on("pointerdown", (event) => {
+      const name = event.target.closest("[data-drag]")?.dataset.drag, point = d3.pointer(event, svg.node());
+      if (!name || (name === "field" && homeAt(point, 6)?.in_sf)) return; // a press on the twin's own dot picks nothing
+      dragging = name;
+      svg.node().setPointerCapture(event.pointerId);
+      event.preventDefault();
+      moves[name](point);
+    });
+    svg.on("pointermove", (event) => {
+      const point = d3.pointer(event, svg.node());
+      if (dragging) { moves[dragging](point); return; }
+      const home = homeAt(point, 11);
+      if (!home) { idle(); return; }
+      read.classList.add("on");
+      read.textContent = `${homeLine(home)}${home.in_sf ? "" : ", click to pick"}`;
+      live.ring.attr("cx", fx(home.sqft)).attr("cy", fy(home.price)).attr("r", DOT * (home.in_sf ? 2 : 1) + 1.5).attr("opacity", 1);
+    });
+    svg.on("pointerup pointercancel", () => { dragging = null; idle(); });
+    svg.on("pointerleave", idle);
+    svg.on("keydown", (event) => {
+      const name = event.target.closest("[data-drag]")?.dataset.drag;
+      if (!name || !event.key.startsWith("Arrow")) return;
+      event.preventDefault();
+      steps[name](/Right|Up/.test(event.key) ? 1 : -1);
+    });
+
+    // ---------- the legend, and drawing at the column's width ----------
+
+    const PALE_NY = "background:var(--ny);opacity:.35", PALE_SF = "background:var(--sf);opacity:.3"; // as faint as the field's dots
+    document.querySelector(".legend").innerHTML = [
+      ["kd", "New York home with a twin", "background:var(--ny)"], ["kd", `${alone.length} with no twin`, PALE_NY], ["kd", "San Francisco home", PALE_SF],
+      ["kb", "its price, give or take 5 percent", ""],
+      ["kt", `twin larger in ${larger(pairs)} pairs`, "width:4px;background:var(--sf)"], ["kt", `not larger in ${pairs.length - larger(pairs)}`, "width:4px;background:var(--ny)"],
+    ].map(([mark, label, style]) => `<span><i class="${mark}" style="${style}"></i>${label}</span>`).join("");
+
+    // Labels are placed by measuring their words, so the chart is drawn again once the typeface
+    // has arrived, and whenever the column changes width.
+    draw();
+    fontsReady.then(draw);
+    new ResizeObserver(() => { if (Math.max(320, Math.round(svg.node().getBoundingClientRect().width)) !== w) draw(); }).observe(svg.node());
+  </script>
+</body>
+</html>

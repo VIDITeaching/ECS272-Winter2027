@@ -1,0 +1,946 @@
+/* The studio: cool drafting paper, ink, and one color per audience. */
+:root {
+  --paper: #E9EEF0;
+  --sheet: #F9FBFB;
+  --ink: #14212B;
+  --quiet: #52626D;
+  --rule: #B9C5CB;
+  --faint: #D8E0E4;
+  --flag: #AE2A1F;
+  --flag-bg: #F8E4E1;
+  --ok: #1C6A4C;
+  --ok-bg: #DDEFE6;
+  --a0: #C2317A;
+  --a1: #0C7A84;
+  --a2: #A86400;
+  --a3: #5847B5;
+  --a4: #3B7A2B;
+  --field: #FFFFFF;
+  --k0: #2F6DB5;
+  --k1: #C8553D;
+  --k2: #6B8E23;
+  --k3: #7A5195;
+  /* The room at the two sides, the same for the band, the tabs and the page */
+  --edge: clamp(20px, 2.6vw, 48px);
+  /* The band at the top of the studio, and what is written on it */
+  --band: #253B48;
+  --on: #F2F6F8;
+  --text: 'Barlow', system-ui, sans-serif;
+  --label: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0F171D;
+    --sheet: #17222A;
+    --ink: #E7EEF2;
+    --quiet: #9FB1BC;
+    --rule: #3A4A55;
+    --faint: #26343E;
+    --flag: #FF8A7D;
+    --flag-bg: #3B1C19;
+    --ok: #74D3A8;
+    --ok-bg: #15332A;
+    --a0: #F071B0;
+    --a1: #45C3CD;
+    --a2: #EFA83C;
+    --a3: #A394FF;
+    --a4: #7FCB66;
+    --field: #0F171D;
+    --k0: #6FA8E8;
+    --k1: #F08A6E;
+    --k2: #A9C95A;
+    --k3: #B99AD9;
+    --band: #263945;
+    --on: #EDF3F6;
+  }
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.45 var(--text); -webkit-font-smoothing: antialiased; }
+button, select, textarea, input { font: inherit; color: inherit; }
+button { text-align: left; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+h1, h2, h3, h4, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { list-style: none; padding: 0; }
+code { font: 500 0.92em var(--label); background: var(--faint); padding: 0 4px; border-radius: 3px; }
+i { color: var(--quiet); }
+.quiet { color: var(--quiet); font-size: 14px; }
+
+/* The band across the top. It is the studio itself, and the homework that is open is cut out of it. */
+/* The shadow is one more pixel of the band under the tabs, so that no light line shows between the two when the page is zoomed. */
+.top { position: relative; z-index: 7; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 26px var(--edge) 20px; background: var(--band); color: var(--on); box-shadow: 0 1px 0 var(--band); }
+.top .title code { background: none; padding: 0; font-size: 14.5px; }
+.top > :focus-visible, .top > .picker :focus-visible { outline-color: var(--on); outline-offset: 2px; }
+.title { flex: 1 1 320px; display: grid; gap: 5px; min-width: 0; }
+h1 { font: 600 26px/1.15 var(--text); letter-spacing: -0.01em; }
+.title h1 { font-size: 27px; line-height: 1.2; }
+.title .quiet { color: color-mix(in srgb, var(--on) 74%, var(--band)); }
+.saved { margin-left: 10px; color: #8CD6B3; font-weight: 500; }
+/* Text that is typed and not in the file yet is said in another color than "Saved" */
+.saved.not { color: #F2C27A; }
+/* The controls are one family: one height, one corner, one type. */
+.picker { display: flex; align-items: center; gap: 9px; font: 500 15px var(--label); color: color-mix(in srgb, var(--on) 74%, var(--band)); }
+.picker select, .top .sidetoggle[aria-pressed], .status { height: 36px; border: 1px solid color-mix(in srgb, var(--on) 44%, var(--band)); border-radius: 7px; background: none; box-shadow: none; font: 500 15px/1.2 var(--label); color: var(--on); white-space: nowrap; }
+.picker select { width: auto; padding: 0 8px 0 10px; }
+.picker option { background: var(--sheet); color: var(--ink); }
+.top .sidetoggle[aria-pressed], .status { padding: 0 14px; }
+.picker select:hover, .top .sidetoggle[aria-pressed="false"]:hover { border-color: color-mix(in srgb, var(--on) 72%, var(--band)); color: var(--on); }
+.top .sidetoggle[aria-pressed="true"] { border-color: transparent; background: color-mix(in srgb, var(--on) 18%, var(--band)); }
+.status { border-color: transparent; font-weight: 600; }
+.status.ok { background: var(--ok-bg); color: var(--ok); }
+.status.bad { background: var(--flag-bg); color: var(--flag); }
+/* For homeworks 3 and 4, Progress with no problem in the pieces is neither red nor the green of a story with nothing left. */
+.status.plain { background: var(--on); color: #1B2C37; }
+.status[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--band), 0 0 0 4px var(--on); }
+/* Progress opens under its button and takes no room on the page */
+.pop { position: absolute; top: calc(100% - 10px); right: var(--edge); z-index: 30; width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 130px); overflow-y: auto; padding: 18px 20px 22px; border: 1.5px solid var(--ink); border-radius: 10px; background: var(--sheet); color: var(--ink); box-shadow: 0 18px 50px rgb(0 0 0 / 0.28); }
+.pop h2 { font-size: 21px; display: flex; align-items: center; gap: 8px; position: relative; }
+.pop h2.next { margin-top: 24px; padding-top: 16px; border-top: 1.5px solid var(--ink); }
+.pop h3 { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--rule); }
+
+/* Two sides: the story being laid out, and what belongs to the whole story */
+main { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(400px, 34%); align-items: start; }
+main.sized { grid-template-columns: minmax(0, 1fr) auto min(var(--side), calc(100vw - 380px)); }
+.left { min-width: 0; padding: 14px var(--edge) 72px; }
+.inspector { position: sticky; top: var(--bar, 0px); align-self: start; min-width: 0; max-height: calc(100vh - var(--bar, 0px)); min-height: calc(100vh - var(--bar, 0px)); overflow-y: auto; padding: 20px var(--edge) 40px 16px; background: var(--sheet); }
+h2 { font: 600 19px/1.25 var(--text); }
+.inspector h2 { font-size: 21px; display: flex; align-items: center; gap: 8px; }
+h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font: 600 16px var(--text); }
+.inspector h3 { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.gbody { margin-top: 18px; }
+.gbody > p { margin-top: 14px; }
+
+/* Input boxes */
+.field { display: flex; flex-direction: column; gap: 3px; margin-top: 14px; }
+.lab { font: 600 14.5px/1.3 var(--label); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+textarea, input:not([type="checkbox"]), select { width: 100%; background: var(--field); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 9px; font-size: 15px; line-height: 1.4; }
+textarea { resize: vertical; field-sizing: content; min-height: 2.4em; }
+textarea:hover, input:hover, select:hover { border-color: var(--quiet); }
+textarea:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; border-color: var(--ink); }
+.checks { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
+.checks label { display: flex; align-items: baseline; gap: 8px; font-size: 14.5px; line-height: 1.35; }
+.checks label .dot { align-self: center; margin-right: -2px; }
+input[type="checkbox"] { flex: none; width: 15px; height: 15px; margin: 0; accent-color: var(--ink); transform: translateY(2px); }
+.positions { display: grid; gap: 10px; }
+.positions label { display: grid; gap: 3px; font-size: 14px; color: var(--quiet); }
+.when { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sub { display: block; font-size: 13.5px; color: var(--quiet); margin-top: 2px; }
+.readback { margin-top: 12px; padding-left: 10px; border-left: 2px solid var(--faint); font-size: 14.5px; line-height: 1.45; }
+.readback .lab { font-size: 13px; color: var(--quiet); font-weight: 500; }
+.ask { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; padding-bottom: 12px; border-bottom: 1px dashed var(--rule); }
+.ask > [data-key="at"], .ask > [data-key="ask"], .ask > [data-key="note"] { grid-column: 1 / -1; }
+.ask .remove { justify-self: start; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 20px; align-items: start; }
+
+/* Buttons */
+.go { background: var(--ink); color: var(--paper); border: 0; border-radius: 6px; padding: 8px 15px; font: 600 15px var(--label); }
+.add, .adder button, .addto button, .back { background: none; border: 1px solid var(--ink); border-radius: 6px; padding: 6px 12px; font: 500 14.5px var(--label); white-space: nowrap; }
+.remove { background: none; border: 0; padding: 0; font: 500 14px var(--label); color: var(--flag); text-decoration: underline; text-underline-offset: 3px; }
+.tool { background: none; border: 0; padding: 0; font: 500 14px var(--label); color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.tool:hover { text-decoration-color: var(--ink); }
+.tool:disabled { color: var(--rule); text-decoration: none; cursor: default; }
+.adder, .addto { display: flex; gap: 6px; max-width: 420px; }
+.adder input, .addto select { min-width: 0; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 16px; }
+.rchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rchips:empty { display: none; }
+.rchip { display: inline-flex; align-items: baseline; gap: 6px; border: 1px solid var(--ink); border-radius: 6px; padding: 2px 4px 2px 9px; font: 500 14.5px/1.5 var(--label); background: var(--field); }
+.rchip .quiet { font-size: 13px; }
+.rchip button { background: none; border: 0; padding: 0 5px; font-size: 16px; line-height: 1; color: var(--quiet); }
+.rchip button:hover { color: var(--flag); }
+.addreader { margin-top: 6px; }
+.who { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; font-size: 15px; }
+.who:hover { text-decoration-color: var(--ink); }
+
+/* Marks */
+.dot { --c: var(--ink); display: inline-block; flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--c); }
+.dots { display: inline-flex; align-items: center; gap: 4px; }
+.chip { display: inline-block; font: 500 12.5px/1.5 var(--label); color: var(--quiet); border: 1px solid var(--rule); border-radius: 999px; padding: 0 8px; background: none; }
+.chip.warn { background: #FBEFD2; color: #8A5A00; border-color: transparent; }
+.gtag { flex: none; border-radius: 5px; padding: 1px 8px; background: var(--ink); color: var(--paper); font: 600 12.5px/1.5 var(--label); white-space: nowrap; }
+.notice { margin-top: 12px; padding: 8px 12px; border-radius: 6px; background: var(--faint); font-size: 14.5px; line-height: 1.4; max-width: 72ch; }
+.notice.bad { background: var(--flag-bg); color: var(--flag); }
+.notice.wide { margin: 12px var(--edge) 0; max-width: none; }
+.found { margin-top: 10px; display: grid; gap: 4px; font-size: 14px; color: var(--quiet); }
+.found li { padding-left: 10px; border-left: 2px solid var(--rule); }
+.found.bad { color: var(--flag); }
+.found.bad li { border-color: var(--flag); }
+
+/* Info marks: a name on the panel, the explanation behind the mark */
+.field, .stage > h2, h3, .inspector h2, .pv h2, .part, .sheetline { position: relative; }
+.pv h2, .sheetline { display: flex; align-items: center; gap: 8px; }
+.info { display: inline-block; flex: none; }
+.info > summary { list-style: none; display: grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid var(--quiet); border-radius: 50%; color: var(--quiet); font: 600 12px/1 var(--label); cursor: pointer; user-select: none; }
+.info > summary::-webkit-details-marker { display: none; }
+.info > summary:hover, .info[open] > summary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.info > .tip { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; display: block; max-width: 48ch; margin-top: 6px; padding: 9px 12px; border-radius: 8px; background: var(--ink); color: var(--paper); font: 400 14px/1.45 var(--text); text-align: left; box-shadow: 0 6px 18px rgb(0 0 0 / 0.2); }
+.info > .tip code { background: rgb(128 128 128 / 0.35); color: inherit; }
+
+/* The left side: pieces, then routes */
+.stage { margin-top: 22px; }
+.stage > h2 { display: flex; align-items: center; gap: 10px; font-size: 20px; }
+.num { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 600 15px var(--label); }
+.route { margin-top: 16px; }
+.route.on { padding: 14px 18px 18px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sheet); }
+.route.on > p { margin-top: 18px; }
+.link > h3 { margin-top: 0; }
+/* The route's name is its heading, and can be typed over */
+input.rtitle { width: 100%; margin: 0 0 0 -9px; padding: 4px 8px; border-color: transparent; background: transparent; font: 600 23px/1.25 var(--text); letter-spacing: -0.005em; }
+input.rtitle:hover { border-color: var(--rule); }
+input.rtitle:focus-visible { background: var(--field); }
+
+/* A route in order: a piece, the link to the next, the next piece */
+/* A dashed rule divides what the route is for from its pieces. A link's line joins the
+   piece above to the piece below, and the room inside the link sets the pieces apart. */
+.seq { margin-top: 26px; padding-top: 28px; border-top: 1px dashed var(--rule); display: grid; gap: 0; }
+.pc { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 18px; }
+.pcside { flex: 1 1 320px; min-width: 0; display: grid; gap: 6px; padding-top: 2px; }
+.pname { font: 600 17px/1.25 var(--text); }
+.tools { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.pchead { display: flex; align-items: center; gap: 10px; }
+/* Why the piece is designed as it is, beside the piece */
+.just { margin-top: 4px; }
+.just > h4 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font: 600 14.5px/1.3 var(--label); position: relative; }
+.just .two { grid-template-columns: 1fr; }
+.just .field { margin-top: 8px; }
+.just textarea { font-size: 14.5px; }
+select.kind { width: auto; min-width: 190px; align-self: flex-start; }
+
+/* A menu: what can be done with one thing, shown when its button is chosen */
+.ic { flex: none; width: 16px; height: 16px; }
+.menu { position: relative; flex: none; }
+.menu > summary { list-style: none; display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--rule); border-radius: 6px; cursor: pointer; user-select: none; }
+.menu > summary::-webkit-details-marker { display: none; }
+.menu > summary:hover, .menu[open] > summary { border-color: var(--ink); background: var(--faint); }
+.menu > .items { position: absolute; top: calc(100% + 4px); left: 0; z-index: 15; display: grid; min-width: 210px; padding: 4px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sheet); box-shadow: 0 8px 24px rgb(0 0 0 / 0.2); }
+.menu .items button { display: flex; align-items: center; gap: 10px; background: none; border: 0; border-radius: 5px; padding: 7px 10px; font: 500 14.5px var(--label); white-space: nowrap; }
+.menu .items button:hover:not(:disabled) { background: var(--faint); }
+.menu .items button:disabled { color: var(--rule); cursor: default; }
+.menu .items .danger { color: var(--flag); }
+.link { margin: 0 0 0 40px; padding: 56px 0 64px 22px; border-left: 2px solid var(--ink); }
+.link > h3 { font-size: 15px; }
+/* The link's line starts at the thumbnail of the piece above, even when the boxes beside
+   that piece run taller than the thumbnail. */
+@media (min-width: 1100px) {
+  .seq > .pc { position: relative; }
+  .seq > .pc:has(+ .link)::after { content: ""; position: absolute; left: 40px; top: calc(750px * 0.3 + 3px); bottom: 0; border-left: 2px solid var(--ink); }
+}
+.link .field { margin-top: 10px; }
+.more { margin-top: 34px; padding-top: 22px; border-top: 1px dashed var(--rule); }
+
+/* The pieces that can be added to a route, as a rail of thumbnails */
+.rail { border: 1.5px dashed var(--ink); border-radius: 8px; padding: 12px 14px 10px; background: var(--paper); }
+.railhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; position: relative; }
+.railhead h3 { position: static; }
+.tiles { display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; padding: 12px 3px 8px; }
+.tile { flex: none; display: grid; gap: 6px; }
+.tile .frame { transition: box-shadow 0.12s; }
+.tile .frame .open { cursor: copy; }
+.tile .frame:hover, .tile .frame:focus-within { box-shadow: 0 0 0 3px var(--ink); }
+.tname { font: 600 14.5px/1.3 var(--label); max-width: 240px; }
+.tile.new { align-self: center; padding: 0 6px; }
+.tile.new .adder { flex-direction: column; align-items: flex-start; width: 200px; }
+
+/* A piece is a full page, drawn at page size and scaled down */
+.frame { --s: 0.3; position: relative; flex: none; width: calc(1200px * var(--s)); height: calc(750px * var(--s)); overflow: hidden; border: 1.5px solid var(--ink); border-radius: 6px; background: #FFFFFF; }
+.frame iframe { display: block; width: 1200px; height: 750px; border: 0; transform: scale(var(--s)); transform-origin: 0 0; pointer-events: none; }
+.frame iframe.live { pointer-events: auto; }
+.frame .open { position: absolute; inset: 0; width: 100%; background: none; border: 0; cursor: zoom-in; }
+.frame.none { display: grid; place-items: center; border-style: dashed; border-color: var(--rule); background: none; color: var(--quiet); font-size: 14px; text-align: center; padding: 8px; }
+/* A piece at full size fills the window, as in a slide show: the whole page at once, on a dark ground. */
+.big { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #10181E; color: #E7EEF2; }
+.big[open] { display: flex; flex-direction: column; }
+.big form { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 20px; }
+.big h2 { font: 600 16px var(--label); }
+/* The pieces that can be gone through there, under the names of their routes. */
+.big nav { flex: 0 1 auto; display: flex; gap: 6px 26px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.big .ofroute { flex: none; display: flex; align-items: center; gap: 4px; }
+.big .rn { margin-right: 6px; font: 500 14.5px var(--label); color: color-mix(in srgb, #E7EEF2 68%, #10181E); }
+.big nav button { padding: 5px 12px; border: 0; border-radius: 6px; background: none; font: 600 15px/20px var(--label); color: inherit; white-space: nowrap; }
+.big nav button:hover { background: color-mix(in srgb, #E7EEF2 16%, #10181E); }
+.big nav button[aria-pressed="true"] { background: #E7EEF2; color: #10181E; }
+.big :focus-visible { outline-color: #E7EEF2; }
+.big nav button:focus-visible { outline-offset: -2px; }
+.big nav button[aria-pressed="true"]:focus-visible { outline-color: #10181E; outline-offset: -4px; }
+.big .back { border-color: currentColor; padding: 4px 12px; }
+.big .show { flex: 1 1 0; min-height: 0; margin: 0 20px 16px; display: grid; place-items: center; }
+.big .sheet { overflow: hidden; border-radius: 4px; background: #FFFFFF; }
+.big iframe { display: block; width: 1200px; height: 750px; border: 0; transform-origin: 0 0; }
+
+/* Every piece, and starting a story */
+.pv { max-width: 900px; margin-top: 20px; }
+.pv h2 { font-size: 24px; margin-top: 14px; }
+.onepiece .frame { max-width: 100%; }
+.onepiece > p { margin-top: 12px; }
+.newstory input { width: 100%; }
+.newstory p { margin-top: 14px; }
+/* Delete this story: what moves to the Trash, the box for the story's name, and the button that moves it, in the red of the studio's other delete buttons. */
+.delwhat { margin-top: 12px; max-width: 72ch; line-height: 1.5; }
+.delstory { max-width: 420px; }
+.go.danger { background: var(--flag); color: var(--paper); }
+.fatal { max-width: 720px; padding: 40px 24px; }
+.fatal h1 { color: var(--flag); }
+.fatal pre { margin: 16px 0; padding: 14px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; overflow-x: auto; font: 14px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; }
+.fatal p { margin-top: 12px; }
+.fatal .newstory { max-width: 420px; margin-top: 16px; }
+
+/* The right side: a menu of three parts, and the chosen part below it */
+.tabs { display: flex; align-items: flex-end; gap: 0 22px; border-bottom: 1px solid var(--rule); }
+.tab { margin-bottom: -1px; background: none; border: 0; border-bottom: 3px solid transparent; padding: 6px 0 9px; font: 600 15.5px/1.25 var(--label); text-align: left; color: var(--quiet); }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.gbody > h2 { flex-wrap: wrap; }
+.opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.opts .adder { flex: 1 1 100%; max-width: none; }
+.glink { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; background: var(--field); border: 1.5px solid var(--ink); border-radius: 6px; padding: 5px 12px; font: 500 15px/1.35 var(--label); text-align: left; }
+.glink:hover { background: var(--faint); }
+.glink[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.glink .mark { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--flag); }
+
+/* One option's content: a titled card cut into named parts */
+.card { margin-top: 18px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--paper); }
+.inspector .card > h3 { margin: 0; padding: 10px 14px; border: 0; border-bottom: 1.5px solid var(--ink); font-size: 17px; }
+.card > .found { margin: 12px 14px 0; }
+.part { padding: 14px; display: grid; gap: 6px; }
+.part + .part { border-top: 1px solid var(--rule); }
+.part > h4 { display: flex; align-items: center; gap: 8px; font: 600 14.5px/1.3 var(--label); position: relative; }
+.pos { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); display: grid; gap: 6px; }
+.pos h5 { margin: 0; font: 600 14.5px var(--label); }
+.pos .readback { margin-top: 2px; }
+.pos .remove, .ask .remove { justify-self: start; }
+.card > .foot, .part .foot { margin: 0; padding: 12px 14px; border-top: 1px solid var(--rule); }
+.part .foot { padding: 10px 0 0; border-top: 0; }
+.part.ask { grid-template-columns: 1fr 1fr; margin: 0; border-bottom: 0; }
+.part .field { margin-top: 8px; }
+.gap { color: var(--flag); }
+.part > textarea + .sub { margin-top: 4px; font-size: 14px; line-height: 1.45; }
+.part > textarea + .sub b { color: var(--ink); font-weight: 600; }
+.case { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--rule); }
+.case:first-of-type { margin-top: 2px; padding-top: 0; border-top: 0; }
+.case > h5 { margin: 0; font: 600 14px/1.3 var(--label); }
+.order { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 14px; }
+.order > span:not(.then) { padding: 2px 7px; border: 1px solid var(--rule); border-radius: 5px; background: var(--sheet); }
+.order > span.at { border-color: var(--ink); font-weight: 600; }
+.order > .then { color: var(--quiet); }
+.owed { margin-top: 8px; display: grid; gap: 8px; font-size: 14px; line-height: 1.45; }
+.owed > li { padding-left: 10px; border-left: 2px solid var(--rule); }
+.owed > li.todo { border-color: var(--a2); }
+.owed > li.ok { border-color: var(--ok); color: var(--quiet); }
+.owed .quote { display: block; margin: 3px 0; color: var(--quiet); font-size: 13.5px; }
+.owed .tool { margin-left: 2px; }
+.clear { margin: 8px 0 0; font-size: 14px; color: var(--ok); }
+.bridge { margin-top: 8px; padding: 2px 10px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+.bridge .two { grid-template-columns: 1fr; }
+.part.ask > h4, .part.ask > [data-key="at"], .part.ask > [data-key="ask"], .part.ask > [data-key="note"], .part.ask > .remove { grid-column: 1 / -1; }
+.adder .tool { align-self: center; margin-left: 6px; }
+/* An add button is told apart from the options beside it */
+.add[data-adding], .add.plus { border-style: dashed; }
+.add[data-adding]::before, .add.plus::before { content: "+ "; }
+
+/* Progress */
+.verdict { margin-top: 6px; font: 600 15px var(--label); color: var(--ok); }
+.verdict.bad { color: var(--flag); }
+.verdict.plain { color: var(--ink); }
+.sheetline { margin-top: 12px; }
+.sheet { font-weight: 600; color: var(--ink); }
+.issues { margin-top: 12px; display: grid; gap: 6px; }
+.issue { width: 100%; background: none; border: 0; border-left: 2px solid var(--rule); padding: 2px 0 2px 10px; font-size: 14.5px; line-height: 1.4; cursor: default; }
+.issue[data-kind] { cursor: pointer; }
+.issue[data-kind]:hover { border-color: var(--ink); }
+.issue b { display: block; font: 600 13.5px var(--label); }
+.issues.bad .issue { border-color: var(--flag); }
+.issues.bad .issue b { color: var(--flag); }
+.issue .state { display: block; font: 500 13px var(--label); color: var(--quiet); }
+.order-steps, .lines { margin-top: 8px; display: grid; gap: 4px; }
+.order-steps { counter-reset: step; }
+.order-steps li { counter-increment: step; }
+.order-steps .issue::before { content: counter(step) ". "; color: var(--quiet); }
+.crit h4 { font: 600 15px var(--text); margin: 18px 0 2px; }
+.lines .issue, .order-steps .issue { border-left-width: 3px; }
+.lines li.missing .issue, .order-steps li.todo .issue { border-left-color: var(--flag); }
+.lines li.missing .state, .order-steps li.todo .state { color: var(--flag); }
+.lines li.checked .issue, .order-steps li.done .issue { border-left-color: var(--ok); }
+.lines li.written .issue { border-left-color: var(--ink); }
+
+@media (max-width: 900px) {
+  main, main.sized { grid-template-columns: minmax(0, 1fr); }
+  .grip { display: none; }
+  .inspector { position: static; max-height: none; min-height: 0; border-left: 0; border-top: 1px solid var(--rule); }
+  .inspector { padding-left: var(--edge); }
+  .link { margin-left: 12px; }
+}
+
+/* The map: every route as a lane, with the rules drawn where they act. */
+.views { display: inline-flex; margin-top: 16px; border: 1.5px solid var(--ink); border-radius: 7px; overflow: hidden; }
+.views button { background: var(--field); border: 0; padding: 5px 16px; font: 500 15px/1.35 var(--label); }
+.views button + button { border-left: 1.5px solid var(--ink); }
+.views button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.maphint { margin-top: 10px; }
+.maphint b { color: var(--ink); }
+.loose { margin: 12px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.loose .lab { font-size: 13.5px; font-weight: 500; color: var(--quiet); }
+.lanes { position: relative; display: flex; align-items: flex-start; gap: 84px; margin-top: 18px; padding: 4px 12px 30px 0; overflow-x: auto; }
+.lane { flex: none; width: calc(1200px * 0.14 + 52px); }
+.lane > h3 { margin: 0; padding: 0; border: 0; font: 600 15px/1.3 var(--label); }
+.lname { text-align: left; }
+button.lname { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; cursor: copy; }
+.marks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 4px; }
+.nodes { list-style: none; margin: 12px 0 0; padding: 0 0 0 48px; display: grid; }
+.node { display: grid; justify-items: start; gap: 2px; }
+.node .nname { font: 600 13.5px/1.3 var(--label); margin-top: 3px; }
+.node .frame .name-in { cursor: copy; }
+.node.from .frame { outline: 3px solid var(--ink); outline-offset: 2px; }
+.node.gone .frame { opacity: 0.35; }
+.node.gone .nname { text-decoration: line-through; }
+.node.ghost .frame { border-style: dashed; opacity: 0.85; }
+.entry { font-size: 12.5px; line-height: 1.3; color: var(--quiet); max-width: calc(1200px * 0.14); }
+.entry.ok { color: var(--ok); }
+.entry.todo { color: var(--a2); font-weight: 500; }
+.conn { min-height: 26px; margin-left: 22px; padding: 6px 0 6px 10px; border-left: 2px solid var(--ink); }
+.conn .tool { font-size: 12.5px; }
+.conn .tool.none { color: var(--flag); }
+.rmark { background: var(--field); border: 1.5px solid var(--ink); border-radius: 999px; padding: 0 8px; font: 500 12.5px/1.6 var(--label); }
+.rmark[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.addrule { background: none; border: 1px dashed var(--quiet); border-radius: 999px; padding: 0 8px; font: 500 12.5px/1.6 var(--label); color: var(--quiet); }
+.addrule:hover { border-color: var(--ink); color: var(--ink); }
+.wires { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.wires g { pointer-events: stroke; cursor: pointer; }
+.wires .hit { fill: none; stroke: transparent; stroke-width: 14; }
+.wires .wire { fill: none; stroke: var(--quiet); stroke-width: 1.6; }
+.wires .wire.on { stroke: var(--ink); stroke-width: 2.6; }
+.wires .wire.open { stroke-dasharray: 6 5; }
+.wires .tip path { fill: var(--quiet); }
+.wires .tip-on path { fill: var(--ink); }
+
+/* The map takes the whole width, and what is open in it sits under the thing it belongs to. */
+main.wide { grid-template-columns: minmax(0, 1fr); }
+.lane.open { width: 440px; }
+.drawer { margin: 8px 0 10px; padding: 10px 12px 12px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sheet); }
+.drawer .two { grid-template-columns: 1fr; }
+.drawer .field { margin-top: 10px; }
+.drawer textarea, .drawer select, .drawer input { font-size: 14.5px; }
+.dhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dtitle { font-size: 14.5px; line-height: 1.4; }
+.dfoot { margin: 12px 0 0; }
+.chosen { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 14.5px; }
+.pickhint { margin-top: 3px; padding: 4px 8px; border-radius: 5px; background: var(--ink); color: var(--paper); font-size: 13.5px; }
+.pickme { cursor: pointer; }
+.frame:has(.pickme) { outline: 3px dashed var(--a2); outline-offset: 2px; }
+button.lname.pickme { outline: 3px dashed var(--a2); outline-offset: 4px; border-radius: 3px; text-decoration: none; cursor: pointer; }
+.lanes.picking .node:not(:has(.pickme)) .frame { opacity: 0.55; }
+button.lname { cursor: pointer; }
+.owes { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--rule); }
+.owes > .lab { font-size: 14px; }
+.owed .field .lab { font-size: 13px; font-weight: 500; color: var(--quiet); }
+.loose { margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.loosedrawer { max-width: 440px; }
+.conn .drawer { margin-left: -10px; }
+.rlist { margin-top: 12px; display: grid; gap: 8px; }
+.rrow { display: grid; gap: 3px; width: 100%; text-align: left; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 8px; padding: 9px 12px; font-size: 14.5px; line-height: 1.4; }
+.rrow:hover { background: var(--faint); }
+.rrow .sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Pieces a rule brings in sit beside their lane, and pieces on no route sit in a lane of their own. */
+.lane { width: calc(1200px * 0.14 + 110px); }
+.node.side { margin: 14px 0 4px 58px; }
+.node.side .frame { border-style: dashed; }
+.node.to .frame { outline: 3px dashed var(--ink); outline-offset: 2px; }
+.lane.tray .nodes { gap: 14px; padding-left: 0; }
+.lane.tray .lname { color: var(--quiet); }
+.node.new { margin-top: 4px; }
+.owed .quote b { color: var(--ink); font-weight: 600; }
+
+/* A piece on the map is one card, title on top. Panels open beside it and never push pieces apart. */
+.pcard { display: grid; width: fit-content; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; background: var(--sheet); }
+.pcard .nname { margin: 0; padding: 3px 7px 4px; font: 600 13px/1.25 var(--label); max-width: calc(1200px * 0.14); overflow-wrap: anywhere; }
+.pcard .frame { border: 0; border-top: 1px solid var(--rule); border-radius: 0; }
+.node.side .pcard { border-style: dashed; }
+.node.from .pcard { outline: 3px solid var(--ink); outline-offset: 2px; }
+.node.to .pcard { outline: 3px dashed var(--ink); outline-offset: 2px; }
+.node.from .frame, .node.to .frame, .frame:has(.pickme) { outline: 0; }
+.node.gone .pcard { opacity: 0.35; }
+.node.gone .frame { opacity: 1; }
+.pcard:has(.pickme) { outline: 3px dashed var(--a2); outline-offset: 2px; }
+.lanes.picking .node:not(:has(.pickme)) .pcard { opacity: 0.55; }
+.lanes.picking .node:not(:has(.pickme)) .frame { opacity: 1; }
+.tile .tname { order: -1; }
+.lanes { gap: 64px; }
+.lane, .lane.open { position: relative; width: calc(1200px * 0.14 + 124px); }
+.lane.open { margin-right: 388px; }
+.nodes > li { position: relative; }
+.marks { max-width: calc(1200px * 0.14 - 30px); }
+.lane .drawer { position: absolute; z-index: 3; top: 0; left: 246px; width: 372px; margin: 0; box-shadow: 0 6px 18px rgb(20 33 43 / 0.16); }
+.lane > .drawer { left: 294px; }
+.conn .drawer { left: 224px; margin: 0; }
+.wires { z-index: 1; }
+.asking { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; font-size: 14px; line-height: 17px; } /* as high as the Remove it stands in for */
+.node.side.put .entry { max-width: 84px; }
+
+/* A route's own line is drawn edge to edge, in the same layer as the arrows. */
+.conn { min-height: 26px; margin-left: 0; padding: 6px 0 6px 22px; border-left: 0; }
+.conn .drawer { left: 246px; }
+.wires .rline { fill: none; stroke: var(--ink); stroke-width: 2; }
+.node:not(.side) > .marks, .node:not(.side) > .entry { margin-left: 20px; }
+.node:not(.side) > .marks { max-width: calc(1200px * 0.14 - 46px); }
+/* A panel comes in and goes out, and the lanes slide to make room for it. */
+@keyframes panel-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+@keyframes panel-out { to { opacity: 0; transform: translateX(-10px); } }
+.drawer.in { animation: panel-in 0.22s ease; }
+.drawer.out { animation: panel-out 0.15s ease forwards; }
+.lanes { transition: min-height 0.26s ease; }
+@media (prefers-reduced-motion: reduce) { .drawer.in, .drawer.out { animation: none; } .lanes { transition: none; } }
+
+/* What a rule only allows is marked with a dashed outline. What it wires is drawn. */
+.rmark.may { border-style: dashed; }
+.node.varied .pcard { box-shadow: 5px 5px 0 -1.5px var(--sheet), 5px 5px 0 0 var(--ink); }
+.node.slot { margin: 10px 0 10px 58px; }
+.node.slot .pcard { border-style: dashed; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; width: calc(1200px * 0.14); }
+.node.slot .entry { padding: 0 7px 5px; }
+.pcard[draggable="true"] { cursor: grab; }
+.pcard[draggable="true"] .open { cursor: pointer; }
+.dropslot { list-style: none; height: 0; margin: 0; border-radius: 6px; transition: height 0.14s ease, margin 0.14s ease; }
+.lane.dragging .dropslot { height: 26px; margin: 6px 0; border: 2px dashed var(--quiet); width: calc(1200px * 0.14); }
+.lane.dragging .dropslot.over { border-color: var(--ink); background: var(--faint); }
+
+/* Each route is a shaded column, so an arrow that leaves one for another is plainly a crossing. */
+.lanes { gap: 44px; }
+.lane, .lane.open { width: calc(1200px * 0.14 + 150px); padding: 10px 12px 16px; border-radius: 10px; background: color-mix(in srgb, var(--faint) 60%, transparent); }
+.lane.open { margin-right: 392px; }
+.lane.tray { background: none; outline: 1.5px dashed var(--rule); outline-offset: -1px; }
+.lane .drawer { left: 268px; }
+.lane > .drawer { left: 328px; top: 10px; }
+.conn .drawer { left: 268px; }
+
+/* A reroute is drawn by dragging one piece onto another. */
+.lanes.wiring .pcard[draggable="true"] { cursor: alias; }
+.pcard.over { outline: 3px solid var(--ink); outline-offset: 2px; }
+.wires .wire.temp { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; }
+.does { margin: 6px 0 0; font-size: 14px; color: var(--quiet); }
+.does b { color: var(--ink); font-weight: 600; }
+
+/* The map is the one view. Routes are started and filled here. */
+.lane.start { width: auto; padding: 10px 12px; background: none; outline: 1.5px dashed var(--rule); outline-offset: -1px; }
+.addpiece { margin: 12px 0 0 48px; width: calc(1200px * 0.14); background: none; border: 1px dashed var(--quiet); color: var(--quiet); font: 500 13px/1.4 var(--label); padding: 4px 8px; }
+.dfoot.order { display: flex; flex-wrap: wrap; gap: 6px; }
+.dfoot.order button { display: inline-flex; align-items: center; gap: 6px; background: var(--field); border: 1px solid var(--rule); border-radius: 6px; padding: 3px 9px; font: 500 13.5px/1.4 var(--label); }
+.dfoot.order button:disabled { color: var(--rule); }
+.dfoot.order button.danger { color: var(--flag); }
+
+/* The homeworks. The one that is open is cut out of the band: its tab is the page under it, which is all that homework's, with no line between. They stay in view. */
+/* The words on the first tab start where the title and the page do, as far as its foot stays in the window. */
+.modes { --foot: 10px; --pad: 24px; position: sticky; top: 0; z-index: 6; display: flex; align-items: flex-end; gap: 16px; padding: 6px var(--edge) 0; background: var(--band); }
+.modes nav { position: relative; flex: none; display: flex; gap: 10px; margin-left: calc(-1 * min(var(--pad), var(--edge) - var(--foot) - 2px)); }
+.modes [role="tab"] { position: relative; z-index: 0; padding: 11px var(--pad) 13px; border: 0; border-radius: 10px; background: none; font: 500 18px/24px var(--label); color: color-mix(in srgb, var(--on) 80%, var(--band)); white-space: nowrap; }
+.modes b { font-weight: 600; }
+.modes [aria-selected="false"] b:only-child { font-weight: 500; }
+.modes [role="tab"]:hover { color: var(--on); }
+.modes [aria-selected="false"]:hover::before { content: ""; position: absolute; inset: 4px 6px 7px; z-index: -1; border-radius: 8px; background: color-mix(in srgb, var(--on) 11%, var(--band)); }
+.modes [role="tab"]:focus-visible { outline-color: var(--on); outline-offset: -4px; }
+.modes [role="tab"][aria-selected="true"], .modes .paper { z-index: 1; border-radius: 10px 10px 0 0; background: var(--paper); color: var(--ink); cursor: default; }
+.modes [role="tab"][aria-selected="true"]:focus-visible { outline-color: var(--ink); }
+/* Its feet run out into the page. */
+.modes :is([aria-selected="true"], .paper)::before, .modes :is([aria-selected="true"], .paper)::after { content: ""; position: absolute; bottom: 0; width: var(--foot); height: var(--foot); background: radial-gradient(circle at 0 0, transparent calc(var(--foot) - 0.5px), var(--paper) var(--foot)); }
+.modes :is([aria-selected="true"], .paper)::before { right: 100%; }
+.modes :is([aria-selected="true"], .paper)::after { left: 100%; transform: scaleX(-1); }
+/* While another homework is opened, the light of its tab is a sheet of its own that slides there under the words. */
+.modes .paper { position: absolute; z-index: 0; top: 0; bottom: 0; }
+.modes .sliding [role="tab"][aria-selected="true"] { background: none; }
+.modes .sliding [aria-selected="true"]::before, .modes .sliding [aria-selected="true"]::after { display: none; }
+/* The routes of homework 4, at the end of the band while the rows they are chosen in are out of view: one small switch, not more tabs. */
+.rpick { flex: 0 1 auto; display: flex; align-self: center; gap: 2px; min-width: 0; margin: 0 0 7px auto; padding: 3px; border-radius: 8px; background: color-mix(in srgb, var(--on) 14%, var(--band)); visibility: hidden; }
+.modes.past .rpick { visibility: visible; }
+.rpick button { flex: 0 1 auto; min-width: 0; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 13px; border: 0; border-radius: 5px; background: none; font: 600 14.5px/20px var(--label); color: var(--on); }
+.rpick button:hover { background: color-mix(in srgb, var(--on) 14%, transparent); }
+.rpick button:focus-visible { outline-color: var(--on); outline-offset: -2px; }
+.rpick button[aria-pressed="true"] { background: var(--on); color: #1B2C37; }
+.rpick button[aria-pressed="true"]:focus-visible { outline-color: #1B2C37; outline-offset: -4px; }
+/* See at full size, for the pieces of the homework that is open. It is always at the end of the band. */
+.full { flex: none; display: inline-flex; align-items: center; align-self: center; gap: 8px; height: 34px; margin: 0 0 7px auto; padding: 0 13px; border: 1px solid color-mix(in srgb, var(--on) 44%, var(--band)); border-radius: 7px; background: none; font: 500 15px/1.2 var(--label); color: var(--on); white-space: nowrap; }
+.rpick + .full { margin-left: 0; }
+.full:hover { border-color: color-mix(in srgb, var(--on) 72%, var(--band)); }
+.full:focus-visible { outline-color: var(--on); }
+@media (max-width: 1100px), (max-height: 760px) { .top { padding-top: 16px; padding-bottom: 10px; } .title { gap: 3px; } .title h1 { font-size: 23px; } .modes { --pad: 20px; } .modes [role="tab"] { padding-top: 9px; padding-bottom: 11px; font-size: 17px; } }
+/* Its words go where there is no room for them: on a narrow window, and earlier beside more than two routes. */
+@media (max-width: 1240px) { .rpick:has(> :nth-child(3)) + .full { padding: 0 10px; } .rpick:has(> :nth-child(3)) + .full span { display: none; } }
+@media (max-width: 980px) { .full { padding: 0 10px; } .full span { display: none; } }
+@media (max-width: 480px) { .full { display: none; } }
+@media (max-height: 760px) { .left { padding-top: 6px; } .stage { margin-top: 14px; } }
+@media (max-width: 900px) { .title h1 { font-size: 21px; } .modes { --foot: 7px; --pad: 13px; } .modes nav { gap: 4px; } .modes [role="tab"] { font-size: 16px; } }
+@media (max-width: 740px) { .modes [role="tab"]:not([aria-selected="true"]) span { display: none; } }
+@media (max-width: 610px) { .modes { --pad: 11px; gap: 8px; } .modes [role="tab"] span { display: none; } .rpick button { padding-left: 10px; padding-right: 10px; } }
+
+/* From one homework to another the page changes in one movement. The band stays, the light of the tab slides, what was under it gives way,
+   and what is now under it comes in from the side its tab is on. The cards of the pieces that both show glide to their new place. */
+.turning .top { view-transition-name: top; }
+/* While the page turns the tabs do not stick, because Safari would leave them out. Tabs that are at the top of the window are fixed there, and what is under them stays where it is. */
+.turning .modes { view-transition-name: tabs; position: relative; }
+.turning.held .modes { position: fixed; left: 0; right: 0; }
+.turning.held .top { margin-bottom: calc(var(--bar) + var(--up, 0px)); }
+::view-transition { background: var(--paper); pointer-events: none; }
+::view-transition-group(*) { animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1); }
+::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.32s; }
+::view-transition-old(top), ::view-transition-old(tabs) { display: none; }
+::view-transition-new(top), ::view-transition-new(tabs) { animation: none; }
+::view-transition-old(root), ::view-transition-old(*):only-child { animation: turn-out 0.13s ease-in both; }
+::view-transition-new(root), ::view-transition-new(*):only-child { animation: turn-in 0.26s 0.06s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+@keyframes turn-out { to { opacity: 0; transform: translateX(calc(var(--dir, 1) * -20px)); } }
+@keyframes turn-in { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 28px)); } }
+
+/* The parts of the final project on the left side, and a piece that is open by itself. */
+.worktabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 14px -14px; }
+.worktabs button { background: none; border: 0; border-radius: 8px; padding: 7px 14px; font: 600 16px var(--label); color: var(--quiet); }
+.worktabs button:hover { color: var(--ink); }
+.worktabs button[aria-pressed="true"] { background: var(--faint); color: var(--ink); }
+.onepiece { min-width: 0; margin-top: 18px; padding-bottom: 20px; }
+.onepiece .pfile, .onepiece .lab, .onepiece .clash { overflow-wrap: anywhere; }
+.onepiece > .field, .onepiece > .group, .onepiece > .later, .onepiece > .found { max-width: 640px; }
+.onepiece > .field:first-child { margin-top: 0; }
+.onepiece > .preview { max-width: 860px; }
+.onepiece .acts { margin-top: 8px; gap: 8px 14px; }
+.group { margin-top: 26px; padding-top: 18px; border-top: 1px dashed var(--rule); }
+.group > h3 { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 17px/1.3 var(--label); position: relative; }
+.enc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) auto; gap: 6px 8px; align-items: center; margin-top: 12px; }
+.enc .lab { font-size: 13px; color: var(--quiet); font-weight: 500; }
+.later { margin-top: 26px; padding: 10px 12px; border-radius: 6px; background: var(--faint); color: var(--quiet); font-size: 14px; }
+.howto { margin-top: 6px; font-size: 14.5px; }
+.howto > span { margin-right: 6px; }
+.howto .tool { margin-right: 12px; }
+/* Plan a piece, and the box for its name, are in ink like the other buttons that add, not in the grey of the line they sit on. */
+.howto .add { margin-top: 7px; color: var(--ink); }
+.howto .adder { margin-top: 8px; color: var(--ink); }
+/* The button for the side panel is raised and full while the panel is open, flat and pale while it is closed. */
+.sidetoggle { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; white-space: nowrap; font: 600 14px var(--label);
+  border: 1.5px solid var(--ink); border-radius: 7px; background: var(--ink); color: var(--paper); box-shadow: 0 2px 6px rgb(10 20 28 / 0.28); }
+.sidetoggle[aria-pressed="false"] { background: none; color: var(--quiet); border-color: var(--rule); box-shadow: none; }
+.sidetoggle[aria-pressed="false"]:hover { color: var(--ink); border-color: var(--ink); }
+.sideicon { position: relative; width: 16px; height: 12px; border: 1.5px solid currentColor; border-radius: 2px; }
+.sideicon::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 5px; border-left: 1.5px solid currentColor; }
+.sidetoggle[aria-pressed="true"] .sideicon::after { background: currentColor; }
+
+/* The edge of the side panel, dragged to change its width. */
+.grip { position: sticky; top: var(--bar, 0px); align-self: start; width: 9px; height: calc(100vh - var(--bar, 0px)); border-left: 1px solid var(--rule); background: var(--sheet); cursor: col-resize; touch-action: none; }
+.grip::after { content: ""; position: absolute; left: 2px; top: calc(50% - 22px); width: 3px; height: 44px; border-radius: 2px; background: var(--rule); }
+.grip:hover, .grip:focus-visible, .resizing .grip { border-left-color: var(--ink); outline: none; }
+.grip:hover::after, .grip:focus-visible::after, .resizing .grip::after { background: var(--ink); }
+.resizing { cursor: col-resize; user-select: none; -webkit-user-select: none; }
+.resizing iframe { pointer-events: none !important; }
+
+/* The map, and the rows under Pieces, scroll sideways in their own space. An edge with more past it fades, and the bar that scrolls it stays in view. */
+:is(.lanes, .prows)::-webkit-scrollbar { height: 10px; }
+:is(.lanes, .prows)::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 5px; }
+:is(.lanes, .prows)::-webkit-scrollbar-thumb:hover { background: var(--quiet); }
+:is(.lanes, .prows).more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), rgb(0 0 0 / 0.12)); mask-image: linear-gradient(to right, #000 calc(100% - 64px), rgb(0 0 0 / 0.12)); }
+.lanes.more-l { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 64px), rgb(0 0 0 / 0.12)); mask-image: linear-gradient(to left, #000 calc(100% - 64px), rgb(0 0 0 / 0.12)); }
+.lanes.more-l.more-r { -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / 0.12), #000 64px, #000 calc(100% - 64px), rgb(0 0 0 / 0.12)); mask-image: linear-gradient(to right, rgb(0 0 0 / 0.12), #000 64px, #000 calc(100% - 64px), rgb(0 0 0 / 0.12)); }
+
+/* The piece that is open under Pieces, running, under the name of its file. */
+.preview { margin-top: 14px; }
+.pfile { margin: 0 0 6px; font-size: 13.5px; }
+.pfile .tool { margin-left: 12px; }
+.frame.fit { --s: 0.5; box-sizing: content-box; }
+.frame.fit.whole iframe { transform: none; }
+/* A planned piece has no file yet: where its preview will be, the file to save and where. */
+.planned { max-width: 640px; padding: 14px 16px; border: 1.5px dashed var(--rule); border-radius: 6px; color: var(--quiet); font-size: 14.5px; line-height: 1.45; }
+.planned b { color: var(--ink); }
+.planned code { white-space: nowrap; }
+.planned .acts { margin-top: 10px; }
+
+/* The Read tab: the reader, the piece as they meet it, and what the agent did. */
+.worktabs button { white-space: nowrap; }
+.go:disabled, .back:disabled { opacity: 0.4; cursor: default; }
+.rsetup { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 14px; margin-top: 2px; }
+.rsetup .field { flex: 1 1 170px; max-width: 300px; }
+.rsetup .go { margin-top: 14px; }
+.rchanged { margin-top: 12px; }
+.rhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 20px 0 8px; font-size: 17px; }
+.rwait { margin-left: auto; padding: 1px 10px; border-radius: 999px; background: var(--ink); color: var(--paper); font: 500 13.5px/1.6 var(--label); }
+.rpiece .frame { max-width: 100%; }
+.rask { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; max-width: 760px; }
+.rask textarea { flex: 1 1 auto; }
+.rlog { margin-top: 28px; padding-top: 18px; border-top: 1px dashed var(--rule); gap: 24px 28px; }
+.rlog h3 { font: 600 17px/1.3 var(--label); }
+.rlog .quiet { margin-top: 8px; }
+.deeds { margin-top: 10px; display: grid; gap: 12px; }
+.deed { display: grid; gap: 2px; padding-left: 10px; border-left: 3px solid var(--ink); font-size: 14.5px; line-height: 1.45; }
+.deed.declined, .deed.on_ask { border-left-color: var(--a2); }
+.deed.no { border-left-color: var(--rule); }
+.deed .lab { font-weight: 500; }
+.deed .lab b { font-weight: 600; }
+.deed .quiet { margin-top: 0; }
+.deed .said { margin-top: 2px; }
+.part.ask > .tried { grid-column: 1 / -1; }
+.tried { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 14px; }
+
+/* What could not be saved is said at the foot of the window, where it stays in view however far the page is scrolled. */
+.alerts { position: fixed; left: 50%; bottom: 14px; z-index: 40; transform: translateX(-50%); width: max-content; max-width: min(760px, calc(100vw - 32px)); margin: 0; padding: 10px 14px;
+  border: 1.5px solid var(--flag); border-radius: 8px; background: var(--flag-bg); color: var(--flag); font-size: 14.5px; line-height: 1.4; box-shadow: 0 10px 30px rgb(0 0 0 / 0.25); }
+.alerts .tool { margin-left: 10px; color: inherit; }
+/* What was just done to a story as a whole, such as moving it to the Trash, is said in the same place, in ink, since nothing went wrong. */
+.alerts.told { border-color: var(--ink); background: var(--sheet); color: var(--ink); }
+.alerts code { background: rgb(128 128 128 / 0.2); color: inherit; }
+
+/* Beside a box that was changed somewhere else while it was being typed in: what it holds there now, and the two things to do. */
+.clash { display: grid; gap: 4px; margin-top: 4px; padding: 7px 10px; border-left: 3px solid var(--a2); border-radius: 0 6px 6px 0; background: var(--faint); font-size: 14px; line-height: 1.4; }
+.clash .quote { color: var(--quiet); overflow-wrap: anywhere; }
+.clash .acts { margin-top: 2px; gap: 6px 16px; }
+.enc > :is(.clash, .asking), .part.ask > .clash { grid-column: 1 / -1; }
+/* The boxes of one encoding are one item of the file, and sit in the grid as before. */
+.encrow { display: contents; }
+
+/* A panel's heading: its title, then its Graded mark and info mark, then Close. The explanation opens under the heading. */
+.dhead { position: relative; }
+.dhead .dtitle, .dhead > .lab { flex: 1 1 auto; }
+.dhead .gtag, .dhead .info { margin-top: 1px; }
+.bridge .dhead { margin-top: 8px; }
+/* What is said about the routes as a whole sits with the button that starts one. */
+.lane.start { display: grid; gap: 8px; }
+.lane.start .sub, .lane.start .found { margin-top: 0; max-width: 220px; }
+.lane.tray .marks { margin-left: 0; }
+
+/* A name that was refused says why under its box, on a line of its own. */
+.adder { flex-wrap: wrap; }
+.adder .refused { flex: 1 1 100%; border-left-color: var(--flag); color: var(--flag); }
+/* A position's name is a box of its own, written like the heading it was. */
+.pos .posname { width: 100%; font: 600 14.5px var(--label); }
+/* Under Read, a failure of the agent is said beside the control that was used, and listed with what the agent did. */
+.rfail { margin-top: 10px; scroll-margin: 16px; }
+.rask + .rfail { max-width: 760px; }
+.deed.failed { border-left-color: var(--flag); }
+.deed.failed .lab, .deed.failed .said { color: var(--flag); }
+.rchanged .tool { margin-left: 8px; }
+/* Under a test ask: what is still to choose once what the agent did is recorded. */
+.tried .still { flex: 1 1 100%; color: var(--a2); font-weight: 500; }
+.tried .clash { flex: 1 1 100%; }
+/* The explanation of the new story's name opens in the page, so that it does not cover the button under it. */
+.newstory .info > .tip { position: static; margin: 6px 0 2px; }
+.newstory .field .lab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.newstory .info > .tip { flex: 1 1 100%; }
+/* The boxes of an encoding wrap what they hold, so a narrow column still shows all of it. */
+.enc textarea { min-height: 0; resize: none; align-self: start; }
+.enc { align-items: start; }
+.enc > .tool { align-self: center; }
+/* A panel open on the map is never wider than the part of the map that shows, so all of it can be seen at once
+   however narrow the map is. While one is open the map does not fade at its edges, which would dim the panel. */
+.lanes .lane .drawer { width: min(372px, calc(var(--room, 100vw) - 30px)); }
+.loosedrawer .drawer { max-width: 100%; }
+.lanes:has(.lane .drawer) { -webkit-mask-image: none; mask-image: none; }
+.drawer .chosen, .drawer .dtitle, .drawer .sub, .drawer .quote { overflow-wrap: anywhere; }
+/* Where the open piece has very little room, because the side panel was dragged wide, the three boxes of an encoding stand one under the other. */
+.onepiece, .pair { container-type: inline-size; }
+@container (max-width: 330px) {
+  .enc { grid-template-columns: minmax(0, 1fr); }
+  .enc > .lab, .enc > span:empty { display: none; }
+  .enc > .tool { justify-self: start; margin-bottom: 8px; }
+}
+
+/* The final project: the two parts of what is written about a piece. They are tabs in the page, and look different from the tabs of the homeworks. */
+.ptabs { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 20px; border-bottom: 1px solid var(--rule); }
+/* Homework 4: the route that is open, named above its two pieces. */
+.rname { margin: 28px 0 0; font: 600 24px/1.25 var(--label); }
+.ptabs button { margin-bottom: -1px; padding: 6px 0 9px; background: none; border: 0; border-bottom: 3px solid transparent; font: 600 16px var(--label); color: var(--quiet); }
+.ptabs button:hover { color: var(--ink); }
+.ptabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+/* Homework 4: a state test is one free-text box. Progress's rubric sections share this class. */
+.crit { display: grid; gap: 6px; margin-top: 14px; padding-bottom: 14px; border-bottom: 1px dashed var(--rule); }
+.crit > .tool { justify-self: start; }
+/* A piece's one Interaction box is not an item of a list, so no rule is drawn under it. */
+.crit.one { border-bottom: 0; padding-bottom: 0; }
+.onepiece > .pname { margin: 0; font: 600 20px/1.3 var(--label); max-width: 640px; }
+.pieces > .reqs { margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--rule); }
+
+/* A readability critique and a reader test, each a card with labeled boxes. */
+.hw4card { margin-top: 14px; padding: 12px 16px 16px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
+.cardhead { display: flex; align-items: center; gap: 18px; }
+.cardname { font: 600 15.5px var(--label); margin-right: auto; }
+.hw4card .field { margin-top: 12px; }
+.tick { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; font: 500 14.5px var(--label); color: var(--ink); cursor: pointer; }
+.tick::before { content: ""; display: inline-grid; place-items: center; width: 16px; height: 16px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 3px; font: 700 12px/1 var(--text); color: var(--paper); }
+.tick[aria-checked="true"]::before { content: "\2713"; background: var(--ink); }
+.seg { display: inline-flex; align-self: flex-start; border: 1.5px solid var(--ink); border-radius: 7px; overflow: hidden; }
+.seg button { background: none; border: 0; border-left: 1.5px solid var(--ink); padding: 5px 18px; font: 600 14.5px var(--label); color: var(--ink); cursor: pointer; }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* Homework 3, under Pieces: a row for each piece, with its audience beside it. Under the rows are the boxes of the piece that is chosen, and beside them is its page, which stays in view.
+   The page takes up to two thirds of the width, as long as all of it fits in the height of the window and it is no larger than it is, and the boxes take the rest. */
+.owork { display: grid; grid-template-columns: minmax(500px, 1fr) minmax(0, min(64% - 36px, 1203px, max(520px, (100vh - 130px) * 1.6))); gap: 0 36px; align-items: start; margin-top: 18px; }
+.openings { display: grid; gap: 4px; }
+.orow { display: flex; align-items: center; gap: 24px; padding: 10px 12px 10px 14px; border: 1.5px solid transparent; border-radius: 10px; }
+.orow[data-piece] { cursor: pointer; }
+.orow[data-piece]:not(.on):hover { border-color: var(--rule); }
+.orow.on { background: var(--sheet); border-color: var(--rule); }
+.oaud { flex: 1 1 0; min-width: 0; text-wrap: pretty; font-size: 15px; line-height: 1.4; color: var(--quiet); }
+.oaud .lab { color: var(--ink); }
+.aud { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.left { --k: 0.12; --card: calc(1200px * var(--k) + 3px); }
+.rcard { flex: none; display: grid; width: var(--card); padding: 0; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; background: var(--sheet); }
+.rcard .nname { padding: 3px 8px 4px; font: 600 14px/1.25 var(--label); overflow: hidden; overflow-wrap: anywhere; }
+.rcard .frame { --s: var(--k) !important; width: auto; border: 0; border-top: 1px solid var(--rule); border-radius: 0; pointer-events: none; }
+.rcard .frame.none { font-size: 13.5px; }
+.rcard[aria-pressed="true"] .nname { background: var(--ink); color: var(--paper); }
+.opening { margin-top: 24px; }
+.opening > .pname { font: 600 20px/1.3 var(--label); }
+.opening > .group:not(.group + .group) { margin-top: 10px; padding-top: 0; border-top: 0; }
+.opening .acts { margin-top: 10px; }
+.opening > .group > textarea { margin-top: 10px; }
+.opening > .later { padding: 0; background: none; font-size: 14.5px; }
+.oshow { position: sticky; top: calc(var(--bar, 0px) + 14px); min-width: 0; }
+div.pfile { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 28px; }
+div.pfile .tool { margin-left: 0; }
+div.pfile .menu { margin-left: auto; }
+div.pfile .menu > .items { left: auto; right: 0; }
+.nopage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; aspect-ratio: 1200 / 750; border: 1.5px dashed var(--rule); border-radius: 6px; color: var(--quiet); font-size: 15px; padding: 16px; text-align: center; }
+/* Homework 4: what is said of a new piece with no file is at the top of its place, so that it is in view when the page opens. */
+.pcol .nopage { justify-content: flex-start; padding-top: 20px; }
+.nopage .spare { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.nopage .add { color: var(--ink); background: var(--sheet); }
+/* A file that is new while two pieces wait: which piece it is, asked where the rows are, and kept in view until it is answered. */
+.newfile { position: sticky; top: calc(var(--bar, 0px) + 12px); z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; max-width: 620px; margin-top: 16px; padding: 12px 14px; border: 1.5px solid var(--ink); border-radius: 10px; background: var(--sheet); box-shadow: 0 8px 24px rgb(0 0 0 / 0.2); }
+.newfile:has(~ .pair) { top: calc(var(--bar, 0px) + 50px); }
+.newfile .acts { margin-top: 0; gap: 8px; }
+.newfile .add { background: var(--ink); color: var(--paper); font-weight: 600; }
+.newfile .add.none { background: none; color: var(--ink); }
+.lacking .issue > span { display: block; color: var(--quiet); }
+/* Progress of a homework: what is missing comes right under the heading, and by route for homework 4. */
+.pop h2.next + h3 { margin-top: 12px; padding-top: 0; border-top: 0; }
+.pop h4:has(+ .lacking) { margin-top: 20px; font: 600 15.5px/1.3 var(--label); }
+.pop h3 + h4:has(+ .lacking) { margin-top: 14px; }
+.pop h4 + .lacking { margin-top: 8px; }
+
+/* Homework 4 and the final project, under Pieces: a row for each route, with its name and audience, then its pieces in the order a reader meets them.
+   Rows wider than the page scroll sideways together. */
+.prows { margin: 16px 0 0 -14px; overflow-x: auto; container-type: inline-size; }
+.rwide { display: grid; gap: 4px; width: max-content; min-width: 100%; }
+.prows .orow, .rheads { gap: 0; }
+.prows .oaud, .rhead1 { flex: none; width: 250px; padding-right: 24px; }
+.rline { display: flex; align-items: center; }
+/* The name stays while the pieces beside it move sideways under it, and so does the empty place over the names, so that no heading stands there. */
+.prows .oaud { position: sticky; left: 0; z-index: 1; align-self: stretch; display: grid; align-content: center; box-sizing: border-box; width: 264px; margin: -10px 0 -10px -14px; padding: 10px 24px 10px 14px; border-radius: 9px 0 0 9px; background: var(--paper); }
+.prows .orow.on .oaud { background: var(--sheet); }
+.rhead1 { position: sticky; left: 0; z-index: 1; width: 265.5px; margin-left: -15.5px; background: var(--paper); }
+.rc { flex: none; width: var(--card); }
+.rheads { display: flex; margin: 0; padding: 0 13.5px 0 15.5px; font: 600 14px/1.3 var(--label); color: var(--quiet); }
+.rarrow { flex: none; position: relative; width: 40px; height: 0; margin: 0 8px; border-top: 2px solid var(--ink); }
+.rarrow::after { content: ""; position: absolute; right: -2px; top: -6px; border: 5px solid transparent; border-left: 8px solid var(--ink); border-right: 0; }
+.rarrow.blank { visibility: hidden; }
+/* Where there is little room, the name of a route is above its pieces. */
+@container (max-width: 831px) {
+  .prows .orow { display: block; }
+  .prows .oaud { left: 14px; width: max-content; max-width: 440px; margin: 0 0 8px; padding: 0; }
+  .rhead1 { display: none; }
+}
+
+/* Homework 4: the opening and the new piece of the route that is open, side by side. The cells at one place in the two columns share a line, so their boxes line up. */
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+.pair { margin-top: 2px; }
+.pcol { display: grid; grid-row: 1 / span 14; grid-template-rows: subgrid; min-width: 0; }
+.pcell { position: relative; min-width: 0; overflow-wrap: anywhere; }
+/* In a very wide window what is written about a piece is as wide as its page. */
+.pcell > * { max-width: 1203px; }
+/* What is left over then goes between the two columns, so that the right one ends at the edge of the page. */
+.pcol + .pcol > .pcell { max-width: none; padding-left: max(0px, 100% - 1203px); }
+.pcell:is(.rule, .norule) { margin-top: 26px; padding-top: 18px; }
+.pcell.rule::before { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: 1px dashed var(--rule); }
+.pcol:first-child > .both::before, .pcol:first-child > .stuck::after { right: -40px; }
+.pcol:first-child > .rule:not(.both)::before { right: max(0px, 100% - 1203px); }
+.pcell > h3 { font: 600 17px/1.3 var(--label); }
+/* The name of a piece, and on the same line its file and what can be done with the file. All of them stand on one line of writing. */
+.pline { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; min-height: 28px; padding-bottom: 8px; }
+.pline .pname { font: 600 22px/1.3 var(--label); }
+.pline .which { color: var(--quiet); }
+.pline .pfile { margin: 0; }
+/* The names cover the space between the two columns too, so that no piece of a line shows there. */
+.pcol:first-child > .pcell:first-child { box-shadow: 40px 0 0 var(--paper); }
+/* The names of the two pieces stay in view over their boxes, under the tabs. */
+.pcell:first-child { position: sticky; top: var(--bar, 0px); z-index: 2; padding-top: 8px; background: linear-gradient(var(--paper) calc(100% - 1px), transparent 0); }
+/* The menu of a piece opens over a question about a new file, which stays in view too. */
+.pcell:first-child:has(.menu[open]) { z-index: 4; }
+/* What stays at the top has an edge while the page runs under it. */
+.stuck::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 1px solid var(--rule); }
+/* It is in view by itself, so the page stays where it is when the Tab key or an arrow key comes to it. */
+.modes button, :is(.pcell:first-child, .phead, .ptail > .group > h3) :is(button, summary) { scroll-margin-top: calc(-1 * var(--clear, 0px)); }
+.pcell > .found { margin-bottom: 10px; }
+.pcell > .group { margin: 0; padding: 0; border: 0; }
+.group > textarea, .pcell .acts { margin-top: 10px; }
+.pcell > .later { margin: 0; padding: 0; background: none; font-size: 14.5px; }
+.puts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.onepiece > .bare { margin-top: 14px; font-size: 14.5px; }
+/* What is written on the tab of homework 3 is there to read. Its words stand where the words in the box beside it do. */
+.fixed { padding: 7px 9px; border: 1px solid transparent; border-radius: 6px; background: color-mix(in srgb, var(--faint) 75%, transparent); font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.fixed:empty::before { content: "Not written yet"; color: var(--quiet); }
+.group > .fixed { margin-top: 10px; }
+.enc.three { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); }
+.pcell > .sub, .pcell .field > .sub { margin-top: 4px; }
+/* Homework 4: what only the new piece has, under its name, which stays in view over it. */
+.pnew { margin-top: 30px; padding-top: 6px; border-top: 1.5px solid var(--ink); }
+.phead { position: sticky; top: var(--bar, 0px); z-index: 2; padding-top: 8px; background: var(--paper); }
+/* Left and right mean HW3 and HW4 only in the two columns above. From here on everything goes from side to side. */
+.ptwo > .group { min-width: 0; margin-top: 8px; padding-top: 0; border-top: 0; }
+.ptwo > .group + .group { margin-top: 24px; }
+.ptail { margin-top: 34px; border-top: 1.5px solid var(--ink); }
+/* The names of the two pieces do not stay over these, so what is scrolled to comes up to the tabs. */
+.ptail > .group { min-width: 0; margin-top: 0; border-top: 0; scroll-margin-top: calc(var(--bar, 0px) + 14px - var(--clear, 0px)); }
+/* The reader tests are not part of a route: they start again as far down, and with a heading as large, as a route does. */
+.ptail > .whole { margin-top: 60px; border-top: 1.5px solid var(--ink); }
+.ptail > .whole > h3 { font-size: 24px; line-height: 1.25; }
+.ptail > .whole > h3 + .quiet { margin-top: 10px; }
+/* Homework 4: a row goes from side to side, and the new piece in it stands over the column of the new piece below. */
+.across { --go: 40px; margin-right: -14px; }
+@container (min-width: 832px) { .across .oaud { width: max(264px, calc(50cqw + 2.5px - var(--card) - var(--go) + max(0px, 50cqw - 1237px))); } }
+.across .rhead1 { width: max(265.5px, calc(50cqw + 4px - var(--card) - var(--go) + max(0px, 50cqw - 1237px))); }
+.across .rarrow { width: var(--go); }
+.across .rline, .across .rheads { flex: 1 1 auto; }
+/* A question of two sentences breaks between them when it does not fit on one line. */
+.askrow .lab { gap: 0 4px; }
+/* A critique is one line across the page: the problem, the decision and why. The three questions of a reader test, and the states that were tested, stand beside each other. */
+@media (min-width: 1001px) {
+  .ptail .critrow { display: grid; grid-template-columns: minmax(0, 3fr) auto minmax(0, 2fr); gap: 0 28px; }
+  .ptail .askrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto; gap: 0 28px; }
+  .ptail .askrow > .field { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 3px; }
+  .ptail .askrow .lab { align-self: end; text-wrap: balance; }
+  .ptwo > [data-list="states"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; }
+  .ptwo > [data-list="states"] > :not(.crit) { grid-column: 1 / -1; }
+  .ptwo > [data-list="states"] > .crit { grid-template-rows: 1fr auto; padding-bottom: 0; border-bottom: 0; }
+}
+/* A wide window: larger cards, and the interaction beside the states. A piece that is open by itself has its page beside its boxes, as under homework 3. */
+@media (min-width: 1800px) {
+  .ptwo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 0 28px; align-items: start; }
+  .ptwo > .group + .group { margin-top: 8px; }
+}
+@media (min-width: 1800px) { .left { --k: 0.16; } .across { --go: 72px; } .prows:not(.across) .oaud { width: 400px; } }
+@media (min-width: 2300px) { .left { --k: 0.2; } .across { --go: 120px; } }
+.pieces { container: pieces / inline-size; }
+@container pieces (min-width: 1200px) {
+  .onepiece { display: grid; grid-template-columns: minmax(560px, 1fr) minmax(0, min(64cqw - 36px, 1203px, max(520px, (100vh - 130px) * 1.6))); grid-template-rows: repeat(24, auto) 1fr; gap: 0 36px; }
+  .onepiece > * { grid-column: 1; }
+  .onepiece > :is(.field, .group, .later, .found, .pname) { max-width: none; }
+  .onepiece > .preview { grid-column: 2; grid-row: 1 / -1; align-self: start; position: sticky; top: calc(var(--bar, 0px) + 14px); margin-top: 0; max-width: none; }
+}
+/* A list that is collapsed shows its heading, and what is wrong with it. */
+.folded > :not(h3, .found) { display: none !important; }
+/* The headings of the critiques and of the reader tests stay in view too. */
+.ptail > .group > h3 { position: sticky; top: var(--bar, 0px); z-index: 2; padding: 12px 0 8px; margin: -12px 0 -8px; background: var(--paper); }
+/* The help of a heading opens over the heading below it. */
+.ptail > .group > h3:has(.info[open]) { z-index: 4; }
+/* It stays with its heading, so in a low window it scrolls by itself. */
+.ptail > .group > h3 .info > .tip { max-height: calc(100vh - 110px); overflow-y: auto; }
+.group > h3 + .quiet { margin-top: 4px; }
+.pcell > .group > h3 + .quiet { margin-top: 10px; }
+/* On a narrow window the page of the piece comes between the rows and the boxes. */
+@media (max-width: 1000px) {
+  .owork { grid-template-columns: minmax(0, 640px); }
+  .ocol { display: contents; }
+  .openings { order: 1; }
+  .oshow { order: 2; position: static; margin-top: 20px; }
+  .opening { order: 3; }
+  .pair { grid-template-columns: minmax(0, 640px); }
+  .ptwo > .group + .group { margin-top: 26px; padding-top: 18px; border-top: 1px dashed var(--rule); }
+  .pcol { display: block; }
+  .pcol + .pcol { grid-row: auto; margin-top: 40px; padding-top: 22px; border-top: 1.5px solid var(--ink); }
+  .pcol:first-child { grid-row: auto; }
+  .pcol:first-child > .both::before, .pcol:first-child > .stuck::after { right: 0; }
+  .pcell.norule { display: none; }
+  .ptwo > .group > *, .ptail > .group > * { max-width: 640px; }
+}

@@ -14,7 +14,7 @@ Your work will be evaluated primarily on the quality of the openings and the rel
 
 You will have two things in HW3:
 
-- **The Story Studio** ([link to studio]), a tool that runs on your own computer, and you'll do Steps 1 to 3 there. Each **piece** is a file in your story's folder, and the Studio saves what you write automatically. The HW3 tab in [Studio tutorial](STUDIO-TUTORIAL-HW3.md) shows how to install and use it.
+- [**The Story Studio**](../FinalProject/prototype/stories), a tool that runs on your own computer, and you'll do Steps 1 to 3 there. Each **piece** is a file in your story's folder, and the Studio saves what you write automatically. The HW3 tab in [Studio tutorial](STUDIO-TUTORIAL-HW3.md) shows how to install and use it.
 - **One PDF.** You'll write Step 0 and Step 4 in it, and add an image of each piece.
 
 See Step 5 for how to submit both.
@@ -48,7 +48,7 @@ The audience difference should affect what the story shows first. Changing only 
 
 For example, local residents may ask, "Which communities are most affected by this policy?" Policymakers may instead ask, "Has the policy changed the overall outcome?"
 
-Complete the following Studio fields for each opening. Choose **Plan a piece** in the Studio to enter them before the piece exists (see more in the [Studio tutorial](STUDIO-TUTORIAL-HW3.md)).
+Complete the following Studio fields for each opening. Enter them in the Studio under **Piece 1** and **Piece 2** before the pieces exist (see more in the [Studio tutorial](STUDIO-TUTORIAL-HW3.md)).
 
 - **Audience**: Who should this opening serve?
 - **Opening question**: What one concrete question should the piece help this audience answer first?

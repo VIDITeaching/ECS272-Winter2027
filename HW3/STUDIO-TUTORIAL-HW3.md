@@ -10,19 +10,20 @@ HW3 uses the tab **HW3 - Piece specification** and **Progress**. The other two t
 
 ## 1. Install and run
 
-You need [Node.js](https://nodejs.org) 20 or newer. Get the Studio from [TBD: link to studio]: a folder named `stories`. Then, in a terminal:
+You need [Node.js](https://nodejs.org) 20 or newer and [Git](https://git-scm.com). Get the Studio from [the course repo](../FinalProject/prototype/stories): a folder named `stories`. In a terminal (on Windows, use Git Bash):
 
 ```bash
-cd stories
+git clone https://github.com/VIDITeaching/ECS272-Winter2027.git
+cd ECS272-Winter2027/FinalProject/prototype/stories
 npm install
 npm run studio
 ```
 
-Open http://localhost:5180, and keep the terminal open while you work.
+Open http://localhost:5180, and keep the terminal open while you work. To start the Studio again later, run the `cd` line above and then `npm run studio`.
 
 ## 2. Start your story and add your data (Step 0)
 
-The Studio opens on example story `housing`, the course's worked example of Steps 1  to 3. Read it, but do not type in it or put files in its folder.
+The Studio opens on the example story `housing`, the course's worked example of Steps 1 to 3. Read it, but do not type in it or put files in its folder.
 
 ![The top bar, with badges 1 and 2](img/01-top-bar.png)
 
@@ -61,7 +62,7 @@ A piece is one web page file and includes a title, its text, a chart drawn with 
 ![The example piece The pattern with its file, with badges 1 to 3](img/09-piece-and-file.png)
 
 - ① The file of this piece. `the-pattern.html` shows as **The pattern**.
-- ② **See at full size**: shows the whole piece at once, so you can check it.
+- ② **See at full size**: shows the whole piece at once, so you can check it. Switch between your pieces at the top of the window.
 - ③ **…**: moves the file to your other piece, if it is under the wrong one.
 
 ## 5. Document the design (Step 3)

@@ -7,7 +7,7 @@ HW4 continues in your HW3 story. The pictures show the example story `housing`.
 ## 1. Set up (Step 0)
 
 1. Choose your HW3 story in the Story menu. Do not start a new one.
-2. Before you change anything, choose **See at full size** above each HW3 piece and take a screenshot. Keep your HW3 zip as the copy of these pieces. Do not put a copy in the `pieces` folder, because the Studio would treat it as a new piece.
+2. Before you change anything, choose **See at full size** and take a screenshot of each HW3 piece. Keep your HW3 zip as the copy of these pieces. Do not put a copy in the `pieces` folder, because the Studio would treat it as a new piece.
 3. Choose the tab **HW4 - Interaction and readability** (Figure 1 ①).
 
 The page now shows your two routes.
@@ -16,7 +16,7 @@ The page now shows your two routes.
 
 - ① The three tabs: choose the one you are working on.
 - ② **Route 1** and **Route 2**: each row is one route, with your HW3 piece and the new piece after it. Choose a row to open that route below.
-- ③ **Audience**: the one from HW3, for both pieces. You cannot change it here.
+- ③ **Audience**: the one from HW3. It is not editable, because pieces on the same route need to follow the same audience.
 
 ## 2. Plan two interactive pieces (Step 1)
 
@@ -45,12 +45,12 @@ The rest of HW4 shows on the page once a new piece has its file. For each new pi
 
 ## 5. Test each state (Step 4)
 
-1. Choose **See at full size** above the new piece and use its controls there.
+1. Choose **See at full size** and use the controls of the new piece there.
 2. Under **States tested** (Figure 2 ②), choose **Add a state test** for each state and write what you found, at least three for each new piece.
 
 ## 6. Critiques and the reader test (Step 5)
 
-1. Choose **Route 1**. Under **Readability critiques of Route 1**, choose **Add a critique** four times: for two problems that you found and two that AI found. For the two from AI, tick **Found by AI** (Figure 3 ①).
+1. Choose **Route 1**. Under **Readability critiques of this route (Route 1)**, choose **Add a critique** for each problem: two that you found and two that AI found. For the two from AI, tick **Found by AI** (Figure 3 ①).
 2. For each critique, fill in **Problem**, then **Decision** and **Why** (Figure 3 ②).
 3. Choose **Route 2** and do the same.
 4. Under **Reader tests**, at the end of the page (Figure 3 ③), choose **Add a reader test** and fill in its boxes.
@@ -59,6 +59,6 @@ The rest of HW4 shows on the page once a new piece has its file. For each new pi
 
 - ① **Found by AI**: tick it if AI found the problem.
 - ② **Decision** and **Why**: choose **Fix**, **Leave** or **Reject**, and give your reason.
-- ③ **Reader tests**: one test covers both routes.
+- ③ **Reader tests**: show both new pieces to your final project teammate. They can comment on either route.
 
 Then open **Progress**, at the top of the page. It lists what is still missing, or reads "Nothing missing".

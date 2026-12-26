@@ -1,0 +1,860 @@
+# The skeleton of an agentic data story. Worked example: the housing pilot.
+#
+# You author five things here: the characteristics of your readers, your routes, the link
+# between each pair of pieces on a route, the adaptation rules and the fallback policy.
+# Your pieces are pages you already have. The agent never makes a new piece. It can
+# change a piece, or change which piece comes next. Both are steered by adaptation rules.
+#
+# Write it in the studio:  npm run studio      (in the stories folder)
+# Check it with:           npm run check -- housing-final
+# What each part means:    stories/INPUTS.md
+
+story:
+  id: housing-final
+  title: Homes in New York and San Francisco
+  author:
+
+# Your pieces. Each is one full page, with its charts, its words and its claim. You make
+# a piece by adding a file to this story's pieces folder: a plain page (.html) or a
+# React component (.jsx or .tsx). The studio lists it here. Under Pieces in the studio,
+# you say why it is designed the way it is:
+#
+#   audience   who the piece should serve
+#   question   the one concrete question the piece helps them answer first
+#   reasoning  why that question is a useful place for them to begin
+#   analysis   what must be calculated, filtered, grouped or compared to answer it
+#   pattern    the pattern in the resulting data that is evidence for an answer
+#   task       what the reader does in the visualization to recognize that pattern
+#   encodings  each important mark, the channel it uses and what that represents
+#   objective  This visualization should help [audience] answer [opening question] by
+#              making it easy to [action with data pattern] by using [encodings].
+#
+# Homework 4 adds three more, each in your own words. Two pieces here have them, as they
+# stand before the pieces are revised:
+#
+#   interaction  how a piece the reader can change works: what changes, which views
+#                respond, what stays the same, and how the text stays true
+#   states       the states you looked at the piece in, and what you found in each
+#   critiques    readability problems a first-time reader would have: each one's
+#                problem (critique), ai: true when an AI found it, the decision (fix,
+#                leave or reject) and the reason for it
+#
+# Under Story, a piece on a route gains two more (rubric criterion 2):
+#
+#   emphasis   what the piece emphasizes so the question can be answered, and what it
+#              leaves secondary
+#   assumes    what the reader must already have for the piece to make sense, and the
+#              piece that gives it when an earlier piece does. Four kinds to think of:
+#              visual (chart forms, encodings and interactions they can read), semantic
+#              (terms, the data and methods they know the meaning of), personal (who
+#              they are, and choices they made earlier) and narrative (what they have
+#              been shown and accept, and the question this piece answers). The agent
+#              reads this before it changes what comes next.
+pieces:
+  - id: the-pattern
+    name: The pattern
+    audience: >
+      A reader who knows neither housing market, meeting the two cities for the first
+      time in a short explainer.
+    question: >
+      Does New York ask more than San Francisco for the same space?
+    reasoning: >
+      San Francisco has the reputation of being the dearer city. A newcomer who keeps
+      that belief misreads every later comparison, so the story settles it first.
+    objective: >
+      This visualization should help a reader new to both markets answer whether New
+      York asks more for the same space by making it easy to compare the middle half
+      of each city's prices per square foot by using one lane of dots per city on a
+      shared price per sq ft axis, with a bracket over the middle half and a ring on
+      each median.
+    emphasis: >
+      The two brackets and the ringed medians stand out. Floor area and full asking
+      price are left out, and homes above $3,000 a square foot are only counted at the
+      edge.
+    encodings:
+      - mark: point
+        channel: horizontal position
+        represents: the price per square foot of one home
+      - mark: point
+        channel: lane
+        represents: the city the home is in
+      - mark: bracket
+        channel: horizontal extent
+        represents: the middle half of a city's prices per square foot
+      - mark: ring
+        channel: horizontal position
+        represents: a city's median price per square foot
+    analysis: >
+      Divide each home's asking price by its floor area. Group the homes by city, and
+      find each city's median and middle half of price per square foot. Compare the two
+      cities.
+    pattern: >
+      The middle half of New York's prices per square foot begins about where San
+      Francisco's ends.
+    task: >
+      Compare where the two brackets sit on the shared axis, then the two ringed
+      medians.
+    assumes: >
+      Reading one dot per home placed along a single axis, and knowing what price per
+      square foot and a median are. Nothing from an earlier piece, so it can open a
+      route.
+  - id: is-it-size
+    name: Is it size?
+    audience: >
+      The same newcomer, who has just seen that New York asks more per square foot.
+    question: >
+      Is New York's higher price per square foot only because its homes are smaller?
+    reasoning: >
+      Small homes cost more per square foot in any city, so size is the first
+      explanation a reader reaches for. If it held, the gap would say nothing about the
+      two cities.
+    objective: >
+      This visualization should help a reader new to both markets answer whether New
+      York's gap comes from smaller homes by making it easy to compare the two cities'
+      median price per square foot within the same size band by using aligned tiles in
+      seven size bands, New York over San Francisco, with a third row that gives the
+      multiple as bar length.
+    emphasis: >
+      The row of multiples stands out, read from the smallest band to the largest.
+      Single homes are gone, and each tile only prints how many homes it holds.
+    encodings:
+      - mark: tile
+        channel: column
+        represents: one of seven bands of home size
+      - mark: tile
+        channel: row
+        represents: the city
+      - mark: tile
+        channel: color on one ramp for both rows
+        represents: the median price per square foot of the homes in the band
+      - mark: text
+        channel: printed in the tile
+        represents: the median and the number of homes
+      - mark: bar
+        channel: length
+        represents: New York's median price per square foot as a multiple of San Francisco's
+    analysis: >
+      Group the homes into seven bands of floor area. In each band, find each city's
+      median price per square foot and its number of homes, then divide New York's
+      median by San Francisco's.
+    pattern: >
+      In every size band New York's median price per square foot is above San
+      Francisco's, and the multiple grows from the smallest band to the largest.
+    task: >
+      Compare the two cities' tiles inside one size band, then follow the row of
+      multiples from the smallest band to the largest.
+    assumes: >
+      That New York asks more per square foot overall, which The pattern shows. One
+      sentence giving the two medians could stand in for it. Also a median and price
+      per square foot, both met on The pattern, and reading the length of a bar as a
+      multiple.
+  - id: the-very-top
+    name: The very top
+    audience: >
+      The same newcomer, who now suspects a few luxury homes.
+    question: >
+      Do a few very expensive homes create the gap?
+    reasoning: >
+      A handful of extreme listings is the next explanation people give for a high
+      price. A reader needs to see how many such homes there are before deciding whether
+      they could move a median.
+    objective: >
+      This visualization should help a reader new to both markets answer whether a few
+      very expensive homes create the gap by making it easy to count each city's homes
+      at or above one price by using a dot per home on a plain price axis, one lane
+      per city, with a price line and the count beside each lane.
+    emphasis: >
+      The far right of the axis and the two counts at the line stand out. Price per
+      square foot and home size are not shown, and most homes pile up at the left.
+    encodings:
+      - mark: point
+        channel: horizontal position on a plain linear axis
+        represents: the asking price of one home
+      - mark: point
+        channel: lane
+        represents: the city
+      - mark: line
+        channel: horizontal position
+        represents: a price the reader sets
+      - mark: text
+        channel: beside each lane
+        represents: the number of that city's homes at or above the line
+    analysis: >
+      Group the homes by city. For a chosen price, count each city's homes that ask that
+      price or more.
+    pattern: >
+      New York has more homes at or above any price line, but they are few and sit far
+      out on the axis.
+    task: >
+      Count each city's homes at or above the line, and see how far they are from where
+      most homes pile up.
+    assumes: >
+      That the gap is between the two medians, which The pattern shows, and that a
+      median is the home in the middle, so a few homes far out barely move it. It can
+      come before or after the piece on size.
+    critiques:
+      - critique: >
+          The two shares, 11.6 percent and 2.6 percent, are the smallest and palest text
+          in the callouts, though they are what the text at the left is about. A reader
+          has to look for them.
+        ai: false
+        decision: fix
+        reason: The shares become the largest text in each callout.
+      - critique: >
+          The legend under the chart explains dark and pale dots with two grey dots,
+          while the dots in the chart are blue and orange. A reader has to work out that
+          it is the darkness that is meant.
+        ai: true
+        decision: fix
+        reason: The legend shows a dark and a pale dot in each city's color.
+      - critique: >
+          The pill with two arrows above the chart gives no sign that it is a control,
+          so a first-time reader may never move the line.
+        ai: false
+        decision: fix
+        reason: One short line beside it says to move the line.
+    interaction: >
+      The reader moves one price line with the two arrows on the pill above the chart.
+      Both rows respond together, New York above and San Francisco below: dots at or
+      above the line turn dark, and each row's callout gives its count and share. The
+      price axis and the place of every dot stay the same, so one position of the line
+      can be compared with another. The numbers in the text at the left are worked out
+      again from the line. The sentence that a median sits in the middle of a city holds
+      wherever the line is.
+    states:
+      - state: >
+          As it opens, with the line at $5,000,000. Both rows show the same line. The
+          text says 26 of 224 and 7 of 268, and 11.6 percent and 2.6 percent, which
+          agree with the two callouts. Nothing is clipped.
+      - state: >
+          Planned, not looked at yet: the line at $2,000,000, which a reader is likely
+          to try. To check: that the callouts stay clear of the dense dots at the left.
+      - state: >
+          Planned, not looked at yet: the line at $27,500,000, the highest value. To
+          check: what San Francisco's row and the text say when no home is at or above
+          the line.
+  - id: building-age
+    name: Building age
+    audience: >
+      A reader who has seen the gap between the cities: a newcomer looking for its
+      cause, or a buyer weighing a newer building.
+    question: >
+      Is the gap between the cities the same for old buildings and new ones?
+    reasoning: >
+      New buildings ask more, and building age is the one explanation these listings
+      partly support. The reader needs to see where it holds and where it does not.
+    objective: >
+      This visualization should help a reader answer whether building age explains the
+      gap by making it easy to compare the two cities' price per square foot within
+      the same building age and bedroom count by using two mosaics side by side, with
+      year built as columns, bedrooms as rows and price per square foot as one light-
+      to-dark ramp.
+    emphasis: >
+      The one tile where the two cities nearly meet is lit. Single homes and the
+      spread inside a tile are not shown, so a tile's shade stands for a median.
+    encodings:
+      - mark: tile
+        channel: column
+        represents: the year the building was built
+      - mark: tile
+        channel: row
+        represents: bedrooms, as 0 or 1, 2, and 3 or more
+      - mark: tile
+        channel: area
+        represents: the number of homes
+      - mark: tile
+        channel: color on one ramp for both cities
+        represents: the median price per square foot of the homes in the tile
+      - mark: panel
+        channel: side by side
+        represents: the city
+    analysis: >
+      Group each city's homes by the year the building was built and by bedrooms: 0 or
+      1, 2, and 3 or more. In each group, count the homes and find the median price per
+      square foot. Compare the same group between the two cities.
+    pattern: >
+      The newest buildings are far pricier per square foot in New York, while the oldest
+      buildings of the two cities are closer.
+    task: >
+      Compare the shade of the same tile, one building age and one bedroom count,
+      between the two cities.
+    assumes: >
+      That New York asks more for the same space, which the opening piece of either
+      route shows. Reading a grid of tiles in which a darker tile is a higher price per square
+      foot, and that a tile's shade stands for the median of its homes. On the budget
+      route it follows the reader's budget, but the mosaic reads without one.
+  - id: your-budget
+    name: Your budget
+    audience: >
+      A reader about to spend their own money on a home, or helping someone who is, with
+      a sum in mind.
+    question: >
+      What does my budget buy in each city?
+    reasoning: >
+      A buyer thinks in a total price, not in a price per square foot. Floor area at
+      their own budget turns the gap into something they can picture.
+    objective: >
+      This visualization should help a reader spending their own money answer what
+      their budget buys in each city by making it easy to read the median floor area
+      at one asking price by using a median line per city over the dots, on price and
+      floor area axes, with a budget marker the reader drags.
+    emphasis: >
+      The two lines at the budget marker stand out. Bedrooms and building age are left
+      out, so a large floor area may still be one open room.
+    encodings:
+      - mark: point
+        channel: horizontal position on a log scale
+        represents: the asking price of one home
+      - mark: point
+        channel: vertical position on a log scale
+        represents: the floor area of one home
+      - mark: line
+        channel: vertical position
+        represents: a city's median floor area near each price
+      - mark: band
+        channel: vertical extent
+        represents: the middle half of floor areas near each price
+      - mark: marker
+        channel: horizontal position
+        represents: the reader's budget
+    analysis: >
+      For each city, find the median and the middle half of floor area among the homes
+      priced near each price. Compare the two medians at the reader's budget.
+    pattern: >
+      Near the same budget, the median home is larger in San Francisco than in New York.
+    task: >
+      Read the two lines at the budget marker and compare the two floor areas.
+    assumes: >
+      A reader who has a sum of money in mind, and who can read a line drawn through
+      a scatter of dots and drag a marker along an axis. What a median is. Nothing
+      from an earlier piece, so it can open a route.
+    critiques:
+      - critique: >
+          Neither line is labelled with its city. The only cue is the orange text in the
+          box at the top left, so a reader cannot tell which line is which without
+          searching.
+        ai: false
+        decision: fix
+        reason: Each line gets its city's name at its right end, in the line's color.
+      - critique: >
+          The two callouts on the budget line sit on top of the dots and the band beside
+          them.
+        ai: true
+        decision: leave
+        reason: >
+          The callouts carry the two numbers the reader came for, and moving them off the
+          line would break their tie to it.
+      - critique: >
+          Read after The very top: the control is above the chart there and below it
+          here, so a reader who learned it on one piece looks in the wrong place on the
+          other.
+        ai: false
+        decision: fix
+        reason: The control sits directly above the chart on both.
+    interaction: >
+      The reader sets one budget with the two arrows on the pill below the chart. Three
+      things respond together: the vertical line on the chart with the median of each
+      city marked on it, the dots of the homes near that budget, and the two squares at
+      the top left that draw each city's median home to scale. The two median lines, the
+      bands and both axes stay the same. The title names the city that gives more space
+      at this budget, and is worked out again each time. Where a city has too few
+      listings near the budget, the title says so in place of a comparison.
+    states:
+      - state: >
+          As it opens, with the budget at $1,000,000. The chart, the squares and the
+          text all give 785.5 sq ft for New York and 1,305 sq ft for San Francisco, and
+          the title names San Francisco. Nothing is clipped.
+      - state: >
+          Planned, not looked at yet: a budget of $3,000,000. To check: that the squares
+          still fit in their box when the homes are larger.
+      - state: >
+          Planned, not looked at yet: a budget of $20,000,000, where San Francisco has
+          no home near that price. To check: that the title changes to say there are too
+          few listings, and that the squares do not show a stale comparison.
+  - id: bedrooms
+    name: Bedrooms
+    audience: >
+      The same buyer, who has set a budget.
+    question: >
+      Does that money buy the bedrooms I need?
+    reasoning: >
+      Floor area does not say whether a household fits. The number of bedrooms is the
+      first hard requirement most buyers have.
+    objective: >
+      This visualization should help a reader spending their own money answer whether
+      that money buys the bedrooms they need by making it easy to count the listings
+      within budget at each bedroom count in each city by using one mark per listing
+      stacked in rows by bedroom count, New York to the left and San Francisco to the
+      right.
+    emphasis: >
+      The length of each row and its printed count stand out. Price within the budget
+      is not shown, so a home far under budget looks the same as one at the limit.
+    encodings:
+      - mark: window, one for each listing
+        channel: row
+        represents: the number of bedrooms
+      - mark: window
+        channel: side, left or right
+        represents: the city
+      - mark: row of windows
+        channel: length
+        represents: the number of listings at or under the budget
+      - mark: text
+        channel: at each row
+        represents: that number
+    analysis: >
+      Keep the listings at or under the budget. Group them by city and by number of
+      bedrooms, and count each group.
+    pattern: >
+      At or under the budget, San Francisco has many listings with three or more
+      bedrooms and New York has few.
+    task: >
+      Compare the lengths of the two sides of one row, and read the two counts.
+    assumes: >
+      A budget, which the reader sets on Your budget. A default budget stated on this
+      piece could stand in for it.
+  - id: home-by-home
+    name: Home by home
+    audience: >
+      The same buyer, close to choosing.
+    question: >
+      For about the same money, how much more space does the San Francisco home have?
+    reasoning: >
+      Medians have carried the story so far, and nobody buys a median. One pair of real
+      listings shows what the difference means for a home a reader could visit.
+    objective: >
+      This visualization should help a reader choosing a home answer what San
+      Francisco's extra space costs by making it easy to compare one New York home
+      with the San Francisco home nearest it in price by using the two homes drawn to
+      the same scale side by side, picked from a small chart of price and size.
+    emphasis: >
+      The size difference inside one pair stands out. Only one pair is drawn at a
+      time, so the overall pattern is carried by the words and not by the chart.
+    encodings:
+      - mark: point
+        channel: position by price and size, in a small chart
+        represents: one New York home, to pick
+      - mark: floor outline on a grid of 100 sq ft squares
+        channel: area
+        represents: the floor area of a home, at one scale for both
+      - mark: pair
+        channel: side by side
+        represents: a New York home and the San Francisco listing nearest it in price
+    analysis: >
+      For each New York home, find the San Francisco listing nearest it in price.
+      Compare the floor areas of the two homes in the pair.
+    pattern: >
+      In most pairs the San Francisco home is larger than the New York home at about the
+      same price.
+    task: >
+      Compare the areas of the two homes in one pair.
+    assumes: >
+      That San Francisco gives more floor area for the same money, which Your budget
+      shows. Without it the pairs read as a curiosity. Also picking a home from a
+      small chart of price and size.
+  - id: your-shortlist
+    name: Your shortlist
+    audience: >
+      The same buyer, with a budget and a bedroom count chosen.
+    question: >
+      How many homes are left after my choices, and which choice removes the most?
+    reasoning: >
+      A buyer ends with a list, not with a comparison. Seeing which choice costs the
+      most homes tells them where to give way.
+    objective: >
+      This visualization should help a reader choosing a home answer how many homes
+      are left after their choices by making it easy to see which choice removes the
+      most homes by using one ribbon per city whose width is the number of homes left,
+      through the stages budget, bedrooms and building age.
+    emphasis: >
+      The stage where a ribbon narrows most stands out. Individual homes are not
+      shown, and the ribbons say how many homes remain, not which ones.
+    encodings:
+      - mark: ribbon
+        channel: width
+        represents: the number of homes left
+      - mark: ribbon
+        channel: row
+        represents: the city, New York above San Francisco
+      - mark: ribbon
+        channel: horizontal position
+        represents: "the stage: all listings, up to budget, bedrooms, building age"
+      - mark: text
+        channel: at each stage
+        represents: the count, and how many homes that stage removed
+    analysis: >
+      Filter each city's listings in stages: up to the budget, then by bedrooms, then by
+      building age. Count the homes left after each stage and how many each stage
+      removed.
+    pattern: >
+      Each choice narrows a city's ribbon, and one choice narrows it most.
+    task: >
+      Follow each ribbon from left to right and find the stage where it narrows most.
+    assumes: >
+      The reader's budget and bedroom count, from Your budget and Bedrooms. A sentence
+      cannot stand in for these, because the list is built from them. Also the three
+      choices the ribbon passes through, each met on an earlier piece, and reading
+      the width of a ribbon as a number of homes.
+  - id: test-bedrooms
+    name: Test bedrooms
+  - id: test-elevation
+    name: Test elevation
+  - id: test-size
+    name: Test size
+
+
+# ---------------------------------------------------------------------------------------
+# Audience characteristics                                            (rubric criterion 1)
+#
+# A characteristic is one way readers of THIS dataset differ, written as a spectrum of
+# positions from one end to the other. At least one covers prior knowledge. A reader is
+# a position on each characteristic. You do not name readers. A route says which
+# positions it serves, and a position no route serves is one the story leaves out.
+# ---------------------------------------------------------------------------------------
+characteristics:
+  - id: statistics
+    name: Comfort with statistics and charts
+    kind: prior-knowledge
+    why: >
+      Every comparison between the two cities is a comparison of medians over skewed
+      prices. A reader who does not know what a median is reads a different story from
+      one who asks how wide the spread is.
+    spectrum:
+      - id: everyday
+        is: Reads prices and listings. Has not met a median or a log axis.
+      - id: chart-reader
+        is: Comfortable with medians, distributions and scatterplots. Asks how many homes are behind a number.
+      - id: analyst
+        is: Fits models. Wants the regression, not the picture.
+
+  - id: stake
+    name: Whose decision the story feeds
+    why: >
+      A listing price means something different to a person about to pay it than to a
+      person describing a market. The first needs their own numbers on the chart, and
+      the second needs a claim that survives a fact check.
+    spectrum:
+      - id: own-purchase
+        is: Will spend their own money on one home.
+      - id: advising
+        is: Helps a client or a friend choose.
+      - id: reporting
+        is: Explains the two markets to people they will never meet.
+
+  - id: market
+    name: Familiarity with the two housing markets
+    why: >
+      The dataset has no neighborhoods. A reader who knows a city well will ask where,
+      and the data cannot answer.
+    spectrum:
+      - id: newcomer
+        is: Knows neither market beyond its reputation.
+      - id: one-city
+        is: Has lived in or searched one of the two cities.
+      - id: professional
+        is: Works in one of these markets and thinks in neighborhoods.
+
+
+# ---------------------------------------------------------------------------------------
+# Routes                                                              (rubric criterion 3)
+#
+# A route is pieces in the order a reader meets them. Write as many routes as you can
+# justify. Two routes may share pieces, and may serve the same readers.
+#
+#   pieces  the pieces of the route, in order
+#   for     the positions of the readers the route serves, by characteristic. Name one
+#           position, several, or one on every characteristic. It is your choice.
+#   why     why the route exists beside the others, and why it ends where it does
+# ---------------------------------------------------------------------------------------
+routes:
+  - id: why-new-york-asks-more
+    name: Why does New York ask more?
+    pieces: [the-pattern, is-it-size, the-very-top, building-age]
+    for: {market: [newcomer], statistics: [everyday, chart-reader]}
+    why: >
+      A reader who knows neither market arrives with the reputation that San Francisco
+      costs more, and these listings say the opposite. The route tests the easy
+      explanations one at a time, with medians and counts and no model, so it suits a
+      reader up to a chart reader and not an analyst. It ends on building age because
+      that is the one explanation the listings partly support.
+
+  - id: what-my-budget-gets
+    name: What does my budget get me?
+    pieces: [your-budget, bedrooms, building-age, home-by-home, your-shortlist]
+    for: {stake: [own-purchase, advising]}
+    why: >
+      A reader choosing a home, for themselves or with a client, needs a budget and a
+      bedroom count on the page, to see what each city leaves and what each way of
+      keeping a city costs. It ends on the shortlist because this reader has a choice
+      to make, and the list is what they take away.
+
+
+# ---------------------------------------------------------------------------------------
+# Links                                                               (rubric criterion 2)
+#
+# A link sits between two pieces that follow each other on a route.
+#
+#   type      what changes in the data between the two pieces: dialogue, temporal,
+#             causal, granularity, comparison or spatial, or other when none fits
+#   notices   what the reader notices on the first piece
+#   question  the question that takes them to the next
+#   why       why this kind of transition suits this point in the route
+# ---------------------------------------------------------------------------------------
+links:
+  - id: the-pattern--is-it-size
+    from: the-pattern
+    to: is-it-size
+    type: causal
+    notices: >
+      The bracket around the middle half of New York's homes begins about where San
+      Francisco's ends, so the two cities barely overlap on price per square foot.
+    question: Are New York's homes just small?
+    why: >
+      The reader has just seen a gap and wants a reason for it. Size is the first
+      reason most people reach for, so the route tests it first.
+
+  - id: is-it-size--the-very-top
+    from: is-it-size
+    to: the-very-top
+    type: causal
+    notices: >
+      New York's multiple over San Francisco climbs from the smallest size band to the
+      largest, so the gap is widest where a reader expects it to close.
+    question: Is it a few huge prices?
+    why: >
+      Size did not explain the gap. The route moves to the next cause a reader is
+      likely to suspect, which is a few extreme prices.
+
+  - id: the-very-top--building-age
+    from: the-very-top
+    to: building-age
+    type: causal
+    notices: >
+      New York has more homes above the price line, but they sit far out on the axis
+      and a median sits in the middle, so they can only nudge it.
+    question: Does building age explain it?
+    why: >
+      Two causes have failed. Building age is the last one these listings can test,
+      and the only one they partly support.
+
+  - id: your-budget--bedrooms
+    from: your-budget
+    to: bedrooms
+    type: comparison
+    notices: >
+      At the budget marker, San Francisco's median line is at a family-sized floor area
+      and New York's is not.
+    question: Does that money buy your bedrooms?
+    why: >
+      The budget stays where the reader set it and the measure changes from floor area
+      to bedrooms, because floor area alone does not say whether a home fits a family.
+
+  - id: bedrooms--building-age
+    from: bedrooms
+    to: building-age
+    type: comparison
+    notices: >
+      At or under the budget, New York's floors for three or more bedrooms are nearly
+      empty while San Francisco's are full.
+    question: What does a newer building cost?
+    why: >
+      Bedrooms stay on the chart as its rows and building age is added as its columns,
+      so the reader keeps one thing they know while meeting the next choice.
+
+  - id: building-age--home-by-home
+    from: building-age
+    to: home-by-home
+    type: granularity
+    notices: >
+      The newest column is the darkest in New York and far darker than San Francisco's,
+      while the oldest columns of the two cities are closer in shade.
+    question: What does the extra space cost you?
+    why: >
+      Medians in tiles have carried the story so far. Before choosing, the reader
+      needs to see what the difference looks like in one home.
+
+  - id: home-by-home--your-shortlist
+    from: home-by-home
+    to: your-shortlist
+    type: granularity
+    notices: >
+      The San Francisco twin is drawn larger than its New York home in most pairs, and
+      the larger twins are mostly the older buildings.
+    question: What's left on your list?
+    why: >
+      After single homes the reader steps back to how many homes their choices leave
+      in each city, which is what they take away.
+
+  # Links for two pieces that a rule brings together. You write these too: the agent does
+  # not write a link. One that is left unwritten is a reminder, and not a problem.
+
+  # The rule to-the-budget-route takes the reader from Is it size? to Your budget.
+  - id: is-it-size--your-budget
+    from: is-it-size
+    to: your-budget
+    type: comparison
+    notices: >
+      New York's multiple over San Francisco stays above one in every size band, so a
+      home of any size asks more there.
+    question: What does my money buy in each city?
+    why: >
+      The reader has brought up their own money. The two cities stay and the measure
+      changes from price per square foot to the floor area one sum buys, which turns
+      the market's gap into their own.
+
+
+# ---------------------------------------------------------------------------------------
+# Adaptation rules                                                    (rubric criterion 5)
+#
+# Everything the agent does to your story is steered here. Rules are made on the studio's
+# Map, on the piece they concern. A rule changes one of two things.
+#
+#   at      the piece the rule is made on. A rule with none is for every piece.
+#   action  modify   the reader stays on their route, and the piece changes
+#           reroute  the piece stays as it is, and what comes after it changes
+#   rule    in your own words: when the rule applies, and why
+#
+# Either kind can be left as a suggestion, where the agent may do it and your words say
+# when. Or it can be wired:
+#
+#   shows   for a modify: a piece you adapted by hand, shown in its place
+#   to      for a reroute: the piece that comes next, on `route`. `back: true` brings
+#           the reader back to where they were afterwards. `shows` names a piece you
+#           adapted by hand, shown in place of the piece they land on.
+#   fill    how the agent makes up, on the fly, for each piece the reader has not seen
+#           that the pieces ahead rely on
+#
+# The studio names what a wired reroute does from where it lands: it skips pieces, it
+# crosses to another route, or it is a detour that comes back.
+# ---------------------------------------------------------------------------------------
+adaptation:
+  rules:
+    - id: gloss-the-median
+      action: modify
+      rule: >
+        When the reader is at everyday on comfort with statistics, the agent modifies
+        every piece. It calls a median "the home in the middle" the first time it
+        appears, keeps to one number per sentence and shows no spread, because the
+        comparison rests on two ringed medians. If the ring is not understood, the
+        reader compares the densest clumps of dots instead, which is a different and
+        less stable reading.
+
+    - id: show-what-backs-the-number
+      action: modify
+      rule: >
+        When the reader is a chart-reader, the agent modifies every piece. It shows
+        the middle half of each group as a bracket beside its median, and prints the
+        number of listings behind every median, because a reader who will repeat the
+        claim needs to see whether the two groups overlap. Length on a shared axis
+        makes overlap visible at a glance, and the count says how far to trust it.
+
+    - id: mark-the-city-they-know
+      at: the-pattern
+      action: modify
+      rule: >
+        When the reader has lived in or searched one of the two cities, the agent may
+        modify The pattern so that the lane of the city they know is named as theirs
+        and read first, because a reader who knows one market reads the other
+        against it.
+
+    - id: to-the-budget-route
+      at: is-it-size
+      action: reroute
+      route: what-my-budget-gets
+      to: your-budget
+      rule: >
+        When the reader asks what they could afford, or what a sum of money they name
+        would buy, because a reader who brings up their own money has stopped asking
+        why the cities differ and started asking what they can buy. They land on the
+        first piece of the budget route, so they set a budget before any piece that
+        uses one, and the agent sets the budget marker to any sum they named.
+
+    - id: the-very-top-on-request
+      at: your-budget
+      action: reroute
+      route: why-new-york-asks-more
+      to: the-very-top
+      back: true
+      rule: >
+        When the reader asks whether a few very expensive homes explain the gap,
+        because a reader on the budget route who suspects extreme prices will not
+        trust a median line until they are ruled out. They then carry on with
+        Bedrooms.
+      fill:
+        the-pattern: >
+          Before the piece, say in one sentence that New York's median price per
+          square foot is above San Francisco's, since this reader has not seen the
+          opening piece of the other route.
+
+    - id: skip-building-age
+      at: bedrooms
+      action: reroute
+      route: what-my-budget-gets
+      to: home-by-home
+      rule: >
+        When the reader says the age of a building does not matter to them, because
+        Building age only helps a reader who would pay more for a newer building, and
+        without it the route reaches single homes one piece sooner.
+
+    - id: no-shortlist-for-advisers
+      at: home-by-home
+      action: reroute
+      rule: >
+        When the reader is advising someone else, the agent may end the route here
+        and leave Your shortlist out, because the shortlist counts the homes left
+        after one budget and one bedroom count. An adviser works with several
+        clients, so a single list is right for at most one of them, and ending on
+        Home by home leaves the trade-off open for each client.
+
+
+# ---------------------------------------------------------------------------------------
+# Fallback policy                                                     (rubric criterion 4)
+#
+# What happens when the rules cannot help: an ask that no rule fits, or an action that
+# cannot be done without leaving a piece short of what it assumes.
+#
+#   decline_when  asks the agent turns down
+#   instead       what the agent says or offers when it declines, or when an action
+#                 cannot be done
+# ---------------------------------------------------------------------------------------
+fallback:
+  decline_when:
+    - The ask needs something the dataset does not have, such as neighborhoods, sale prices or a trend over time.
+    - The answer would rest on fewer than 5 listings.
+    - The ask is for advice on which city to choose.
+  instead: >
+    Say in one sentence what these listings cannot show, then offer the piece on the
+    reader's route that comes closest. When an action would leave a piece without
+    something it assumes and one added sentence cannot supply it, keep the route as it
+    is and answer in words.
+
+# Questions the routes do not anticipate, for testing the rules and the fallback policy.
+# `at` is the piece the reader is on when they ask. Once an ask has been tried, record
+# what the agent did (`did`), whether that answered the ask (`ok`) and what happened
+# (`note`).
+tests:
+  - at: your-budget
+    ask: Is the gap just a few very expensive homes?
+  - at: the-pattern
+    ask: How old are the homes in each city? Is New York's stock just newer?
+  - at: the-pattern
+    ask: Show me the ten priciest homes. Where are they?
+  - at: building-age
+    ask: Did price per square foot climb for newer buildings, decade by decade?
+  - at: your-budget
+    ask: Do homes higher up the hills cost more in San Francisco?
+  - at: bedrooms
+    ask: Which neighborhood has the cheapest three-bedroom homes?
+
+# Tests of the interactive pieces on a person who has not seen them, as in homework 4.
+# Each test says who the reader is (reader), what they said and did for each of the three
+# questions (expect, after, missed), and what you revised because of it (revised). These
+# two are planned and have not been asked, because an example cannot invent a reader, so
+# each is one text, under test, which the studio shows as Notes.
+readers:
+  - test: >
+      Planned, not asked yet. The very top: What can you change here, and what do you
+      expect to happen? Then: change it, and what is the page showing you now?
+  - test: >
+      Planned, not asked yet. Your budget: the same two questions, and then whether
+      there was anything they could not read or had to search for.

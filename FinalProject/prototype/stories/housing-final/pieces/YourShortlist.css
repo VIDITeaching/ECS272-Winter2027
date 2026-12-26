@@ -1,0 +1,12 @@
+/* The rules only "Your shortlist" needs. The rest of its look is in common/piece.css. */
+
+/* The name of a stage or of a city. */
+.chn { font-size: var(--t-note); font-weight: var(--w-mark); }
+
+/* One dot for each home. A home a choice removes fades into its ribbon, and flies back out
+   when a choice brings it back. The dots glide in as the piece opens, and move fast after
+   that, each time the reader changes something. */
+.homes { pointer-events: none; }
+.homes circle { transition: transform var(--d, .95s) cubic-bezier(.3, .75, .2, 1), opacity .5s; }
+.homes.quick { --d: .32s; }
+@media (prefers-reduced-motion: reduce) { .homes circle { transition: none; } }

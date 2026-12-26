@@ -1,0 +1,600 @@
+# The skeleton of an agentic data story. Worked example for homework 3 and homework 4: two
+# openings of one story, each for its own audience, and an interactive piece after each of
+# them for the same audience. The boxes of both homeworks are filled in.
+#
+# You author five things here: the characteristics of your readers, your routes, the link
+# between each pair of pieces on a route, the adaptation rules and the fallback policy.
+# Your pieces are files you add to this story's pieces folder. The agent never makes a new
+# piece. It can change a piece, or change which piece comes next. Both are steered by
+# adaptation rules.
+#
+# Run these in the stories folder:
+#   Write it in the studio:  npm run studio
+#   Check it with:           npm run check -- housing
+# What each part means is in INPUTS.md, in the stories folder. The worked example for the
+# final project is housing-final/skeleton.yaml.
+
+story:
+  id: housing
+  title: "Homes in New York and San Francisco"
+  author:
+  # The homework you are working on: hw3, hw4 or final. Choose it at the top of the studio.
+  stage: hw3
+
+# Your pieces. Each is one full page, with its charts, its words and its claim. You make
+# a piece by adding a file to this story's pieces folder: a plain page (.html) or a
+# React component (.jsx or .tsx). The studio lists it here, with its id and name. A piece
+# that is written about before its file exists is listed with planned: true until that file
+# is saved. Under Pieces in the studio you write its audience, question, reasoning,
+# analysis, pattern, task, encodings and objective, and for homework 4 its interaction and the
+# states you tested. Under Story you write what it emphasizes and what it assumes of the reader.
+pieces:
+  - id: the-pattern
+    name: The pattern
+    audience: >
+      People who know neither city's housing market. They have heard that both cities
+      are expensive, but not which one asks more.
+    question: Does New York ask more than San Francisco for the same space?
+    reasoning: >
+      Homes differ in size, so two full prices do not tell a newcomer which city is more
+      expensive. Once they know which city asks more for the same space, they have a
+      base for every later comparison, such as size, bedrooms or building age.
+    analysis: >
+      Use the price per square foot of all 492 listings and group them by city. For each
+      city, find the median and the middle half (from the 25th to the 75th percentile).
+      Then compare where the two middle halves and the two medians are.
+    pattern: >
+      New York's prices per square foot are higher as a group. Its middle half ($995 to
+      $1,952) begins about where San Francisco's ($610 to $979.50) ends, and its median
+      is $1,416 against $768.50.
+    task: >
+      Compare where the two brackets are on the shared price scale: one ends about where
+      the other begins. Then compare the two rings, which mark the medians.
+    encodings:
+      - mark: Point (dot)
+        channel: Horizontal position
+        represents: Price per square foot of one listing
+      - mark: Point (dot)
+        channel: Vertical position
+        represents: City (New York above, San Francisco below)
+      - mark: Point (dot, ring) and line (bracket)
+        channel: Color hue
+        represents: City
+      - mark: Point (dot)
+        channel: Color lightness
+        represents: >
+          Whether the listing is in the middle half of its city's prices per square foot
+      - mark: Area (stack of dots)
+        channel: Length
+        represents: Number of listings at about the same price per square foot
+      - mark: Line (bracket)
+        channel: Horizontal position of its two ends
+        represents: >
+          Where the middle half of a city's prices per square foot begins and ends
+      - mark: Point (ring)
+        channel: Horizontal position
+        represents: A city's median price per square foot
+      - mark: Line (dashed)
+        channel: Horizontal position
+        represents: >
+          The price near $1,000 where San Francisco's middle half ends and New York's
+          begins
+    objective: >
+      This visualization should help people who know neither housing market answer
+      whether New York asks more than San Francisco for the same space by making it easy
+      to compare the middle half and the median of each city's prices per square foot,
+      with New York's middle half beginning about where San Francisco's ends, by using
+      horizontal position for price per square foot, a row and a color for each city, a
+      bracket and darker dots for the middle half, a ring for the median, and a dashed
+      line where one middle half ends and the other begins.
+  - id: price-by-home-size
+    name: Price by home size
+    question: How much more does New York ask for a home the size of mine?
+    reasoning: >
+      New York's homes are smaller, and small homes can ask more per square foot,
+      so a newcomer may think that size alone explains the price gap in "The
+      pattern". They need to check this before they can trust that New York asks
+      more for the same space. One number for all homes would not answer them,
+      because the gap is different at each size. The question needs interaction
+      because only they know how large their own home is.
+    analysis: >
+      Find the median size of each city's homes. Then put the listings of each
+      city in five groups by size: under 750 square feet, 750 to 999, 1,000 to
+      1,499, 1,500 to 1,999, and 2,000 or more. For each group, find each city's
+      median price per square foot and divide New York's by San Francisco's.
+    pattern: >
+      New York's median is higher at all five sizes, so its smaller homes do not
+      explain the gap. The gap widens with size: New York's median is 1.20 times
+      San Francisco's under 750 square feet, and 3.54 times at 2,000 or more.
+    task: >
+      Choose a size, and compare the two medians in the white column of the first
+      chart. Then follow the two lines in the second chart to see the gap widen
+      from the smallest size to the largest.
+    encodings:
+      - mark: Point (dot)
+        channel: Horizontal position
+        represents: Home size of a listing
+      - mark: Point (dot)
+        channel: Vertical position
+        represents: Price per square foot of a listing
+      - mark: Point (dot)
+        channel: Color hue
+        represents: City
+      - mark: Line (first chart)
+        channel: Vertical position
+        represents: A city's median price per square foot at the size that is chosen
+      - mark: Area (white column in both charts)
+        channel: Horizontal position
+        represents: The size that is chosen
+      - mark: Line with rings (second chart)
+        channel: Horizontal position
+        represents: Home size, in five groups
+      - mark: Line with rings (second chart)
+        channel: Vertical position
+        represents: A city's median price per square foot at each size
+      - mark: Line (both charts)
+        channel: Color hue
+        represents: City
+    objective: >
+      This visualization should help people who know neither housing market answer
+      how much more New York asks for a home the size of theirs by making it easy
+      to compare the two cities' medians at a size they choose, with New York's
+      higher at all five sizes, by using horizontal position for size, vertical
+      position for price per square foot, a color for each city, lines for the
+      medians, and a white column for the chosen size in both charts.
+    interaction: >
+      The reader changes one thing, the home size, with the five buttons between
+      the charts (from under 750 to 2,000 or more square feet) or by clicking a
+      column in either chart. Buttons suit this reader, who knows about how large
+      their home is and only has to find its group. I chose them over a slider,
+      because a slider asks for an exact size, and most exact sizes have only one
+      listing in a city, which is too few for a median. Both charts and the text
+      respond. The first chart marks the listings of that size with a white column
+      and draws the two medians across it, so the reader sees the homes behind
+      each median. The second chart marks the same size and prints the two
+      medians, so the reader sees the gap at this size next to the gaps at the
+      other sizes. Together, the two charts let the reader check the gap at their
+      size against the homes it comes from. The reader can tell that the charts
+      are linked because the chosen column is white in both, and the size is white
+      on dark on the first chart, on its button and in the text. The scales, the
+      colors, the dots and the two lines of the second chart stay the same, so one
+      size can be compared with another. Only the marks for the chosen size
+      change: the white column and its label, the two medians in the first chart
+      and the printed numbers. They are read on the same scales at every size, so
+      a median that stands higher is always a higher price. No size is empty: the
+      fewest listings are San Francisco's 25, under 750 square feet. At the
+      largest size, the first chart ends at 5,000 square feet, and the legend says
+      how many listings are above that. The title and the last paragraph are about
+      all five sizes, and the first two paragraphs do not depend on the chosen
+      size, so all of these are true at every size. The third paragraph, the
+      numbers of listings and the printed medians change with the size.
+    states:
+      - state: >
+          As it opens, at 1,000 to 1,499 sq ft. The button, both charts and
+          the text all show this size. The numbers of listings, 56 and 83, and
+          the median sizes in the first paragraph, 1,050 and 1,450, match the
+          data file. The medians are $1,416 and $731 in the second chart and
+          in the text, and $1,416 is 1.94 times $731, as the text says. The
+          title and the last paragraph hold: New York's median is higher at
+          all five sizes, from 1.20 to 3.54 times. San Francisco's number of
+          listings was on top of the size scale, and covered 4,000 and 5,000.
+          I moved the names and the numbers of both cities above the chart. No
+          words are clipped, overlapping or too small to read now.
+      - state: >
+          Under 750 sq ft, which a reader with a small apartment would choose.
+          Every view shows this size. The numbers of listings, 64 and 25,
+          match the data file. The medians are $1,151 and $960 in the second
+          chart and in the text, and $1,151 is 1.20 times $960, as the text
+          says. New York's is still higher, so the title and the last
+          paragraph hold. The two medians are so close here that their rings
+          in the second chart overlapped. I made all the rings smaller, and
+          now there is a gap between these two. No words are clipped,
+          overlapping or too small to read.
+      - state: >
+          2,000 sq ft or more, the largest size. Every view shows this size.
+          The medians are $2,602 and $735 in the second chart and in the text,
+          and $2,602 is 3.54 times $735, as the text says. The title and the
+          last paragraph hold. The numbers of listings, 43 and 57, match the
+          data file, but the first chart ends at 5,000 sq ft, and nothing said
+          that 2 and 4 of them were missing there. The legend now says how
+          many are above 5,000. $2,602 was printed over the $3,000 line of the
+          scale, so I moved it closer to its ring. No words are clipped,
+          overlapping or too small to read now.
+  - id: bedrooms
+    name: Bedrooms
+    audience: >
+      A family that can move to either city. They need three or more bedrooms and can
+      pay up to $1,000,000.
+    question: Which city has homes with three or more bedrooms for $1,000,000 or less?
+    reasoning: >
+      The family cannot use a home with too few bedrooms, however good its price is.
+      Knowing which city has any home that fits tells them where to look before they
+      compare anything else.
+    analysis: >
+      Keep the listings at $1,000,000 or less, which leaves 83 in New York and 144 in
+      San Francisco. Group them by city and by number of bedrooms (studio, 1, 2, 3, and
+      4 or more, with the one listing of half a bedroom counted as a studio), and count
+      each group. Then compare the two cities' counts at three or more bedrooms.
+    pattern: >
+      At $1,000,000 or less, New York's listings stop at two bedrooms: none of its 83
+      has three or more. In San Francisco, 42 of 144 do.
+    task: >
+      Look at the top two floors, for three bedrooms and for four or more, and compare
+      the left side with the right side.
+    encodings:
+      - mark: Area (window)
+        channel: Vertical position
+        represents: Number of bedrooms of one listing
+      - mark: Area (window)
+        channel: Horizontal position
+        represents: City (New York on the left, San Francisco on the right)
+      - mark: Area (window)
+        channel: Color hue
+        represents: City
+      - mark: Area (window)
+        channel: Color lightness
+        represents: Whether the listing has three or more bedrooms
+      - mark: Area (block of windows)
+        channel: Length
+        represents: >
+          Number of listings at $1,000,000 or less, by city and number of bedrooms
+      - mark: Area (white floors)
+        channel: Vertical position
+        represents: The numbers of bedrooms that are enough for the family
+      - mark: Line (bracket on each side)
+        channel: Vertical position of its two ends
+        represents: The two floors whose listings are added up for each city
+    objective: >
+      This visualization should help a family that needs three or more bedrooms answer
+      which city has such homes for $1,000,000 or less by making it easy to compare the
+      two sides of the top floors, where New York has no listings and San Francisco has
+      42, by using one window for each listing, vertical position for the number of
+      bedrooms, side and color for the city, and white for the floors with enough
+      bedrooms.
+  - id: homes-by-budget
+    name: Homes by budget
+    question: What would a higher budget add for us in New York?
+    reasoning: >
+      "Bedrooms" shows that New York has no listing for this family at $1,000,000,
+      but not how much more the cheapest one asks. Before they give up on New
+      York, they need to know what a higher budget would add there, and what the
+      same money would add in San Francisco. The question needs interaction
+      because only the family knows how far they could raise their budget.
+    analysis: >
+      Keep the listings with three or more bedrooms, which leaves 37 in New York
+      and 127 in San Francisco. For the first chart, put the ones at $3,000,000 or
+      less in price steps of $50,000, and only count the others, 27 in New York
+      and 13 in San Francisco. For each budget, count each city's listings at that
+      price or less, find the cheapest New York listing above it, and subtract the
+      budget from that price. Then subtract each city's count at $1,000,000 from
+      its count at $2,000,000.
+    pattern: >
+      New York's cheapest listing with three or more bedrooms asks $1,249,000,
+      which is $249,000 more than the family can pay. Going from $1,000,000 to
+      $2,000,000 adds 62 of San Francisco's 127 listings with enough bedrooms, and
+      only 6 of New York's 37.
+    task: >
+      At $1,000,000, follow the line in the first chart to New York's next
+      listing. Then move the budget to an amount the family could reach, and see
+      how many of New York's windows turn solid. In the second chart, compare how
+      far each city's line has risen since $1,000,000.
+    encodings:
+      - mark: Area (window)
+        channel: Horizontal position
+        represents: >
+          Asking price of one listing with three or more bedrooms, in steps of
+          $50,000
+      - mark: Area (window)
+        channel: Vertical position
+        represents: City (New York above, San Francisco below)
+      - mark: Area (window)
+        channel: Color hue
+        represents: City
+      - mark: Area (window)
+        channel: Fill (solid or outline)
+        represents: Whether the listing is within the budget
+      - mark: Area (stack of windows)
+        channel: Length
+        represents: Number of listings in the same $50,000 step
+      - mark: Line (budget line in both charts)
+        channel: Horizontal position
+        represents: The budget that is set
+      - mark: Area (white part of both charts)
+        channel: Horizontal position
+        represents: The prices within the budget
+      - mark: Line (to New York's next listing)
+        channel: Length
+        represents: >
+          About how much New York's next listing asks above the budget, up to
+          the end of the scale
+      - mark: Line (one for each city)
+        channel: Horizontal position
+        represents: A budget
+      - mark: Line (one for each city)
+        channel: Vertical position
+        represents: Number of a city's listings within that budget
+      - mark: Line (one for each city)
+        channel: Color hue
+        represents: City
+      - mark: Point (ring)
+        channel: Vertical position
+        represents: Number of a city's listings within the budget that is set
+    objective: >
+      This visualization should help a family that needs three or more bedrooms
+      answer what a higher budget would add for them in New York by making it easy
+      to compare how many listings each budget adds in the two cities, with the
+      first one in New York at $1,249,000, by using one price scale for both
+      charts, a line for the budget, solid windows for the listings within it, and
+      one line for each city that rises with every listing.
+    interaction: >
+      The reader changes one thing, the family's budget, by dragging the white
+      handle under the first chart. It goes from $1,000,000, the most the family
+      can pay now, to $3,000,000 in steps of $50,000. Dragging suits a budget,
+      because the handle moves along the same price scale as the listings, and the
+      family can stop where a new home turns solid. I chose it over buttons for a
+      few budgets, because those could skip the amount at which New York's first
+      listing appears. Both charts and the text respond. In the first chart, the
+      listings within the budget turn from outlines to solid windows, and a line
+      leads to the next one in New York, so the reader sees each home that the
+      budget adds. In the second chart, a ring on each city's line, with a number
+      beside it, marks how many listings are within the budget, so the reader sees
+      this number next to what any other budget would give. Together, the two
+      charts show which homes a budget adds and how many there are in all. The
+      reader can tell that the charts are linked because the budget line stands at
+      the same price in both, and everything within the budget is on white. The
+      price scale, the colors and the two lines of the second chart stay the same,
+      so one budget can be compared with another. Only the marks for the budget
+      change: its line, the white part, the solid windows, the line to New York's
+      next listing and the rings. They are read on the same scales at every
+      budget, so a higher ring always means more listings. A city with no listing
+      within the budget has its ring at the bottom and a 0 beside it, as New York
+      does up to $1,200,000. From $2,100,000 up, the price of New York's next
+      listing stands to the left of the budget line, with an arrow. From
+      $2,700,000 up, that listing is beyond the end of the scale, so the line to
+      it stops at the end. At $3,000,000 the budget line is at the end too, so
+      only the price and the arrow are left. The title is about New York's
+      cheapest listing with three or more bedrooms. The first two paragraphs, the
+      last one and the notes about listings over $3 million do not depend on the
+      budget either, so all of these are always true. The third paragraph, the
+      budget under the handle, the words about New York's next listing and the two
+      numbers in the second chart change with the budget.
+    states:
+      - state: >
+          As it opens, at $1,000,000. The handle, the budget line in both
+          charts and the text all show this budget. The second chart and the
+          text have 0 listings in New York and 42 in San Francisco, as in
+          "Bedrooms". New York's next one asks $1,249,000 in the first chart
+          and in the text, and that is $249,000 over the budget, as the text
+          says. The title and the last paragraph hold. San Francisco's line
+          covered New York's from $0 to $358,000, where both cities have 0
+          listings, so New York's seemed to begin there. San Francisco's now
+          begins at its first listing. No words are clipped, overlapping or
+          too small to read.
+      - state: >
+          $2,000,000, twice the $1,000,000 it opens at. A reader may try it
+          because the last paragraph names it. Every view shows this budget.
+          The second chart and the text have 6 and 104 listings. That is 6 and
+          62 more than at $1,000,000, as the last paragraph says. New York's
+          next one asks $2,095,000 in the first chart and in the text, and
+          that is $95,000 over the budget, as the text says. The title holds.
+          Some windows were partly under the budget line, so I could not tell
+          whether they were within the budget. Each stack now holds the
+          listings of one $50,000 step, so the line always passes between two
+          stacks. No words are clipped, overlapping or too small to read now.
+      - state: >
+          $3,000,000, the largest budget. Every view shows this budget. The
+          second chart and the text have 10 and 114 listings. New York's next
+          one asks $3,580,000 in the first chart and in the text, and that is
+          $580,000 over the budget, as the text says. The title and the last
+          paragraph hold. The two rings touched the names of the cities, so I
+          moved the names to the right. New York's next listing is beyond the
+          end of the scale, so its price seemed to belong to the two windows
+          above it. I added an arrow after the price. No words are clipped,
+          overlapping or too small to read now.
+      - state: >
+          $300,000, the lowest budget at first. Both cities have 0 listings
+          here, so one ring covered the other, and at $600,000 New York's
+          number was printed on San Francisco's line. I removed the budgets
+          under $1,000,000. They are not meaningful for this family, which can
+          already pay $1,000,000 and asks what a higher budget would add.
+
+# ---------------------------------------------------------------------------------------
+# Audience characteristics                                            (rubric criterion 1)
+#
+# One way readers of this dataset differ, with why it matters and a spectrum of
+# positions, each with what a reader there is like. At least one characteristic has
+# kind: prior-knowledge.
+# ---------------------------------------------------------------------------------------
+characteristics: []
+
+
+# ---------------------------------------------------------------------------------------
+# Routes                                                              (rubric criterion 3)
+#
+# A route is pieces in the order a reader meets them: its pieces, the positions of the
+# readers it is for, and why it exists.
+# ---------------------------------------------------------------------------------------
+routes:
+  - id: route-1
+    name: Route 1
+    pieces: [the-pattern, price-by-home-size]
+    for: {}
+    why: ""
+    critiques:
+      - critique: >
+          The second chart of "Price by home size" had no sizes under its
+          columns. A reader had to look up at the buttons, above the heading
+          of the chart, to see which size a column was for.
+        ai: false
+        decision: fix
+        reason: >
+          The gap at each size is what the reader is looking for, so each size
+          must be next to its gap. The sizes now stand under the columns.
+      - critique: >
+          In the first chart of "Price by home size", the line at each median
+          was thick and had a wide white edge. It covered the dots near the
+          median, so a reader saw a gap where many of the listings are.
+        ai: false
+        decision: fix
+        reason: >
+          The homes near the median are the typical ones, so the line must
+          hide as little of them as it can. It is now thin and has no edge.
+      - critique: >
+          In the first chart of "Price by home size", each city's median was a
+          ring on a line, almost the same mark that "The pattern" uses for the
+          median and the middle half along its bottom scale. Here the ring's
+          place from left to right meant nothing. With "2,000 or more" chosen,
+          the rings stood right over 3,000 and 4,000 square feet, so a reader
+          would believe that the median home has 3,000 square feet in New York
+          and 4,000 in San Francisco.
+        ai: true
+        decision: fix
+        reason: >
+          From left to right this chart shows home size, so a ring over 4,000
+          square feet says something that is not true. Each median is now a
+          plain line across the white column. It is at the same height on the
+          price scale as before, so the medians of two sizes can still be
+          compared.
+      - critique: >
+          The legend at the top of "Price by home size" said "New York, 56
+          listings at this size" beside a blue dot, but the chart had equally
+          dark blue dots at every size. The legend did not say which size it
+          meant. A reader could not tell which dots were the 56 until they had
+          found the black button under the chart and the pale white column.
+        ai: true
+        decision: fix
+        reason: >
+          The reader must see at once which homes the medians are for. The
+          size now stands at the top of its white column, just under the
+          legend. The AI also suggested paler dots for the other sizes. I did
+          not do that, because in "The pattern" a paler dot is a listing
+          outside the middle half.
+  - id: route-2
+    name: Route 2
+    pieces: [bedrooms, homes-by-budget]
+    for: {}
+    why: ""
+    critiques:
+      - critique: >
+          The legend for solid windows and outlines was under the second chart
+          of "Homes by budget", but only the first chart has windows. A reader
+          who saw them had to search the page for what they meant.
+        ai: false
+        decision: fix
+        reason: >
+          The windows show what the budget can buy, so their meaning must be
+          next to them. The legend is now directly above the first chart.
+      - critique: >
+          In both pieces, the orange words were faint: the name San Francisco,
+          "42 of 144" in "Bedrooms", and San Francisco's number in the second
+          chart of "Homes by budget". New York's blue words were much easier
+          to read, so a reader had to look harder for the numbers of the only
+          city with homes that fit.
+        ai: false
+        decision: fix
+        reason: >
+          Only San Francisco has homes that fit this family now, so its
+          numbers are the first ones they need. The orange is now darker on
+          every page.
+      - critique: >
+          The solid window changes its meaning between the two pages. The
+          legend of the first page says solid is "a listing with three or more
+          bedrooms", but on the second page solid is "a listing within your
+          budget", and the outlined windows there have three or more bedrooms
+          too. A family that carries the first legend over can take the
+          outlined homes for ones with too few bedrooms.
+        ai: true
+        decision: reject
+        reason: >
+          The meaning does not change. In both pieces a window in full color
+          is a listing that fits this family: at $1,000,000, the 42 windows in
+          full color are the same 42 listings. The heading above the outlines
+          says that they have three or more bedrooms too.
+      - critique: >
+          The text said to drag "the black handle under the first chart", but
+          there were three black things there: a thick bar, a small dot at its
+          end, and a large box that said "Your budget: $1,000,000". The box
+          looked most like something to grab, yet dragging it did nothing, and
+          the real handle was a dot only a little thicker than the bar it sat
+          on. This slowed the family down before they could set a budget.
+        ai: true
+        decision: fix
+        reason: >
+          The family must find the handle at once. It is now white with a
+          black edge and much thicker than its bar, and the text calls it the
+          white handle. The black box stays, because the budget is white on
+          dark wherever it is named.
+
+
+# ---------------------------------------------------------------------------------------
+# Links                                                               (rubric criterion 2)
+#
+# A link sits between two pieces that follow each other on a route: the kind of
+# transition, what the reader notices, the question it raises, and why.
+# ---------------------------------------------------------------------------------------
+links: []
+
+
+# ---------------------------------------------------------------------------------------
+# Adaptation rules                                                    (rubric criterion 5)
+#
+# A rule is made on a piece, or on none for every piece. Its action is one of two kinds:
+# modify changes the piece, and reroute changes which piece comes next. Its rule says
+# when it applies and why, in your words. Write at least two.
+# ---------------------------------------------------------------------------------------
+adaptation:
+  rules: []
+
+
+# ---------------------------------------------------------------------------------------
+# Fallback policy                                                     (rubric criterion 4)
+#
+# What happens when no rule can help: the asks the agent declines, one to a line under
+# decline_when, and what it does instead. Under tests, about five asks your routes do
+# not cover, each with the piece the reader is on. Once you have tried one, record what
+# the agent did (did: modified, rerouted or declined) and whether that answered the ask
+# (ok: yes, partly or no).
+# ---------------------------------------------------------------------------------------
+fallback:
+  decline_when: []
+  instead:
+
+tests: []
+
+
+# ---------------------------------------------------------------------------------------
+# Reader tests                                                              (homework 4)
+#
+# Tests of your interactive pieces on a person who has not seen them. Each test says who
+# the reader is (reader), what they said and did for each of the three questions (expect,
+# after, missed), and what you revised because of it (revised), in your own words.
+# ---------------------------------------------------------------------------------------
+readers:
+  - reader: >
+      My final project teammate. They had not seen either new piece, and have
+      never looked for a home in New York or San Francisco.
+    expect: >
+      In "Price by home size", they said that the five buttons change the home
+      size. They expected the white column to move in both charts, and the numbers
+      in the text to change with it. In "Homes by budget", they saw the white
+      handle at once. They expected the black line to move in both charts and more
+      windows to fill in. They thought that the budget could only go up, because
+      the track goes only to the right.
+    after: >
+      In "Price by home size", they chose "Under 750" and then "2,000 or more".
+      They said that the two cities are close for small homes, at $1,151 and $960
+      per square foot, and far apart for large ones, at $2,602 and $735. In "Homes
+      by budget", they dragged the handle to $1,500,000 and then to $2,000,000.
+      They said that more money adds a lot of homes in San Francisco and only a
+      few in New York.
+    missed: >
+      In "Price by home size", the legend said "2 not drawn" and "4 not drawn" at
+      "2,000 or more". They had to work out which homes those were, until they saw
+      "up to 5,000 square feet" in the heading. At 1,000 to 1,499, they had to
+      look for San Francisco's median line, because it had the same color as the
+      dots around it. In "Homes by budget", nothing was hard to read.
+    revised: >
+      In the legend of "Price by home size", I changed "2 not drawn" to "2 above
+      5,000", because they could not tell which homes were missing. I also made
+      the two median lines in the first chart darker than the dots, because a
+      reader needs to find both lines to compare them.

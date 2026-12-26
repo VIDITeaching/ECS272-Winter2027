@@ -1,0 +1,212 @@
+<!doctype html>
+<!-- The piece "The pattern" of the housing story, as a plain page: its words, its claim
+     and its chart, drawn with D3. Every home is a dot on a scale of price per square foot,
+     one lane for each city, and the reader drags a line across both lanes to count the
+     homes at or under a price. The data is housing.csv, beside this file. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The pattern</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="common/piece.css" />
+  <style>
+    .dots circle { transition: opacity .5s; }
+    .price-line { stroke: var(--ink); stroke-width: 1.5; }
+    .hover-ring { opacity: 0; transition: opacity .12s; }
+  </style>
+</head>
+<body>
+  <main class="piece">
+    <section class="words">
+      <h1>New York's middle begins where San Francisco's ends</h1>
+      <p class="text">Every dot is one home, placed by its asking price per square foot. The bracket covers the middle half of each city. New York's runs <b data-n="ny_low"></b> to <b data-n="ny_high"></b>. San Francisco's runs <b data-n="sf_low"></b> to <b data-n="sf_high"></b>. They <b data-n="band_words"></b>, too close to call a miss. These are old asking prices from a small sample.</p>
+      <p class="claim"><strong>What this shows.</strong> This is the pattern the rest of the story tests. A median of <b data-n="ny_median"></b> against <b data-n="sf_median"></b> has to come from somewhere, and the easy suspects are size, a few huge prices and building age.</p>
+    </section>
+    <section class="chart">
+      <div class="read" role="status"></div>
+      <svg class="vz" role="group" aria-label="Each city's homes as dots along a scale of price per square foot, with a line to drag across them"></svg>
+      <div class="note"><div class="legend"></div></div>
+    </section>
+  </main>
+  <script type="module">
+    import * as d3 from "d3";
+    import { loadHomes, spread, usd, area, fill, cityName } from "./common/homes.js";
+    import { fontsReady, printedWidth, handle, cardChips, dragX } from "./common/stage.js";
+
+    // ---------- the measures of the chart ----------
+    const HEIGHT = 560;
+    const EDGE = 12; // the paper kept at the sides of the chart
+    const DOT_RADIUS = 2.8, DOT_SPACING = 6.3;
+    const ABOVE_LINE = 0.26; // how faint a home above the reader's line is
+    const TICKS = [500, 1000, 1500, 2000, 2500, 3000];
+    const OFF_VIEW_FROM = 3000; // the scale ends here, and the homes past it are counted in words
+    const LINE_MIN = 300, LINE_MAX = 3000, LINE_SNAP = 10, LINE_KEY_STEP = 25;
+    const KNOB_Y = 22; // the middle of the pill the reader drags
+    const CHIP_ROOM = 334; // the longest count and its gap from the line
+    const HOVER_REACH = 11; // how near the pointer must be to read a dot
+
+    // Each city has a lane: `base` is the line its dots stand on, `height` the room above it.
+    const lane = (base, height) => ({ base: Math.round(HEIGHT * base), height: Math.round(HEIGHT * height) });
+    const CITIES = [{ key: "ny", name: "New York", ...lane(0.31, 0.2) }, { key: "sf", name: "San Francisco", ...lane(0.77, 0.31) }];
+
+    // ---------- the numbers ----------
+    const homes = await loadHomes();
+    const perSqFt = (home) => home.price_per_sqft;
+    // This piece opens the story, so it counts every home, whatever the reader chose on a later piece.
+    for (const [i, city] of CITIES.entries()) {
+      city.homes = d3.sort(homes.filter((home) => home.in_sf === i), perSqFt);
+      [city.low, city.median, city.high] = spread(city.homes, perSqFt); // the middle half and the median
+    }
+    const [ny, sf] = CITIES;
+    const apart = usd(Math.abs(ny.low - sf.high));
+    fill({
+      ny_low: usd(ny.low), ny_high: usd(ny.high), sf_low: usd(sf.low), sf_high: usd(sf.high), ny_median: usd(ny.median), sf_median: usd(sf.median),
+      band_words: ny.low > sf.high ? `sit about ${apart} apart` : `overlap by ${apart}`,
+    });
+    const offView = homes.filter((home) => perSqFt(home) >= OFF_VIEW_FROM).length;
+    let line = 1000; // the reader's price per square foot
+
+    // ---------- the parts of the chart, made once ----------
+    const svg = d3.select(".vz").attr("height", HEIGHT);
+    const x = d3.scaleLinear().domain([200, OFF_VIEW_FROM]).clamp(true);
+    let width = 0;
+    const under = svg.append("g"); // the grid, the ticks and the two lanes
+    // One dot for each home on the scale, the cheapest first in each city.
+    const dots = CITIES.flatMap((city) => city.homes.filter((home) => perSqFt(home) < OFF_VIEW_FROM).map((home) => ({ home, city, x: 0, y: 0 })));
+    const dotMarks = svg.append("g").attr("class", "dots").selectAll("circle").data(dots).join("circle").attr("r", DOT_RADIUS).attr("class", (dot) => dot.city.key);
+    const hoverRing = svg.append("circle").attr("class", "hover-ring").attr("r", DOT_RADIUS + 1.5);
+    // The line goes in first, so the labels stay readable when it crosses them.
+    const over = svg.append("g").attr("class", "over");
+    const lineMark = over.append("line").attr("class", "price-line").attr("y1", KNOB_Y).attr("y2", sf.base + 4);
+    const offViewNote = over.append("text").attr("class", "ax").attr("text-anchor", "end").attr("y", ny.base - ny.height - 8)
+      .text(offView ? `${offView} more ${offView === 1 ? "home" : "homes"} at ${usd(OFF_VIEW_FROM)} or higher` : "");
+    for (const city of CITIES) {
+      const color = `var(--${city.key})`;
+      over.append("text").attr("class", "cn").attr("x", EDGE).attr("y", city.base - city.height + 2).attr("fill", `var(--${city.key}-t)`).text(city.name);
+      city.bracket = over.append("path").attr("fill", "none").attr("stroke", color).attr("stroke-width", 1.6);
+      city.ring = over.append("circle").attr("cy", city.base + 14).attr("r", 5.5).attr("fill", "var(--sheet)").attr("stroke", color).attr("stroke-width", 2.2);
+      city.label = over.append("text").attr("class", "an").attr("y", city.base + 40);
+      city.count = over.append("g").attr("class", "chip").append("text").attr("class", "an").attr("y", city.base - city.height + 22);
+    }
+    const grab = over.append("g").attr("class", "grabx").attr("data-drag", "line").attr("tabindex", 0).attr("role", "slider")
+      .attr("aria-label", "Your price per square foot").attr("aria-valuemin", LINE_MIN).attr("aria-valuemax", LINE_MAX);
+
+    const legend = [["kd", "a home at or under your line"], ["kd f", "above it"], ["km", "median, half ask less"], ["kbr", "the middle half of homes"]];
+    d3.select(".legend").selectAll("span").data(legend).join("span").html(([mark, words]) => `<i class="${mark}"></i>${words}`);
+
+    // The numbers under a lane, in the longest words that fit the chart.
+    function bracketLabel(city) {
+      const wordings = [", the middle half ask ", ", the middle half ", ", middle half "]
+        .map((words) => `<tspan class="ann">median </tspan>${usd(city.median)}<tspan class="ann">${words}</tspan>${usd(city.low)} to ${usd(city.high)}`);
+      return wordings.find((label) => printedWidth(label, "an") <= width - 2 * EDGE) ?? wordings.at(-1);
+    }
+
+    // ---------- everything the width of the column places ----------
+    function place() {
+      width = Math.max(320, Math.round(svg.node().getBoundingClientRect().width));
+      svg.attr("viewBox", `0 0 ${width} ${HEIGHT}`);
+      x.range([EDGE, width - EDGE]);
+
+      under.selectAll(".tick").data(TICKS).join("line").attr("class", "tick").attr("x1", x).attr("x2", x).attr("y1", 4).attr("y2", HEIGHT - 40).attr("stroke", "var(--grid)");
+      // The first tick carries the unit after it, its figure still centered on its line. A narrow chart leaves it out.
+      under.selectAll("text").data(width >= 620 ? TICKS : TICKS.slice(1)).join("text").attr("class", "ax").attr("y", HEIGHT - 16)
+        .attr("text-anchor", (tick) => (tick === TICKS[0] ? "start" : tick === OFF_VIEW_FROM ? "end" : "middle"))
+        .attr("x", (tick) => (tick === TICKS[0] ? x(tick) - printedWidth(usd(tick), "ax") / 2 : Math.min(x(tick), width - 2)))
+        .text((tick) => (tick === TICKS[0] ? `${usd(tick)} per sq ft` : usd(tick)));
+      under.selectAll(".lane").data(CITIES).join("line").attr("class", "lane").attr("x1", EDGE).attr("x2", width - EDGE).attr("y1", (city) => city.base).attr("y2", (city) => city.base).attr("stroke", "var(--border)");
+
+      // Dots that fall in the same column of the scale stack upward from their lane.
+      const stacked = new Map();
+      for (const dot of dots) {
+        const column = Math.round(x(perSqFt(dot.home)) / DOT_SPACING), key = `${dot.city.key} ${column}`;
+        const level = stacked.get(key) ?? 0;
+        stacked.set(key, level + 1);
+        dot.x = column * DOT_SPACING;
+        dot.y = dot.city.base - 4 - DOT_SPACING * level;
+      }
+      dotMarks.attr("cx", (dot) => dot.x).attr("cy", (dot) => dot.y);
+
+      offViewNote.attr("x", width - EDGE);
+      for (const city of CITIES) {
+        const y = city.base + 14, median = x(city.median), label = bracketLabel(city);
+        city.bracket.attr("d", `M${x(city.low)} ${y - 5}V${y}H${x(city.high)}V${y - 5}`);
+        city.ring.attr("cx", median);
+        city.label.html(label).attr("x", Math.max(EDGE, Math.min(median - 5, width - EDGE - printedWidth(label, "an"))));
+      }
+    }
+
+    // ---------- everything that follows the reader's line ----------
+    function mark() {
+      const at = x(line), wide = width >= 620;
+      dotMarks.style("opacity", (dot) => (perSqFt(dot.home) <= line ? 1 : ABOVE_LINE));
+      lineMark.attr("x1", at).attr("x2", at);
+      // The counts travel with the line, so they stay where the reader is looking.
+      const onRight = wide && at + CHIP_ROOM < width;
+      for (const city of CITIES) {
+        const atOrUnder = city.homes.filter((home) => perSqFt(home) <= line).length, total = city.homes.length;
+        city.count.attr("x", !wide ? width - 21 : onRight ? at + 23 : at - 23).attr("text-anchor", onRight ? "start" : "end")
+          .text(`${atOrUnder} of ${total} ${city.name} homes, ${Math.round((atOrUnder / total) * 100)} percent`);
+      }
+      cardChips(svg.node());
+      // The pill, and under it a strip along the line that can be grabbed as well.
+      grab.attr("aria-valuenow", line).attr("aria-valuetext", `${usd(line)} a square foot`)
+        .html(`<rect x="${at - 11}" y="${KNOB_Y - 14}" width="22" height="${sf.base - KNOB_Y + 18}" fill="transparent"></rect>${handle(at, KNOB_Y, `${usd(line)} a sq ft`, { left: EDGE, right: width - EDGE })}`);
+    }
+
+    // Labels are placed by measuring their words, so the chart is drawn again when the
+    // typeface arrives and when the column changes width.
+    function draw() { place(); mark(); }
+    draw();
+    fontsReady.then(draw);
+    new ResizeObserver(draw).observe(document.querySelector(".chart"));
+
+    // ---------- the line above the chart, and the reader's hand ----------
+    const read = d3.select(".read");
+    function say(words = "") {
+      read.classed("on", !!words).text(words);
+      hoverRing.style("opacity", 0);
+    }
+    const beds = (n) => (n < 1 ? "Studio" : n === 1 ? "1 bed" : `${n} beds`);
+    const homeLine = (h) => `${cityName(h)}: ${usd(h.price)}, ${beds(h.beds)}, ${area(h.sqft)}, built ${h.year_built}`;
+    const lineNote = () => `${usd(line)} a sq ft means a 1,000 sq ft home asks ${usd(line * 1000)}`;
+
+    // The dot nearest the pointer, if one is within reach.
+    function nearestDot(px, py, reach) {
+      const near = dots.filter((dot) => Math.hypot(dot.x - px, dot.y - py) < reach);
+      return d3.least(near, (dot) => Math.hypot(dot.x - px, dot.y - py));
+    }
+
+    // The line snaps to $10 under the pointer and moves $25 for an arrow key. A press alone moves nothing.
+    let dragging = false;
+    function moveLine(value) {
+      line = Math.max(LINE_MIN, Math.min(LINE_MAX, value));
+      mark();
+      say(lineNote());
+    }
+    dragX(svg.node(), {
+      line: {
+        to(px) {
+          dragging = true;
+          moveLine(Math.round(x.invert(px) / LINE_SNAP) * LINE_SNAP);
+        },
+        step(direction) { moveLine(line + direction * LINE_KEY_STEP); },
+        done() { dragging = false; say(); },
+      },
+    });
+
+    svg.on("pointermove", (event) => {
+      if (dragging) return;
+      const [px, py] = d3.pointer(event), onGrab = !!event.target.closest?.("[data-drag]");
+      // The strip is wider than the line, so a dot beside the line can still be read:
+      // only the line itself and the pill always speak for the line.
+      const onLine = onGrab && (Math.abs(px - x(line)) < 5 || py < KNOB_Y + 14);
+      const dot = onLine ? null : nearestDot(px, py, onGrab ? 6 : HOVER_REACH);
+      if (!dot) { say(onGrab ? lineNote() : ""); return; }
+      say(homeLine(dot.home));
+      hoverRing.attr("cx", dot.x).attr("cy", dot.y).style("opacity", 1);
+    });
+    svg.on("pointerleave", () => { if (!dragging) say(); });
+  </script>
+</body>
+</html>

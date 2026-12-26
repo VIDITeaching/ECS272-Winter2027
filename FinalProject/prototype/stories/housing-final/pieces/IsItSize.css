@@ -1,0 +1,13 @@
+/* Rules only "Is it size?" needs: the words on a tile, the columns of the multiple, and
+   how one size band lights while the pointer or the keyboard is on it. */
+.chn { font-size: var(--t-note); font-weight: var(--w-mark); }
+.ratio { font-size: var(--t-body); font-weight: var(--w-mark); fill: var(--ink); }
+.tt { font-size: var(--t-note); font-weight: var(--w-mark); fill: var(--ink); pointer-events: none; }
+.tt.lt { fill: #fff; }
+.tt.big { font-size: var(--t-body); }
+.sizebar { fill: var(--ink); opacity: .1; }
+
+.tile { outline: 0; transition: opacity .12s; }
+.vz:has(.tile.twin) .tile:not(.twin), .vz:has(.tile:focus-visible) .tile:not(:focus-visible) { opacity: .45; }
+/* Words on a tile sit on its color, so they take no rim of paper. */
+.vz .over .tile text { stroke: none; }

@@ -1,0 +1,210 @@
+<!doctype html>
+<!-- The piece "The very top" of the housing story, as a plain page: its words, its claim
+     and its chart, drawn with D3. Each city's homes pile up along a plain scale of asking
+     price, and the reader drags a line to count the homes at or above it. The data is
+     housing.csv, beside this file. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The very top</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="common/piece.css" />
+  <style>
+    .home { transition: r .32s, opacity .5s; }
+    .base { stroke: var(--border); }
+    .rule { stroke: var(--ink); stroke-width: 1.5; }
+  </style>
+</head>
+<body>
+  <main class="piece">
+    <section class="words">
+      <h1>Is it a few huge prices?</h1>
+      <p class="text">Full asking price this time, on a plain scale, so homes pile up at the left and the priciest sit far out. At or above <b data-n="line"></b>, New York's count is <b data-n="ny_above"></b> and San Francisco's is <b data-n="sf_above"></b>. The top home asks <b data-n="ny_top"></b> in New York and <b data-n="sf_top"></b> in San Francisco.</p>
+      <p class="claim"><strong>What this shows.</strong> New York's share at this line runs ahead, <b data-n="ny_share"></b> of homes against <b data-n="sf_share"></b>. A median sits in the middle of a city, so far-out prices can only nudge it. That leaves building age as the suspect to test.</p>
+    </section>
+    <section class="chart">
+      <div class="read" role="status"></div>
+      <svg class="vz" height="560" role="group" aria-label="Each city's homes as dots piled along a plain scale of asking price, with a line the reader moves and a count of the homes at or above it."></svg>
+      <div class="note"><div class="legend">
+        <span><i class="kd"></i>a home at or above the line</span>
+        <span><i class="kd f"></i>a home below it</span>
+      </div></div>
+    </section>
+  </main>
+  <script type="module">
+    import * as d3 from "d3";
+    import { loadHomes, usd, percent, area, fill, cityName } from "./common/homes.js";
+    import { fontsReady, handleBox, cardChips, dragX } from "./common/stage.js";
+
+    const HEIGHT = 560, PAD = 12;
+    const PRICE_MAX = 30000000;
+    const LINE_MIN = 1000000, LINE_MAX = 27500000; // the priciest home, so the line never runs out of homes
+    const DRAG_STEP = 100000, KEY_STEP = 250000; // the line snaps to these while dragged and on arrow keys
+    const DOT_RADIUS = 2.8, DOT_GAP = 3.4;
+    // Homes below the line shrink and fade, so the pile reads as a mass and each home past
+    // the line reads as one home.
+    const BELOW_SCALE = 0.62, FAINT = 0.3;
+    const HANDLE_Y = 20;
+    const HOVER_REACH = 11; // how near the pointer must be to read a home
+
+    // Two lanes, each with a baseline, the room its pile may take, and where its card starts.
+    // San Francisco's pile is about twice the height of New York's, so its lane gets more room.
+    const NY_BASE = Math.round(HEIGHT * 0.37), SF_BASE = HEIGHT - 44;
+    const homes = await loadHomes();
+    const cities = [
+      { key: "ny", name: "New York", rows: homes.filter((d) => !d.in_sf), base: NY_BASE, room: NY_BASE - 100, label: 72 },
+      { key: "sf", name: "San Francisco", rows: homes.filter((d) => d.in_sf), base: SF_BASE, room: SF_BASE - NY_BASE - 100, label: NY_BASE + 62 },
+    ];
+    for (const city of cities) city.priciest = d3.greatest(city.rows, (d) => d.price);
+
+    // A plain linear scale on purpose: most homes pile up at the left, and the distance out
+    // to the priciest home is the point of the chart.
+    const x = d3.scaleLinear([0, PRICE_MAX], [PAD, 0]);
+    let line = 5000000; // what the reader moves
+    let dragging = false;
+
+    // The layers, from the back: scale and grid, the homes, then the line and the cards.
+    const read = d3.select(".read"), svg = d3.select(".vz");
+    const under = svg.append("g"), dots = svg.append("g");
+    const ring = svg.append("circle").attr("class", "hover-ring").attr("display", "none");
+    const over = svg.append("g").attr("class", "over");
+    under.append("text").attr("class", "ax").attr("x", PAD).attr("y", HEIGHT - 16).text("asking price");
+
+    // The line: a strip that is easy to catch, the rule itself, and the pill that names its price.
+    const grab = over.append("g").attr("class", "grabx").attr("data-drag", "line").attr("tabindex", 0)
+      .attr("role", "slider").attr("aria-label", "Price line").attr("aria-valuemin", LINE_MIN).attr("aria-valuemax", LINE_MAX);
+    const strip = grab.append("rect").attr("y", 6).attr("width", 24).attr("height", SF_BASE - 6).attr("fill", "transparent");
+    const rule = grab.append("line").attr("class", "rule").attr("y1", HANDLE_Y).attr("y2", SF_BASE);
+    const pill = grab.append("g").attr("class", "hdl");
+    const pillBox = pill.append("rect"), pillArrows = pill.append("path"), pillWords = pill.append("text").attr("class", "pl").attr("text-anchor", "middle");
+    const cards = over.append("g");
+
+    // Every dot keeps its true price on the scale and takes the lowest level with room, so a
+    // dot just under the line can never be drawn past it. Both lanes rise at one rate, so the
+    // height of one pile can be read against the other.
+    function stack() {
+      for (const city of cities) {
+        const ends = []; // where the last dot of each level sits
+        for (const d of d3.sort(city.rows, (d) => d.price)) {
+          d.cx = x(d.price);
+          const free = ends.findIndex((end) => d.cx - end >= DOT_GAP);
+          d.level = free < 0 ? ends.length : free;
+          ends[d.level] = d.cx;
+        }
+        city.tallest = ends.length;
+      }
+      const rise = Math.min(DOT_GAP, ...cities.map((city) => city.room / city.tallest));
+      for (const city of cities) for (const d of city.rows) d.cy = city.base - 4 - d.level * rise;
+    }
+
+    function drawScale(w) {
+      const ticks = (w >= 620 ? [5, 10, 15, 20, 25, 30] : [10, 20, 30]).map((millions) => millions * 1000000);
+      const last = (price) => price === PRICE_MAX;
+      under.selectAll(".gl").data(ticks).join("line").attr("class", "gl").attr("x1", x).attr("x2", x).attr("y1", 4).attr("y2", SF_BASE);
+      under.selectAll(".tick").data(ticks).join("text").attr("class", "ax tick").attr("y", HEIGHT - 16)
+        .attr("x", (price) => (last(price) ? x(price) + PAD : x(price))).attr("text-anchor", (price) => (last(price) ? "end" : "middle"))
+        .text((price) => `$${price / 1000000}M`);
+      under.selectAll(".base").data(cities).join("line").attr("class", "base").attr("x1", PAD).attr("x2", w - PAD).attr("y1", (city) => city.base).attr("y2", (city) => city.base);
+    }
+
+    const dotRadius = (d) => DOT_RADIUS * (d.price >= line ? 1 : BELOW_SCALE);
+    function drawHomes() {
+      dots.selectAll("circle").data(homes).join("circle").attr("class", (d) => (d.in_sf ? "home sf" : "home ny"))
+        .attr("cx", (d) => d.cx).attr("cy", (d) => d.cy).attr("r", dotRadius).style("opacity", (d) => (d.price >= line ? 1 : FAINT));
+    }
+
+    function drawLine(w) {
+      const at = x(line), words = `${usd(line)} and up`, box = handleBox(at, HANDLE_Y, words, { left: PAD, right: w - PAD });
+      grab.attr("aria-valuenow", line).attr("aria-valuetext", usd(line));
+      strip.attr("x", at - 12);
+      rule.attr("x1", at).attr("x2", at);
+      for (const [name, value] of Object.entries(box.rect)) pillBox.attr(name, value);
+      pillArrows.attr("d", box.arrows);
+      pillWords.attr("x", box.text.x).attr("y", box.text.y).text(words);
+    }
+
+    // One city's count at the line. It carries what it is out of, so a count is never
+    // printed without it.
+    function tally(city) {
+      const count = city.rows.filter((d) => d.price >= line).length;
+      return { quoted: `${count} of ${city.rows.length}`, share: percent(count / city.rows.length) };
+    }
+
+    // Two cards a city: its count, beside the line, and the price of its priciest home, over
+    // that home. A card turns to the other side where it would run off the chart.
+    function drawCards(w) {
+      const at = x(line), wide = w >= 620, flip = at + 14 + (wide ? 196 : 126) > w - PAD;
+      const side = { x: flip ? at - 14 : at + 14, anchor: flip ? "end" : "start" };
+      const list = cities.flatMap((city) => {
+        const { quoted, share } = tally(city), topX = x(city.priciest.price), topY = city.base - 34, left = topX > w * 0.6;
+        return [
+          { lead: { x: topX, y1: topY + 8, y2: city.base - 9 }, lines: [
+            { class: "an", x: left ? topX + 4 : topX - 4, y: topY, anchor: left ? "end" : "start", html: `<tspan class="ann">priciest </tspan>${usd(city.priciest.price)}` }] },
+          { lines: [
+            { class: "cn", ...side, y: city.label, fill: `var(--${city.key}-t)`, html: city.name },
+            { class: "an", ...side, y: city.label + 22, html: quoted + (wide ? `<tspan class="ann">, ${share}</tspan>` : "") }] },
+        ];
+      });
+      cards.selectAll(".lead").data(list.filter((card) => card.lead).map((card) => card.lead)).join("line").attr("class", "lead")
+        .attr("x1", (d) => d.x).attr("x2", (d) => d.x).attr("y1", (d) => d.y1).attr("y2", (d) => d.y2);
+      cards.selectAll(".chip").data(list).join("g").attr("class", "chip").selectAll("text").data((card) => card.lines).join("text")
+        .attr("class", (d) => d.class).attr("x", (d) => d.x).attr("y", (d) => d.y).attr("text-anchor", (d) => d.anchor).attr("fill", (d) => d.fill ?? null).html((d) => d.html);
+      cardChips(svg.node());
+    }
+
+    // The numbers in the words on the left follow the line.
+    function writeWords() {
+      const [ny, sf] = cities.map(tally), [nyTop, sfTop] = cities.map((city) => usd(city.priciest.price));
+      fill({ line: usd(line), ny_above: ny.quoted, sf_above: sf.quoted, ny_share: ny.share, sf_share: sf.share, ny_top: nyTop, sf_top: sfTop });
+    }
+
+    function draw() {
+      const w = Math.max(320, Math.round(svg.node().getBoundingClientRect().width));
+      svg.attr("viewBox", `0 0 ${w} ${HEIGHT}`);
+      x.range([PAD, w - PAD]);
+      stack();
+      drawScale(w);
+      drawHomes();
+      drawLine(w);
+      drawCards(w);
+      writeWords();
+    }
+
+    // The line above the chart reads the home under the pointer, and a ring marks it.
+    const bedsLabel = (beds) => (beds < 1 ? "Studio" : beds === 1 ? "1 bed" : `${beds} beds`);
+    const homeLine = (d) => `${cityName(d)}: ${usd(d.price)}, ${bedsLabel(d.beds)}, ${area(d.sqft)}, built ${d.year_built}`;
+    function readHome(home) {
+      read.classed("on", !!home).text(home ? homeLine(home) : "");
+      ring.attr("display", home ? null : "none");
+      if (home) ring.attr("cx", home.cx).attr("cy", home.cy).attr("r", dotRadius(home) + 1.5);
+    }
+    svg.on("pointermove", (event) => {
+      if (dragging) return;
+      const [px, py] = d3.pointer(event, svg.node()), away = (d) => (d.cx - px) ** 2 + (d.cy - py) ** 2;
+      const nearest = d3.least(homes, away);
+      readHome(away(nearest) < HOVER_REACH ** 2 ? nearest : null);
+    }).on("pointerleave", () => readHome(null));
+
+    // Dragging and the arrow keys move the line, between $1,000,000 and the priciest home.
+    function setLine(price) {
+      line = Math.max(LINE_MIN, Math.min(LINE_MAX, price));
+      draw();
+    }
+    dragX(svg.node(), {
+      line: {
+        to(px) { dragging = true; readHome(null); setLine(Math.round(x.invert(px) / DRAG_STEP) * DRAG_STEP); },
+        step(direction) { setLine((Math.round(line / KEY_STEP) + direction) * KEY_STEP); },
+        done() { dragging = false; },
+      },
+    });
+
+    // Labels are placed by measuring them, so the chart is drawn again once the typeface
+    // has arrived and whenever the column changes width.
+    draw();
+    fontsReady.then(draw);
+    let width = svg.node().clientWidth;
+    new ResizeObserver(() => { if (svg.node().clientWidth !== width) { width = svg.node().clientWidth; draw(); } }).observe(svg.node());
+  </script>
+</body>
+</html>

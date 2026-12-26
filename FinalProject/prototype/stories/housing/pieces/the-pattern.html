@@ -1,0 +1,118 @@
+<!doctype html>
+<!-- The opening "The pattern" of the housing story, as a plain page. Its words are in the body.
+     Its chart is drawn with D3 from housing.csv, the data file beside this one: one dot for each
+     listing on a scale of price per square foot, with one row of dots for each city.
+     The data is from R2D3, A Visual Introduction to Machine Learning (CC BY-NC-SA 4.0). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The pattern</title>
+  <link rel="icon" href="data:," />
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600&display=swap");
+    :root { --paper: #F4F4F0; --ink: #23221F; --soft: #55544C; --rule: #DAD9D0; --ny: #2B6083; --sf: #B04F2D; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 "Libre Franklin", Arial, sans-serif; }
+    main { display: grid; grid-template-columns: 312px minmax(0, 1fr); gap: 32px; max-width: 1200px; margin: 0 auto; padding: 22px 32px 10px; }
+    h1 { margin: 0 0 16px; font-size: 29px; line-height: 1.2; font-weight: 500; text-wrap: balance; }
+    p { margin: 0 0 16px; }
+    p:last-child { margin-bottom: 0; }
+    b { font-weight: 600; }
+    svg { display: block; width: 100%; }
+    /* Words on the chart keep a rim of paper, so that a line behind them does not touch them. */
+    svg text { font-size: 15px; fill: var(--soft); paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
+    svg .strong { font-weight: 600; fill: var(--ink); }
+    svg .city { font-size: 19px; font-weight: 600; }
+    .legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin: 12px 0 0; font-size: 15px; line-height: 1.5; color: var(--soft); }
+    .legend span { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .ny { background: var(--ny); }
+    .sf { background: var(--sf); }
+    .pale { opacity: .35; }
+    .bracket { width: 20px; height: 6px; border: 1.6px solid var(--soft); border-top: 0; }
+    .ring { width: 11px; height: 11px; border: 2.2px solid var(--soft); border-radius: 50%; }
+    .source { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--soft); }
+  </style>
+</head>
+<body>
+  <main>
+    <section>
+      <h1>In these listings, New York asks more than San Francisco for the same space</h1>
+      <p>If you know neither housing market, start with the price of one square foot. It puts a small apartment and a large house on the same scale.</p>
+      <p>Each dot is one listing, and listings at about the same price per square foot are stacked. The darker dots are the middle half of each city's listings: about a quarter ask less per square foot, and about a quarter ask more.</p>
+      <p>San Francisco's middle half ends at <b data-n="sfHigh"></b> and New York's begins at <b data-n="nyLow"></b>. So $1,000 per square foot roughly separates the two cities: about three in four New York listings ask more, and about three in four San Francisco listings ask less.</p>
+    </section>
+    <section>
+      <svg viewBox="0 0 792 657" role="img" aria-label="Listings of New York and San Francisco as dots on one scale of price per square foot. San Francisco's middle half ends and New York's begins near $1,000."></svg>
+      <div class="legend">
+        <span><i class="dot ny"></i><i class="dot sf"></i>a listing in the middle half</span>
+        <span><i class="dot ny pale"></i><i class="dot sf pale"></i>a listing outside it</span>
+        <span><i class="bracket"></i>the middle half</span>
+        <span><i class="ring"></i>median: half of the listings ask less</span>
+      </div>
+      <p class="source">Source: R2D3 (2015)</p>
+    </section>
+  </main>
+  <script type="module">
+    import * as d3 from "d3";
+
+    const rows = await d3.csv("housing.csv", d3.autoType);
+    const usd = (v) => d3.format(Number.isInteger(v) ? "$,d" : "$,.2f")(v);
+
+    // Each city: its prices per square foot from low to high, where their middle half begins and
+    // ends, and their median. `base` is the line on the chart that the city's dots stand on.
+    function city(name, inSf, color, base) {
+      const prices = rows.filter((d) => d.in_sf === inSf).map((d) => d.price_per_sqft).sort(d3.ascending);
+      const [low, median, high] = [0.25, 0.5, 0.75].map((part) => d3.quantile(prices, part));
+      return { name, color, base, prices, low, median, high };
+    }
+    const ny = city("New York", 0, "var(--ny)", 146), sf = city("San Francisco", 1, "var(--sf)", 550);
+
+    const svg = d3.select("svg"), x = d3.scaleLinear([200, 4700], [10, 782]);
+    const text = (words, at, y, kind = "") => svg.append("text").attr("class", kind).attr("x", at).attr("y", y).text(words);
+
+    // The price scale, with a light line up from each price.
+    for (const price of d3.range(500, 4501, 500)) {
+      svg.append("line").attr("x1", x(price)).attr("x2", x(price)).attr("y1", 0).attr("y2", 606).attr("stroke", "var(--rule)");
+      text(usd(price), x(price), 626).attr("text-anchor", "middle");
+    }
+    text("Asking price per square foot", 396, 652, "strong").attr("text-anchor", "middle");
+
+    // The dots of each city. Listings at about the same price stand on top of each other.
+    const SIZE = 9;
+    for (const c of [ny, sf]) {
+      svg.append("line").attr("x1", 0).attr("x2", 792).attr("y1", c.base).attr("y2", c.base).attr("stroke", "var(--soft)");
+      const height = new Map();
+      for (const price of c.prices) {
+        const column = Math.round(x(price) / SIZE), level = height.get(column) ?? 0;
+        height.set(column, level + 1);
+        svg.append("circle").attr("cx", column * SIZE).attr("cy", c.base - 6 - level * SIZE).attr("r", 4)
+          .attr("fill", c.color).attr("opacity", price >= c.low && price <= c.high ? 1 : 0.35);
+      }
+    }
+
+    // The line that shows the pattern: from where one middle half ends to where the other begins.
+    // It stops above San Francisco's dots and goes on below them.
+    const meet = x((sf.high + ny.low) / 2);
+    for (const [from, to] of [[ny.base + 17, 408], [sf.base + 1, sf.base + 17]])
+      svg.append("line").attr("x1", meet).attr("x2", meet).attr("y1", from).attr("y2", to)
+        .attr("stroke", "var(--ink)").attr("stroke-width", 1.4).attr("stroke-dasharray", "4 4");
+    text("San Francisco's middle half ends", meet + 12, 306, "strong");
+    text("and New York's begins, near $1,000", meet + 12, 328, "strong");
+
+    // Each city's name, the bracket under its middle half and the ring at its median.
+    for (const c of [ny, sf]) {
+      const top = c === ny ? 19 : 240, y = c.base + 17;
+      text(c.name, 0, top, "city").style("fill", c.color);
+      text(`${c.prices.length} listings`, 0, top + 22);
+      svg.append("path").attr("d", `M${x(c.low)} ${y - 6}V${y}H${x(c.high)}V${y - 6}`).attr("fill", "none").attr("stroke", c.color).attr("stroke-width", 2);
+      svg.append("circle").attr("cx", x(c.median)).attr("cy", y).attr("r", 7).attr("fill", "var(--paper)").attr("stroke", c.color).attr("stroke-width", 2.4);
+      text(`middle half ${usd(c.low)} to ${usd(c.high)}, median ${usd(c.median)}`, x(c.low) + 8, y + 28, "strong");
+    }
+
+    document.querySelector("[data-n=sfHigh]").textContent = usd(sf.high);
+    document.querySelector("[data-n=nyLow]").textContent = usd(ny.low);
+  </script>
+</body>
+</html>

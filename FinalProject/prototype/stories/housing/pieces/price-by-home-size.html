@@ -1,0 +1,169 @@
+<!doctype html>
+<!-- The new piece "Price by home size" of the housing story, as a plain page. It comes after the opening
+     "The pattern" on Route 1. The reader chooses one home size, and two charts show it: the listings
+     by home size and price per square foot, and each city's median at every size. Both are
+     drawn with D3 from housing.csv, the data file beside this one.
+     The data is from R2D3, A Visual Introduction to Machine Learning (CC BY-NC-SA 4.0). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Price by home size</title>
+  <link rel="icon" href="data:," />
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600&display=swap");
+    :root { --paper: #F4F4F0; --ink: #23221F; --soft: #55544C; --rule: #DAD9D0; --ny: #2B6083; --sf: #B04F2D; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 "Libre Franklin", Arial, sans-serif; }
+    main { display: grid; grid-template-columns: 312px minmax(0, 1fr); gap: 32px; max-width: 1200px; margin: 0 auto; padding: 22px 32px 10px; }
+    h1 { margin: 0 0 16px; font-size: 29px; line-height: 1.2; font-weight: 500; text-wrap: balance; }
+    h2 { margin: 0 0 6px; font-size: 17px; line-height: 1.5; font-weight: 600; }
+    p { margin: 0 0 16px; }
+    p:last-child { margin-bottom: 0; }
+    b { font-weight: 600; }
+    i { font-style: normal; }
+    svg { display: block; width: 100%; overflow: visible; }
+    /* Words on a chart keep a rim of paper, so that a line behind them does not touch them. */
+    svg text { font-size: 15px; fill: var(--soft); paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
+    svg .strong { font-weight: 600; fill: var(--ink); }
+    svg .city { font-size: 19px; font-weight: 600; }
+    svg .onwhite { stroke: #FFFFFF; }
+    svg .size { stroke: none; }
+    /* The chosen size is white on dark wherever it is named: on the first chart, on its button and in the text. */
+    .chosen, input:checked + span { border-radius: 4px; background: var(--ink); color: #FFFFFF; font-weight: 600; }
+    .chosen { padding: 1px 7px; white-space: nowrap; }
+    .plot { position: relative; }
+    .plot .chosen { position: absolute; top: 0; padding: 0 7px; font-size: 15px; line-height: 22px; transform: translateX(-50%); pointer-events: none; }
+    /* The sizes stand on the columns of the second chart, so they are as wide: from 62 to 660 of 792. */
+    fieldset { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 8px 16.67% 11px 7.83%; padding: 0; border: 0; }
+    legend { float: left; grid-column: 1 / -1; padding: 0; font-weight: 600; text-align: center; }
+    label { position: relative; display: grid; padding: 4px 2px 0; cursor: pointer; }
+    label span { display: grid; align-content: center; padding: 3px 0; border-radius: 4px; box-shadow: inset 0 0 0 1px #8B8A80; font-size: 15px; text-align: center; }
+    label:hover span { box-shadow: inset 0 0 0 2px var(--ink); }
+    input { position: absolute; opacity: 0; }
+    input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0 0 8px; font-size: 15px; line-height: 1.5; color: var(--soft); }
+    .legend span { display: flex; align-items: center; gap: 7px; }
+    .legend svg { width: 9px; height: 9px; }
+    .legend svg.line { width: 26px; height: 9px; }
+    .source { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--soft); }
+  </style>
+</head>
+<body>
+  <main>
+    <section>
+      <h1>In these listings, New&nbsp;York asks more at all five home sizes</h1>
+      <p>New York asks more per square foot, but its homes are also smaller. Their median size is <b data-n="nySize"></b> square feet, against <b data-n="sfSize"></b> in San Francisco. If small homes ask more per square foot, that could be the reason.</p>
+      <p>To find out, compare homes of about the same size. Each dot is a listing, or a few of the same size and price. Start with the size of your own home.</p>
+      <p aria-live="polite">At <span class="chosen" data-n="size"></span>, the median listing asks <b data-n="ny"></b> per square foot in New York and <b data-n="sf"></b> in San Francisco. New York's is <b data-n="times"></b> as high.</p>
+      <p><b>What to notice.</b> New York's median is higher at all five sizes, so smaller homes are not the reason. The larger the home, the wider the gap: New York's median goes from <b data-n="least"></b> San Francisco's to <b data-n="most"></b>.</p>
+    </section>
+    <section>
+      <h2>Listings up to 5,000 square feet, by home size and asking price per square foot</h2>
+      <p class="legend">
+        <span><svg viewBox="0 0 9 9" aria-hidden="true"><circle cx="4.5" cy="4.5" r="4" fill="var(--ny)" /></svg><i>New York, <i data-n="nyCount"></i></i></span>
+        <span><svg viewBox="0 0 9 9" aria-hidden="true"><circle cx="4.5" cy="4.5" r="4" fill="var(--sf)" /></svg><i>San Francisco, <i data-n="sfCount"></i></i></span>
+        <span><svg class="line" viewBox="0 0 26 9" aria-hidden="true"><path d="M0 4.5H26" stroke="currentColor" stroke-width="3" /></svg>median at this size</span>
+      </p>
+      <div class="plot">
+        <svg id="listings" viewBox="0 0 792 297" role="img" aria-label="Listings as dots, by home size and price per square foot. New York's prices rise with size. San Francisco's stay low at every size."></svg>
+        <span class="chosen" id="flag"></span>
+      </div>
+      <fieldset></fieldset>
+      <h2>Median asking price per square foot, at each home size</h2>
+      <svg id="sizes" viewBox="0 0 792 222" role="img" aria-label="Two lines over five home sizes. New York's median asking price per square foot is above San Francisco's at all five sizes, and the gap widens with size."></svg>
+      <p class="source">Source: R2D3 (2015)</p>
+    </section>
+  </main>
+  <script type="module">
+    import * as d3 from "d3";
+
+    const rows = await d3.csv("housing.csv", d3.autoType);
+    const WIDEST = 5000; // the largest home of the first chart
+    const usd = d3.format("$,d"), times = (v) => `${d3.format(".2f")(v)} times`;
+    // Each city has its color, and a darker one for its median among the dots of the first chart.
+    const CITIES = [{ name: "New York", inSf: 0, color: "var(--ny)", dark: "#0E3550" }, { name: "San Francisco", inSf: 1, color: "var(--sf)", dark: "#6B2410" }];
+
+    // The sizes a reader can choose. Each holds the homes of at least `from` and less than `to` square feet.
+    // For each city it has the number of listings, how many of them are too large for the first chart, and their median price per square foot.
+    const SIZES = [
+      ["Under 750", "under 750 sq ft", 0, 750], ["750 to 999", "750 to 999 sq ft", 750, 1000],
+      ["1,000 to 1,499", "1,000 to 1,499 sq ft", 1000, 1500], ["1,500 to 1,999", "1,500 to 1,999 sq ft", 1500, 2000],
+      ["2,000 or more", "2,000 sq ft or more", 2000, Infinity],
+    ].map(([label, words, from, to]) => ({
+      label, words, from, to, cities: CITIES.map(({ inSf }) => {
+        const homes = rows.filter((d) => d.in_sf === inSf && d.sqft >= from && d.sqft < to);
+        return { count: homes.length, larger: homes.filter((d) => d.sqft > WIDEST).length, median: d3.median(homes, (d) => d.price_per_sqft) };
+      }),
+    }));
+    const START = 2; // the size it opens on, which holds the median home of both cities
+
+    const text = (g, words, x, y, kind = "") => g.append("text").attr("class", kind).attr("x", x).attr("y", y).text(words);
+    const LEFT = 62;
+
+    // ---- The first chart: every listing up to WIDEST, by its size and its price per square foot. The column of the chosen size is white.
+    const listings = d3.select("#listings"), BASE = 271, x = d3.scaleLinear([250, WIDEST], [LEFT, 770]), price = d3.scaleLinear([0, 4700], [BASE, 4]);
+    const edge = (size) => [x(Math.max(size.from, 250)), x(Math.min(size.to, WIDEST))];
+    const band = listings.append("rect").attr("y", 0.5).attr("height", BASE).attr("fill", "#FFFFFF").attr("stroke", "#A9A89D");
+    for (const v of [0, 1000, 2000, 3000, 4000]) {
+      listings.append("line").attr("x1", LEFT).attr("x2", 792).attr("y1", price(v)).attr("y2", price(v)).attr("stroke", v ? "var(--rule)" : "var(--soft)");
+      text(listings, usd(v), LEFT - 4, price(v) + 5).attr("text-anchor", "end");
+    }
+    for (const v of [500, 1000, 2000, 3000, 4000, 5000]) text(listings, d3.format(",")(v), x(v), BASE + 21).attr("text-anchor", "middle");
+    text(listings, "Size, sq ft", 0, BASE + 21, "strong");
+    text(listings, "per sq ft", LEFT - 4, price(4000) + 23).attr("text-anchor", "end");
+    listings.selectAll(null).data(d3.sort(rows.filter((d) => d.sqft <= WIDEST), (d) => d.sqft)).join("circle")
+      .attr("cx", (d) => x(d.sqft)).attr("cy", (d) => price(d.price_per_sqft)).attr("r", 3.5).attr("fill", (d) => CITIES[d.in_sf].color).attr("stroke", "var(--paper)").attr("stroke-width", 0.6);
+    const medians = CITIES.map(({ dark }) => listings.append("line").attr("stroke", dark).attr("stroke-width", 3));
+
+    // ---- The second chart: each city's median at each size, as a line.
+    const sizes = d3.select("#sizes"), RIGHT = 660, STEP = (RIGHT - LEFT) / SIZES.length, middle = (i) => LEFT + (i + 0.5) * STEP;
+    const FOOT = 197, y = d3.scaleLinear([0, 3000], [FOOT, 15]);
+    const column = sizes.append("rect").attr("y", 0.5).attr("width", STEP).attr("height", 221).attr("fill", "#FFFFFF").attr("stroke", "#A9A89D");
+    for (const v of [0, 1000, 2000, 3000]) {
+      sizes.append("line").attr("x1", LEFT).attr("x2", RIGHT).attr("y1", y(v)).attr("y2", y(v)).attr("stroke", v ? "var(--rule)" : "var(--soft)");
+      text(sizes, usd(v), LEFT - 4, y(v) + 5).attr("text-anchor", "end");
+    }
+    SIZES.forEach((size, i) => text(sizes, size.label, middle(i), FOOT + 19, "size").attr("text-anchor", "middle"));
+    CITIES.forEach(({ name, color }, k) => {
+      const at = (s) => y(s.cities[k].median);
+      sizes.append("path").attr("d", d3.line((_, i) => middle(i), at)(SIZES)).attr("fill", "none").attr("stroke", color).attr("stroke-width", 2.4);
+      sizes.selectAll(null).data(SIZES).join("circle").attr("cx", (_, i) => middle(i)).attr("cy", at).attr("r", 3).attr("fill", "var(--paper)").attr("stroke", color).attr("stroke-width", 1.6);
+      text(sizes, name, RIGHT + 6, at(SIZES.at(-1)) + 6, "city").style("fill", color);
+    });
+    const values = CITIES.map(() => text(sizes, "", 0, 0, "strong onwhite").attr("text-anchor", "middle"));
+
+    // A press in a column of either chart chooses its size too.
+    const press = (chart, left, right, height) => chart.selectAll(null).data(SIZES).join("rect").attr("class", "press").attr("x", left).attr("width", (s, i) => right(s, i) - left(s, i)).attr("height", height)
+      .attr("fill", "transparent").style("cursor", "pointer").on("click", (_, s) => choose(s));
+    press(listings, (s) => edge(s)[0], (s) => edge(s)[1], BASE);
+    press(sizes, (_, i) => LEFT + i * STEP, (_, i) => LEFT + (i + 1) * STEP, 222);
+
+    // ---- One choice, shown in both charts and in the text.
+    const field = d3.select("fieldset");
+    field.append("legend").text("Choose a home size, in square feet");
+    const inputs = SIZES.map((size) => {
+      const label = field.append("label"), input = label.append("input").attr("type", "radio").attr("name", "size").on("change", () => choose(size));
+      label.append("span").text(size.label);
+      return input.node();
+    });
+    const homeSize = (inSf) => d3.format(",")(d3.median(rows.filter((d) => d.in_sf === inSf), (d) => d.sqft));
+    const ratios = SIZES.map(({ cities: [ny, sf] }) => ny.median / sf.median);
+    function choose(size) {
+      const i = SIZES.indexOf(size), [ny, sf] = size.cities, [left, right] = edge(size);
+      inputs[i].checked = true;
+      band.attr("x", left).attr("width", right - left);
+      column.attr("x", LEFT + i * STEP);
+      size.cities.forEach(({ median }, k) => {
+        medians[k].attr("x1", left).attr("x2", right).attr("y1", price(median)).attr("y2", price(median));
+        values[k].attr("x", middle(i)).attr("y", k ? y(median) + 20 : Math.max(y(median) - 15, 30)).text(usd(median)); // clear of the lines of the scale
+      });
+      d3.select("#flag").text(size.label).style("left", `${(left + right) / 2 / 7.92}%`);
+      const number = ({ count, larger }) => (larger ? `${count} listings, ${larger} above ${d3.format(",")(WIDEST)}` : `${count} listings at this size`);
+      const facts = { size: size.words, nyCount: number(ny), sfCount: number(sf), ny: usd(ny.median), sf: usd(sf.median), times: times(ratios[i]), least: times(d3.min(ratios)), most: times(d3.max(ratios)), nySize: homeSize(0), sfSize: homeSize(1) };
+      for (const el of document.querySelectorAll("[data-n]")) el.textContent = facts[el.dataset.n];
+    }
+    choose(SIZES[START]);
+  </script>
+</body>
+</html>

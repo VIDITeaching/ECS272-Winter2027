@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- A test piece: a plain page in HTML, CSS and JavaScript, with its chart drawn by D3.
+     It has buttons, a hover read-out and an animated change, to show that a plain page
+     runs in the studio as itself. The data is housing.csv, beside this file. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Test size</title>
+  <style>
+    body { margin: 0; font: 16px/1.6 system-ui, sans-serif; color: #23221F; }
+    main { padding: 30px 36px; }
+    h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.2; font-weight: 500; }
+    .row { display: flex; align-items: center; gap: 18px; margin: 10px 0 8px; }
+    .switch { display: inline-flex; border: 1.5px solid #23221F; border-radius: 6px; overflow: hidden; }
+    .switch button { font: inherit; font-size: 14px; padding: 6px 12px; border: 0; background: #FFFFFF; color: #23221F; cursor: pointer; }
+    .switch button + button { border-left: 1.5px solid #23221F; }
+    .switch button[aria-pressed="true"] { background: #23221F; color: #FFFFFF; }
+    #read { font-size: 15px; color: #55544C; }
+    svg { display: block; }
+    .axis text { font-size: 12px; fill: #55544C; }
+    .axis .domain { display: none; }
+    .axis line { stroke: #DCDBD3; }
+    circle { cursor: pointer; }
+    .claim { margin: 10px 0 0; max-width: 760px; font-size: 14px; color: #55544C; }
+    .claim strong { color: #23221F; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Bigger homes, by city</h1>
+    <div class="row">
+      <div class="switch" role="group" aria-label="Which homes to show">
+        <button type="button" data-show="both" aria-pressed="true">Both cities</button>
+        <button type="button" data-show="ny" aria-pressed="false">New York</button>
+        <button type="button" data-show="sf" aria-pressed="false">San Francisco</button>
+      </div>
+      <span id="read" role="status">Point at a home to read it.</span>
+    </div>
+    <div id="chart"></div>
+    <p class="claim"><strong>What this shows.</strong> Each dot is one home, by its size and its price per square foot. Choosing a city moves the other city's homes out of the way.</p>
+  </main>
+  <script type="module">
+    import * as d3 from "d3";
+
+    const homes = (await d3.csv("housing.csv", d3.autoType)).filter((d) => d.sqft > 0 && d.sqft <= 4000);
+    const NY = "#2B6083", SF = "#C05A37";
+    const W = 1128, H = 470, M = { top: 12, right: 16, bottom: 40, left: 62 };
+    const x = d3.scaleLinear([0, 4000], [M.left, W - M.right]);
+    const y = d3.scaleLinear([0, d3.quantile(homes.map((d) => d.price_per_sqft).sort(d3.ascending), 0.99)], [H - M.bottom, M.top]).clamp(true);
+
+    const svg = d3.select("#chart").append("svg").attr("viewBox", [0, 0, W, H]).attr("width", "100%");
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - M.bottom})`).call(d3.axisBottom(x).ticks(8).tickSize(-(H - M.top - M.bottom)).tickPadding(8));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(${M.left},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - M.left - M.right)).tickPadding(8).tickFormat(d3.format("$,")));
+    svg.append("text").attr("x", W - M.right).attr("y", H - 6).attr("text-anchor", "end").attr("font-size", 13).attr("fill", "#55544C").text("Size, square feet");
+    svg.append("text").attr("x", M.left).attr("y", M.top + 4).attr("dx", 8).attr("font-size", 13).attr("fill", "#55544C").text("Price per square foot");
+
+    const read = d3.select("#read"), money = d3.format("$,");
+    const dots = svg.append("g").selectAll("circle").data(homes).join("circle")
+      .attr("cx", (d) => x(d.sqft)).attr("cy", (d) => y(d.price_per_sqft)).attr("r", 4)
+      .attr("fill", (d) => (d.in_sf ? SF : NY)).attr("fill-opacity", 0.7)
+      .on("pointerenter", (event, d) => {
+        d3.select(event.currentTarget).attr("stroke", "#23221F").attr("stroke-width", 2);
+        read.text(`${d.in_sf ? "San Francisco" : "New York"}: ${d3.format(",")(d.sqft)} square feet, ${money(d.price_per_sqft)} per square foot, ${d.beds} bedrooms`);
+      })
+      .on("pointerleave", (event) => d3.select(event.currentTarget).attr("stroke", null));
+
+    // Choosing a city drops the other city's homes to the floor of the chart and fades them.
+    function show(which) {
+      for (const b of document.querySelectorAll("[data-show]")) b.setAttribute("aria-pressed", b.dataset.show === which);
+      const on = (d) => which === "both" || (which === "sf") === !!d.in_sf;
+      dots.transition().duration(700).ease(d3.easeCubicInOut)
+        .attr("cy", (d) => (on(d) ? y(d.price_per_sqft) : H - M.bottom - 4))
+        .attr("fill-opacity", (d) => (on(d) ? 0.7 : 0.12));
+    }
+    for (const b of document.querySelectorAll("[data-show]")) b.addEventListener("click", () => show(b.dataset.show));
+  </script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+/* The look the housing pieces share: warm paper, ink, one blue, one rust, one typeface.
+   Words on the left, the chart on the right. A piece adds its own rules in its own file. */
+@import url("https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&display=swap");
+
+:root {
+  --sheet: #F4F4F0; --field: #FAFAF7; --ink: #23221F; --sec: #55544C; --border: #8F8E84;
+  --grid: #DCDBD3; --line: #D6D5CC; --hover: #ECECE5; --fill: #E7E6DE; --shut: #A9A89E;
+  --ny: #2B6083; --sf: #C05A37; --ny-t: #235170; --sf-t: #A5462A;
+  --ui: 'Libre Franklin', Arial, sans-serif;
+  --t-note: 14px; /* labels, axes, captions */
+  --t-body: 16px; /* chart numbers */
+  --w-mark: 500;  /* names and controls */
+  --w-strong: 600;
+}
+/* Typefaces run large or small, so the x-height is set here and px sizes read as they are written. */
+* { box-sizing: border-box; font-size-adjust: .48; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--sheet); color: var(--ink); font-family: var(--ui); font-size: var(--t-body); line-height: 1.4;
+  font-variant-numeric: tabular-nums lining-nums; -webkit-font-smoothing: antialiased; }
+
+/* The page */
+.piece { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; align-items: start; padding: 32px 36px; }
+.words h1 { margin: 0 0 16px; font-size: 27px; line-height: 1.2; font-weight: 500; text-wrap: balance; }
+.words .text { margin: 0 0 18px; font-size: 16.5px; line-height: 1.6; }
+.words .claim { margin: 0; font-size: 14px; line-height: 1.6; color: #55504a; }
+.words .claim strong { color: #1f1c19; }
+.num { font-weight: 600; background: #efe9dd; border-radius: 4px; padding: 0 4px; margin: 0 -1px; white-space: nowrap; }
+@media (max-width: 820px) { .piece { grid-template-columns: 1fr; } }
+
+/* The chart column: a line that reads the home under the pointer, the chart, then its legend. */
+.chart { min-width: 0; display: flex; flex-direction: column; }
+.read { flex: none; height: 22px; margin: 0 0 8px; padding-left: 12px; overflow: hidden; font-size: var(--t-note); font-weight: 400; color: var(--sec); white-space: nowrap; text-overflow: ellipsis; }
+.read.on { color: var(--ink); font-weight: var(--w-mark); }
+.say { flex: none; min-height: 56px; margin: 10px 0 0; padding-left: 12px; font-size: 19px; line-height: 28px; }
+.note { padding: 8px 0 0 12px; font-size: var(--t-note); line-height: 20px; color: var(--sec); }
+.legend { display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px; min-height: 20px; }
+.legend span { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.legend i { display: inline-block; flex: none; }
+/* On a narrow window the reading takes two lines and a long legend item may wrap. */
+@media (max-width: 640px) {
+  .read { height: auto; min-height: 40px; line-height: 20px; white-space: normal; }
+  .legend span { white-space: normal; }
+}
+/* The marks a legend can show */
+.kd { width: 7px; height: 7px; border-radius: 50%; background: var(--sec); }
+.kd.s { opacity: .55; }
+.kd.f { opacity: .3; }
+.kd.ff { opacity: .12; }
+.kd.c { width: 11px; height: 11px; background: var(--sf); }
+.km { width: 11px; height: 11px; border: 2.2px solid var(--sec); border-radius: 50%; }
+.kr { width: 12px; height: 12px; border: 1px solid var(--ink); border-radius: 50%; }
+.kbr { width: 20px; height: 6px; border: 1.6px solid var(--sec); border-top: 0; }
+.kb { width: 24px; height: 12px; background: var(--sec); opacity: .18; }
+.kl { width: 20px; height: 3px; background: var(--sec); }
+.kt { width: 1.5px; height: 12px; background: var(--sec); }
+.kw { width: 7px; height: 9px; background: var(--sec); }
+.kw.n { background: var(--ny); }
+.kw.s { background: var(--sf); }
+.kw.f { opacity: .3; }
+.ktl { width: 11px; height: 11px; border-radius: 2px; background: var(--border); }
+.krp { width: 64px; height: 11px; border-radius: 2px; }
+
+/* The chart itself is one svg with the class vz. */
+.vz { display: block; width: 100%; overflow: visible; touch-action: none; user-select: none; -webkit-user-select: none; }
+.vz text { font-family: var(--ui); }
+.vz .ny { fill: var(--ny); }
+.vz .sf { fill: var(--sf); }
+.hover-ring { fill: none; stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }
+
+/* The sizes and weights of a chart's words */
+.ax { font-size: var(--t-note); fill: var(--sec); }
+.ax.hard { font-weight: var(--w-mark); fill: var(--ink); }
+.an { font-size: var(--t-note); font-weight: var(--w-mark); fill: var(--ink); }
+.ann { font-size: var(--t-note); font-weight: 400; fill: var(--sec); }
+.cn { font-size: var(--t-body); font-weight: var(--w-mark); }
+.cn.hard { font-weight: var(--w-strong); }
+.cnn { font-size: var(--t-body); font-weight: var(--w-mark); fill: var(--ink); }
+.cl { font-size: var(--t-note); font-weight: var(--w-mark); fill: var(--ink); }
+.pl { font-size: var(--t-note); font-weight: var(--w-mark); }
+/* Words drawn over marks keep a rim of paper round them. Words on a card or a handle do not. */
+.vz .over text { paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; stroke-linejoin: round; }
+.vz .over .chip text, .vz .over .hdl text, .vz .over .ptag text, .vz .over .rp text { stroke: none; }
+
+/* A label on a card, a guide line, a curve */
+.chip { pointer-events: none; }
+.chipbg { fill: var(--field); stroke: var(--line); stroke-width: 1; }
+.gl { stroke: var(--grid); stroke-width: 1; }
+.lead { fill: none; stroke: var(--ink); stroke-width: 1; opacity: .55; }
+.cv { fill: none; stroke-width: 2.6; }
+
+/* A value the reader drags is one dark pill, with arrows for the way it moves. */
+.grabx { cursor: ew-resize; }
+.grabx:focus { outline: 0; }
+.hdl rect { fill: var(--ink); transition: fill .15s; }
+.hdl path { fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hdl text { fill: #fff; }
+.grabx:hover .hdl rect { fill: #000; }
+.grabx:focus-visible .hdl rect { stroke: var(--ny); stroke-width: 3; }
+.knob { fill: #fff; stroke: var(--ink); stroke-width: 2.2; transition: stroke .15s; }
+.grabx:focus-visible .knob { stroke: var(--ny); stroke-width: 3; }
+.bandr { fill: var(--ink); opacity: .07; transition: opacity .15s; }
+.grabx:hover .bandr { opacity: .13; }
+.ptag { pointer-events: none; }
+.ptag rect { fill: var(--field); stroke: var(--line); }
+.ptag text { fill: var(--ink); }
+
+/* A choice the reader picks: a quiet row or pill that turns dark when it is the one chosen. */
+.rp { cursor: pointer; }
+.rp rect { fill: var(--sheet); stroke: #BDBCB2; stroke-width: 1; transition: fill .18s, stroke .18s; }
+.rp text { font-size: var(--t-note); font-weight: var(--w-mark); fill: var(--ink); transition: fill .18s; }
+.rp:hover rect { stroke: var(--ink); fill: var(--hover); }
+.rp.on rect { fill: var(--hover); stroke: var(--ink); }
+.rp, .rp:focus, .rp:focus-visible { outline: 0; }
+.rp:focus-visible rect { stroke: var(--ny); stroke-width: 2.5; }
+.rp.fc rect { fill: transparent; stroke: none; }
+.rp.fc text { font-weight: 400; }
+.rp.fc .ct { font-weight: var(--w-mark); }
+.rp.fc .ct.ny { fill: var(--ny-t); }
+.rp.fc .ct.sf { fill: var(--sf-t); }
+.rp.fc:hover rect { fill: var(--hover); stroke: none; }
+.rp.fc.on rect { fill: var(--ink); stroke: none; }
+.rp.fc.on text, .rp.fc.on .ct.ny, .rp.fc.on .ct.sf { fill: #fff; font-weight: var(--w-mark); }
+.rp.fc:focus-visible rect { stroke: var(--ny); stroke-width: 2.5; }
+
+/* A mark that belongs to one city fades while the other city is in focus. */
+.vz [data-city] { transition: opacity .2s; }
+.vz[data-focus="NY"] [data-city="SF"], .vz[data-focus="SF"] [data-city="NY"] { opacity: .1; }

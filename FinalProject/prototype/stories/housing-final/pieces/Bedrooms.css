@@ -1,0 +1,8 @@
+/* What only the piece Bedrooms.jsx needs, beside common/piece.css. */
+
+/* A window slides to its new place when the budget changes, and fades in or out. */
+.vz .win { transition: transform .32s cubic-bezier(.3, .75, .2, 1), opacity .5s; }
+/* One listing at its price on the budget track. */
+.vz .tick { fill: none; stroke-width: 1; opacity: .4; }
+/* The name of the budget control. */
+.vz .quiet { font-size: var(--t-note); font-weight: var(--w-mark); fill: var(--sec); }
