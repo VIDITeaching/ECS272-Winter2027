@@ -59,6 +59,6 @@ The rest of HW4 shows on the page once a new piece has its file. For each new pi
 
 - ① **Found by AI**: tick it if AI found the problem.
 - ② **Decision** and **Why**: choose **Fix**, **Leave** or **Reject**, and give your reason.
-- ③ **Reader tests**: show both new pieces to your final project teammate. They can comment on either route.
+- ③ **Reader tests**: show your two new pieces to someone who has not seen them, such as a final project teammate. They can comment on either route.
 
 Then open **Progress**, at the top of the page. It lists what is still missing, or reads "Nothing missing".
