@@ -1,61 +1,61 @@
-# HW4: Coordinated Views, Interaction, and Readability
+# HW4: Interactive coordinated views and Readability
 
-In HW3, you created two static story pieces and wrote a design specification for each. In this assignment, you will add two more pieces to the same story. Each new piece is interactive: it has two or more views that respond together when the reader changes something.
+In HW3, you created two static opening pieces, each for a different audience. In this assignment, you will add one interactive piece after each of them, for the same audience. The pieces that one audience reads, in order, are a **route**. By the end of HW4, you will have two routes, with two pieces each.
 
-Interaction is not a feature to add because it is available. A static piece answers one question in one way. An interactive piece is justified when the reader's question depends on something only the reader knows, such as their own budget or the group they care about, or when the answer only shows by comparing several views of the same selection. You will begin from that reasoning, not from a list of controls.
+Each new piece has two or more coordinated **views** (charts on the same page) where a user interaction with one view changes something in another.
 
-You will also improve the readability of all four of your pieces. Readability is whether a reader can make out what is on the page: read its text, tell its marks and colors apart, and find what each label, legend, and control refers to. A piece that cannot be read cannot be understood, however good its design reasoning is.
+Interaction is useful when it helps the reader answer a question that a single static view cannot answer as well. For example, the answer may depend on the reader's budget or the group they care about. You will explain why the reader needs to change something, why the chosen control suits the task, and how each coordinated view helps answer the question.
 
-You will keep working in the Story Studio, in the same story as HW3. You will not assemble a complete story yet.
+One important factor in designing coordinated views is readability. A readable piece is clear to read and easy to understand: readers can make out the text and marks, tell colors apart, and see what labels, legends, and controls refer to. Good readability means the piece offers information readers need without overwhelming them with details that make the main message harder to find.
 
-Your work will be evaluated primarily on whether each interaction has a clear purpose, whether the views stay consistent and truthful in every state, and whether your pieces are readable, not on the number of controls or on programming complexity.
+Your work will be evaluated primarily on whether each interaction has a clear purpose, whether the views stay consistent and truthful whatever the reader selects, and whether your pieces are readable, not on the number of controls or on programming complexity.
+
+## Before you start
+
+You will have two things in HW4:
+
+- **The Story Studio.** For Steps 1 to 5. The HW4 tab in [Studio tutorial](STUDIO-TUTORIAL-HW4.md) shows how to use it for HW4.
+- **One report in PDF.** You'll add images of your pieces to it.
+
+See Step 6 for how to submit both.
 
 ## Step 0: Set up
 
-Begin a new conversation with AI and open your HW3 story in the Story Studio. Use the same dataset as in HW3.
+Begin a new conversation with AI, open your HW3 story in the Story Studio, and choose the tab **HW4 - Interaction and readability**. Use the same dataset as in HW3.
 
-Keep a copy and a full-size image of your two HW3 pieces as you submitted them. You will revise them in Step 5, and your report compares before and after.
+Keep a copy (outside your story's `pieces` folder) and a full-size image of your two HW3 pieces as you submitted them. If you revise them in Step 5, your report compares before and after.
 
 ## Step 1: Plan two interactive pieces
 
-Plan two new pieces that belong in the same story as your HW3 pieces. Each should help the audience answer a question that your static pieces cannot answer well.
+For each HW3 piece, plan one new piece to follow it. The new piece answers a question that the same audience would ask next, and that the HW3 piece cannot answer well. You can start from what you wrote in HW3 Step 4 about what could follow each piece.
 
-For each piece, document the following:
+For example, if an HW3 piece shows local residents which communities are most affected by a policy, they may next ask, "Is the effect on my community growing?" The new piece could have a map and a line chart. When the reader clicks a community on the map, it stays highlighted and the line chart shows how its effect changed over time. Clicking keeps the selection in place while the reader examines the chart; hovering might instead support quick exploration but would require the reader to keep the pointer on the community.
 
-- **Question:** What one concrete question should this piece help the audience answer?
-- **Reasoning:** Why is this question useful to that audience, and why does answering it need the reader to change something?
+The HW3 piece and the new piece are two separate pieces, each with its own charts. The new piece should pick up where the HW3 piece ends, so that the two read as one story. Your HW3 piece stays static.
 
-Then complete one visualization objective for each piece:
+For each new piece, fill in the same Studio fields as in [HW3 Step 1](../HW3/README.md#step-1-define-two-alternative-openings). **Audience** is the only one that should stay the same because the pieces on one route share one audience. In **Reasoning**, explain **(1) why the question is useful to this audience** and **(2) why the reader needs interaction to answer it**.
 
-> This visualization should help [audience] answer [question] by making it easy to [action with data pattern].
+## Step 2: Create the two new pieces
 
-Then plan the interaction:
+Each piece is a complete page (the same requirement stated in HW3 Step 2), and ends with a short statement of what the reader should notice or conclude. Each piece must include a working visualization; you may reuse code. AI may assist with data processing and implementation. You remain responsible for the design decisions and for checking that the result represents the data truthfully.
 
-- **What the reader changes:** the one thing the reader selects, filters, or sets, and the values it can take.
-- **Which views respond:** at least two views that show the same selection in different ways, and what each one adds.
-- **How the piece opens:** the state the reader sees first. The piece should answer its question in that state before the reader touches anything.
-- **What stays the same:** the encodings, scales, or reference values that do not change, so that the reader can compare one state with another.
+Each piece must contain the following:
 
-## Step 2: Create the two pieces in the Studio
-
-Design and implement both pieces. As in HW3, each piece is a complete page with a title, the labels, legends, annotations, and source information needed to interpret it, and a short statement of what the reader should notice or conclude. Each piece must use its own visualization code. AI may assist with data processing and implementation. You remain responsible for the design decisions and for checking that the result represents the data truthfully.
-
-Each piece must also meet the following:
-
-- **Coordinated views.** It has at least two views, and one change by the reader updates both. The reader can see that the views show the same selection.
-- **Visible state.** The piece shows what is currently selected or set, in words or by a clear mark, wherever that changes what is displayed.
-- **Truthful text.** The title, annotations, and concluding statement stay true in every state. Text that states a number or a finding either updates with the state or is worded so that it holds for all of them.
-- **A readable first view.** The piece can be read as it opens, without changing anything.
+- **Coordinated views.** A view is one chart on the page, such as the map or the line chart. Each piece should have at least two views. When the reader changes one thing, such as the selected community, other relevant views update for reader to inspect the details of the selected community.
+- **Visible state.** A state is what the piece shows at one moment, such as when it opens or when one community is selected. The piece shows what is currently selected or set, in words or by a clear mark, wherever that changes what is displayed.
+- **Truthful text.** The title, annotations, and concluding statement stay true in every state. Text that gives a number or a finding either updates with the state or is worded so that it holds in every state.
+- **Readable as it opens.** The piece can be read, and answers its question, before the reader changes anything. For example, it can open with one community already selected.
 
 ## Step 3: Write a design specification for each new piece
 
-Complete the HW3 fields in the Studio for each new piece: Audience, Opening question, Reasoning, Analysis tasks, Data pattern, Audience action, Encodings, and Visualization objective.
+Complete the other HW3 fields for each new piece, as in [HW3 Step 3](../HW3/README.md#step-3-document-the-visual-design).
 
-Then describe the **interaction** in the Studio, in your own words:
+Then describe the **interaction** in your own words, in the **Interaction** box of the Studio's **HW4 - Interaction and readability** tab:
 
-- what the reader changes, and with which control or direct manipulation;
-- which views respond, and how the reader can tell they are linked;
-- what stays the same across states;
+- what one thing the reader changes, with which control or direct manipulation, and which values it can take;
+- why that control or direct manipulation is appropriate for the audience and task, including why you chose it over a plausible alternative;
+- which views respond, what each one adds to the answer, why showing them together helps, and how the reader can tell they are linked;
+- what stays the same across states, such as encodings, scales, or reference values, so the reader can compare states, and how any changes affect comparison;
 - what the piece shows when a selection is empty or at an extreme; and
 - how the title, annotations, and concluding statement stay true as the state changes.
 
@@ -67,57 +67,59 @@ For each new piece, inspect at least three states at full size:
 2. one other state that a reader is likely to choose; and
 3. an empty or extreme state, such as a selection with no data or the largest allowed value.
 
-For each state, record in the Studio:
+For each state, add a state test in the Studio, under **States tested** in the same tab, and record:
 
 - whether every view shows the same selection;
 - whether every number and claim in the text agrees with what is displayed; and
 - whether anything is clipped, overlapping, or unreadable.
 
-Fix what you find. Do not hide a state that fails by removing it from the allowed values unless it is not a meaningful state for your audience, and say so if you do.
+Fix what you find, and record what you fixed in the same state test. Do not hide a failing state by removing it from the allowed values, unless it is not a meaningful state for your audience. If you remove one, note that down in that state test.
 
-## Step 5: Improve the readability of all four pieces
+## Step 5: Improve the readability of both routes
 
-Do the first part of this step without AI.
+Step 5 has four parts. Write all four in the Studio's **HW4 - Interaction and readability** tab. Before you revise, take an image of each new piece as it opens and in one other state, for the report (Step 6).
 
-Open each of your four pieces at full size and read it as a first-time reader from your audience. For the two new pieces, do this in more than one state. Look for readability problems:
+### Your critiques
+
+Do this part without AI. For each route, open its two pieces at full size and read them as a first-time reader from its audience. For the new piece, do this in more than one state. Look for readability problems:
 
 - text that is too small, too faint, or too dense to read;
 - text, legends, or marks that overlap, are clipped, or run off the page;
 - colors that cannot be told apart, or more colors than the reader can keep track of;
 - a legend or label that is far from what it names, so the reader has to search for it;
-- a control that is far from what it changes, or that gives no sign of what it is set to; and
-- anything that reads differently from one piece to the next, such as a color that changes its meaning.
+- a control that is far from what it changes, or that gives no sign of what it is set to;
+- anything that reads differently from one piece to the next, such as a color that changes its meaning; and
+- information that is unnecessary for the audience's question or makes the main message harder to find.
 
-In the Studio, write each problem as a critique in its own box, in your own words. Say where it is and what a reader would be unable to read, be slowed down by, or miss. Write at least two for each piece.
+Under **Readability critiques**, write the two most important problems for each route, one critique for each problem, in your own words. For each one, say where it is and what a reader would be unable to read, be slowed down by, or miss.
 
-Then give AI your four pieces and your audience, and ask it for a readability critique. Add its critiques to the Studio and say in each box that it came from AI. Judge each one yourself. If one of AI's critiques is wrong for your audience or your pieces, reject it and say why.
+### AI's critiques
 
-For every critique, add what you decided: fix, leave, or reject, and your reason. Then revise the pieces. AI may assist with the implementation. Keep each piece's objective and encodings.
+For each route, give AI the route's two pieces and audience, and ask it for the two most important readability problems. Add its critiques to the Studio and tick **Found by AI** on each. Judge each one yourself, and reject any that is wrong for your audience or your pieces.
 
-Finally, show your two new pieces to one person who has not seen them. A classmate is acceptable. Without explaining the piece, ask them:
+### Revise
+
+For every critique, choose **Fix**, **Leave** (a real problem you will not fix), or **Reject**, and give your reason under **Why**. Then revise the pieces. AI may assist with the implementation. Keep each piece's objective; if you change an encoding or scale, update its Studio documentation and explain how the change affects the reader's ability to compare states.
+
+### Reader test
+
+Show your two new pieces to someone who has not seen them, such as a final project teammate. Without explaining the piece, ask them:
 
 - What can you change here? What do you expect to happen when you do?
 - Now change it. What is the page showing you now?
 - Was there anything you could not read or had to search for?
 
-Record what they said and did in the Studio, under Reader tests. Revise at least one thing that the test revealed, and say what you changed and why.
+Record who they are and what they said and did under **Reader tests**. Revise at least one thing that the test revealed, and say what you changed and why in the same reader test.
 
 ## Step 6: Submit your work to Canvas
 
 Submit one report in PDF containing:
 
 1. The AI model you used in this assignment.
-2. The question, reasoning, visualization objective, and interaction plan for both new pieces (Step 1).
-3. An image of each new piece as it opens and in one other state, and a link or path to its Studio workspace (Step 2).
-4. The design specification and the interaction description for each new piece (Step 3).
-5. The states you tested, what you found in each, and what you fixed (Step 4).
-6. Your readability critiques and AI's, with your decision and reason for each, and an image of each of the four pieces before and after revision (Step 5).
-7. The reader test and the revision that followed it (Step 5).
-8. The exact chat conversation used for this assignment.
+2. An image of each finished new piece as it opens and in one other state.
+3. Images of each piece you revised, before and after (Step 5).
 
-Also submit the Studio project files needed to run all four pieces, including the data files used by them. Follow the packaging instructions provided in class.
+What you wrote in the Studio in Steps 1 to 5 is graded from the Studio fields. Do not duplicate it in your report.
 
-For **ChatGPT/Codex** users, make the chat public and paste the URL in your report.
-[TODO: finish instructions for other AI models.]
+Also compress your whole story folder, `stories/<your-story>/`, into one `.zip` file and submit it. It must include all four piece files, their data files, and `skeleton.yaml`, which holds everything you wrote in the Studio.
 
-We collect your exchanges with AI to understand how you described the interaction you wanted, checked its behavior across states, judged AI's critiques, and directed revision.

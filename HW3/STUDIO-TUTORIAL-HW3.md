@@ -1,0 +1,78 @@
+# Story Studio tutorial: HW3
+
+**HW3** | [HW4](../HW4/STUDIO-TUTORIAL-HW4.md) | Final project tutorial (forthcoming)
+
+The Story Studio is the course's tool for HW3, HW4 and the final project.
+
+It runs on your own computer and your story is a folder inside. Your data and your pieces are files in it and everything you type in the Studio is saved automatically in a file named `skeleton.yaml`.
+
+HW3 uses the tab **HW3 - Piece specification** and **Progress**. The other two tabs are for HW4 and the final project.
+
+## 1. Install and run
+
+You need [Node.js](https://nodejs.org) 20 or newer. Get the Studio from [TBD: link to studio]: a folder named `stories`. Then, in a terminal:
+
+```bash
+cd stories
+npm install
+npm run studio
+```
+
+Open http://localhost:5180, and keep the terminal open while you work.
+
+## 2. Start your story and add your data (Step 0)
+
+The Studio opens on example story `housing`, the course's worked example of Steps 1  to 3. Read it, but do not type in it or put files in its folder.
+
+![The top bar, with badges 1 and 2](img/01-top-bar.png)
+
+- ① **Story**: switch stories or start a new one.
+- ② **Progress**: what your pieces still need for the HW3 submission.
+
+To start your story:
+
+1. Open the Story menu (Figure 1 ①) and choose **Start a new story…**.
+2. Type a short title, such as "Cost of living since 2018", and choose **Create the story**.
+
+The line under the title now shows where your story is saved: `stories/<your-story>/skeleton.yaml`. The story opens on the tab **HW3 - Piece specification** (Figure 2).
+
+![A new story on the HW3 tab, with badges 1 and 2](img/02-new-story.png)
+
+- ① **Show the folder**: opens your story's `pieces` folder. Copy your data file into it.
+- ② **Piece 1** and **Piece 2**: one for each of your two openings (section 3).
+
+## 3. Plan your two openings (Step 1)
+
+Write about both openings before you make the pieces.
+
+1. Choose **Piece 1** (Figure 2 ②) and fill in its Opening boxes: Audience, Opening question, Reasoning, Analysis tasks, Data pattern and Audience action. The content you fill in saves automatically.
+2. Choose **Piece 2** and fill in your second opening the same way.
+
+![The Opening boxes of the example piece The pattern, filled in](img/03-hw3-opening.png)
+
+## 4. Make each piece (Step 2)
+
+A piece is one web page file and includes a title, its text, a chart drawn with code, labels, a legend and the data source. Work on it yourself or with AI. The Studio only shows it.
+
+1. Save the piece in your story's `pieces` folder locally under any name. If the Studio asks which piece it is, choose **Piece 1** or **Piece 2**.
+2. The piece takes the name of its file (Figure 4 ①). Choose it to see its page beside the boxes you wrote.
+3. To change the piece, edit the file and save it. The Studio shows the change directly.
+
+![The example piece The pattern with its file, with badges 1 to 3](img/09-piece-and-file.png)
+
+- ① The file of this piece. `the-pattern.html` shows as **The pattern**.
+- ② **See at full size**: shows the whole piece at once, so you can check it.
+- ③ **…**: moves the file to your other piece, if it is under the wrong one.
+
+## 5. Document the design (Step 3)
+
+For each finished piece, under its Opening boxes:
+
+1. Under **Encodings**, choose **Add an encoding** for each important encoding, and fill in Mark, Channel and What it represents.
+2. Write the **Visualization objective** as one paragraph.
+
+![Encodings rows and the Visualization objective, filled in](img/04-hw3-encodings-objective.png)
+
+Then open Progress (Figure 1 ②). It lists the pieces with no file yet and the boxes still empty, or reads "Nothing missing".
+
+Hover or click on the "i" button next to every topic for more information or hints.

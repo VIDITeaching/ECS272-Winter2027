@@ -4,6 +4,12 @@ In HW1, you created two visualizations and evaluated them from the audience's pe
 
 Your work will be evaluated primarily on your reasoning and critical judgment—not programming complexity or visual novelty.
 
+## Before you start
+
+You will reuse your work from HW1 and write one PDF report documenting this assignment. Include images of both original candidates and the revised visualization in the report.
+
+See Step 6 for what to submit.
+
 ## Step 0: Setup
 
 Begin a new conversation with AI.
@@ -117,7 +123,3 @@ Submit one report in PDF containing:
 6. AI's design suggestions and your evaluation for both candidates (step 4).
 7. An image of the revised visualization, the extended visualization objective, and what is asked from step 5.
 
-For **ChatGPT/Codex** users, make the chat public and paste the URL in your report.
-[TODO: finish instructions for other AI models.]
-
-We collect your exchanges with AI to understand how you communicated intent, evaluated a suggestion, and directed revision.

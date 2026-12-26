@@ -9,6 +9,12 @@ You will play two roles:
 
 Your work will be evaluated primarily on your reasoning, critical judgment, and revision—not programming complexity or visual novelty.
 
+## Before you start
+
+You will use AI to create and revise visualizations and write one PDF report documenting your work. Include an image of each candidate and the revised visualization in the report.
+
+See Step 6 for what to submit.
+
 ## Step 1: Choose a dataset from the following list
 
 Each of the following datasets can be downloaded as CSV files. Check out what each dataset is about before deciding what you want to communicate. AI may assist with this exploration.
@@ -68,7 +74,7 @@ Document the following:
 - What is the reason behind your revision?
 - Now pretend you are the audience again, in what ways do you think the revision improves this visualization?
 
-## Step 6. Submit your work to Canvas
+## Step 6: Submit your work to Canvas
 
 Submit one report in PDF containing:
 
@@ -77,9 +83,4 @@ Submit one report in PDF containing:
 3. Two candidate visualizations as images, and what is asked from step 3.
 4. Your audience critiques for both visualizations (see step 4).
 5. The revised visualization as an image, and what is asked from step 5.
-6. The exact chat conversation. See below for more detailed instructions.
 
-For **ChatGPT/Codex** users, make the chat public and paste the URL in your report.
-[TODO: finish instructions for other AI models.]
-
-We collect your exchanges with AI to understand how you communicated intent, evaluated a suggestion, and directed revision.
