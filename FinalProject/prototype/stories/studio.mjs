@@ -58,7 +58,7 @@ const port = portAsked();
 const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript" };
 // What a piece's page may load from the project: the page itself, its own files and what
 // they import, and the data, fonts, pictures, sound and video a piece may keep beside it.
-// A file of any other kind is not served. README.md lists these for the student.
+// A file of any other kind is not served. REFERENCE.md lists these for the student.
 const source = {
   ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".map": "application/json",
   // data

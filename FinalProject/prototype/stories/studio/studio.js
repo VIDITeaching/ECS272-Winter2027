@@ -1383,7 +1383,7 @@ const READ_TIP = about("Test plays your story as a reader would meet it, with th
   ["Back and Next", "Next goes to the piece that comes next on the route, unless a rule changes what comes next. Back returns to the piece seen before."],
   ["Ask", "Type something the reader says on this piece. The agent chooses the rule that fits and does what that rule says. When no rule fits, it declines and does what your fallback policy says. When the agent cannot finish, the reason is shown under the box and listed under What the agent did, and what you typed stays in the box."],
   ["A changed piece", "When a rule changes a piece, the agent edits a copy of the piece's main file and the copy is shown. An edit takes tens of seconds. Nothing checks it, so a copy can show a wrong number or stop working."],
-  ["The key", "The agent is a model called with your own key. Each Start, each ask and each change to a piece is a call that is charged to that key. stories/README.md says how to add the key."],
+  ["The key", "The agent is a model called with your own key. Each Start, each ask and each change to a piece is a call that is charged to that key. stories/REFERENCE.md says how to add the key."],
 ]);
 // The reader as chosen, in one fixed order, to tell whether the rules were sorted for them.
 const readerKey = () => JSON.stringify(Object.entries(state.read.reader).filter(([, pos]) => pos).sort());

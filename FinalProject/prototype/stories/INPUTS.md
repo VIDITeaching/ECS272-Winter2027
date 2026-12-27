@@ -2,7 +2,7 @@
 
 This is the model behind the final project's authoring tool: the terms, what you
 specify, and what each part is graded on. The studio, `skeleton.yaml` and the check
-script follow it. [README.md](README.md) describes how to run them.
+script follow it. [REFERENCE.md](REFERENCE.md) describes how to run them.
 
 ## Terms
 
@@ -43,7 +43,7 @@ that follow each other have a link, and every rule has an action and its words. 
 holds you to three things that are easy to miss: one characteristic is marked as being
 about prior knowledge, a link's question ends with a question mark, and a box with fewer
 than four words, a short question included, is marked to look at again.
-[README.md](README.md) lists every check. Everything else is read by the grader.
+[REFERENCE.md](REFERENCE.md) lists every check. Everything else is read by the grader.
 
 The check script and the grading sheet always count every problem and show every line of
 the rubric. In the studio, Progress checks what the tab chosen at the top of the page asks
@@ -290,7 +290,7 @@ write them in the report and the tool has no input for them:
   positions you choose, and try your test asks. The agent sorts the rules for that
   reader, changes a copy of a piece and never your file, follows a wired arrow exactly,
   and declines under the fallback policy when no rule fits. Each thing it does is one
-  of the three results a test ask records. [README.md](README.md) describes it.
+  of the three results a test ask records. [REFERENCE.md](REFERENCE.md) describes it.
 
 ## Worked example: the housing story
 
