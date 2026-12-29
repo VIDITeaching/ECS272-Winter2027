@@ -15,19 +15,21 @@ The page now shows your two routes.
 ![The two routes of the example story, with badges 1 to 3](img/14-hw4-routes.png)
 
 - ① The three tabs: choose the one you are working on.
-- ② **Route 1** and **Route 2**: each row is one route, with your HW3 piece and the new piece after it. Choose a row to open that route below.
+- ② **Route A** and **Route B**: each row is one route, with your HW3 piece and the new piece after it. Choose a row to open that route below.
 - ③ **Audience**: the one from HW3. It is not editable, because pieces on the same route need to follow the same audience.
 
 ## 2. Plan two interactive pieces (Step 1)
 
-1. Choose **Route 1** (Figure 1 ②). Your HW3 piece is on the left. The right side is for the new piece, which has no file yet.
+1. Choose **Route A** (Figure 1 ②). Your HW3 piece is on the left. The right side is for the new piece, which has no file yet.
 2. Fill in the boxes of the new piece: Question, Reasoning, Analysis tasks, Data pattern and Audience action.
-3. Choose **Route 2** and do the same.
+3. Choose **Route B** and do the same.
+
+Both pieces stay in view as you scroll down. Drag the line under them to make them smaller or larger, or all the way up to hide them. Double-click the line to go back to the original size.
 
 ## 3. Make each piece (Step 2)
 
 1. With the HW4 tab open, save each new piece in your story's `pieces` folder.
-2. When the Studio asks which route the new piece is for, choose **Route 1** or **Route 2**. The new piece takes the name of its file and keeps what you wrote.
+2. When the Studio asks which route the new piece is for, choose **Route A** or **Route B**. The new piece takes the name of its file and keeps what you wrote.
 
 If a piece is on the wrong route, choose the **…** button above it to move it.
 
@@ -50,9 +52,9 @@ The rest of HW4 shows on the page once a new piece has its file. For each new pi
 
 ## 6. Critiques and the reader test (Step 5)
 
-1. Choose **Route 1**. Under **Readability critiques of this route (Route 1)**, choose **Add a critique** for each problem: two that you found and two that AI found. For the two from AI, tick **Found by AI** (Figure 3 ①).
+1. Choose **Route A**. Under **Readability critiques of this route (Route A)**, choose **Add a critique** for each problem: two that you found and two that AI found. For the two from AI, tick **Found by AI** (Figure 3 ①).
 2. For each critique, fill in **Problem**, then **Decision** and **Why** (Figure 3 ②).
-3. Choose **Route 2** and do the same.
+3. Choose **Route B** and do the same.
 4. Under **Reader tests**, at the end of the page (Figure 3 ③), choose **Add a reader test** and fill in its boxes.
 
 ![Critiques and a reader test of the example story, with badges 1 to 3](img/15-hw4-critiques.png)

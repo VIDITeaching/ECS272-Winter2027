@@ -3,6 +3,8 @@
 // New York's are to the left of the middle, and San Francisco's are to the right.
 // The data is housing.csv, the data file beside this one.
 // The data is from R2D3, A Visual Introduction to Machine Learning (CC BY-NC-SA 4.0).
+// Do not copy the fonts, colors or layout of this example. Choose a style that fits your own
+// story and audience.
 import * as d3 from "d3";
 import csv from "./housing.csv";
 

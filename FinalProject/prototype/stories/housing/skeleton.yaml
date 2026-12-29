@@ -25,9 +25,9 @@ story:
 # a piece by adding a file to this story's pieces folder: a plain page (.html) or a
 # React component (.jsx or .tsx). The studio lists it here, with its id and name. A piece
 # that is written about before its file exists is listed with planned: true until that file
-# is saved. Under Pieces in the studio you write its audience, question, reasoning,
-# analysis, pattern, task, encodings and objective, and for homework 4 its interaction and the
-# states you tested. Under Story you write what it emphasizes and what it assumes of the reader.
+# is saved. In the studio you write its audience, question, reasoning, analysis, pattern,
+# task, encodings and objective, and for homework 4 its interaction and the states you
+# tested. Under Story you write what it emphasizes and what it assumes of the reader.
 pieces:
   - id: the-pattern
     name: The pattern
@@ -415,8 +415,8 @@ characteristics: []
 # readers it is for, and why it exists.
 # ---------------------------------------------------------------------------------------
 routes:
-  - id: route-1
-    name: Route 1
+  - id: route-a
+    name: Route A
     pieces: [the-pattern, price-by-home-size]
     for: {}
     why: ""
@@ -469,8 +469,8 @@ routes:
           legend. The AI also suggested paler dots for the other sizes. I did
           not do that, because in "The pattern" a paler dot is a listing
           outside the middle half.
-  - id: route-2
-    name: Route 2
+  - id: route-b
+    name: Route B
     pieces: [bedrooms, homes-by-budget]
     for: {}
     why: ""

@@ -32,10 +32,9 @@ story:
 # a piece by adding a file to this story's pieces folder: a plain page (.html) or a
 # React component (.jsx or .tsx). The studio lists it here, with its id and name. A piece
 # that is written about before its file exists is listed with planned: true until that file
-# is saved. Under Pieces in the studio you write its audience, question, reasoning,
-# analysis, pattern, task, encodings and objective, and for homework 4 its interaction and
-# the states you tested. Under Story you write what it emphasizes and what it assumes of
-# the reader.
+# is saved. In the studio you write its audience, question, reasoning, analysis, pattern,
+# task, encodings and objective, and for homework 4 its interaction and the states you
+# tested. Under Story you write what it emphasizes and what it assumes of the reader.
 pieces: []
 
 

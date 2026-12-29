@@ -1,13 +1,13 @@
 // The openings of a story, and the new piece that follows each of them, for homeworks 3 and 4.
 //
 // Homework 3 asks for two openings, and each is written before its piece exists. So a story
-// has two from the start, named Piece 1 and Piece 2, and an opening waits for its file. The
+// has two from the start, named Opening A and Opening B, and an opening waits for its file. The
 // student saves the file in the pieces folder under any name, and the opening it belongs to
 // takes the file's id and name.
 //
 // Homework 4 adds one new piece after each opening, for the same audience. An opening and what
 // follows it are a route. So a story that is put on homework 4 is given two routes, each with
-// its new piece, named New piece 1 and New piece 2, and they wait for their files the same way.
+// its new piece, named New piece A and New piece B, and they wait for their files the same way.
 //
 // An opening or a new piece is an entry of `pieces` in skeleton.yaml. One that waits has
 // planned: true. Which of them a new file belongs to is decided here only when there is no
@@ -38,11 +38,14 @@ const parse = (text) => { if (last[0] !== text) last = [text, obj(YAML.parse(tex
 const entries = (text) => objs(parse(text).pieces).filter((p) => has(p.id));
 // A name the studio gave: the one that goes with the id. A name the student typed is kept.
 const given = (p) => !has(p.name) || idOf(String(p.name)) === String(p.id);
-// The names the studio gives before there is a file: Piece 1 to an opening, New piece 1 to the piece after it, and Route 1.
-const OPENING = "Piece", NEW = "New piece", ROUTE = "Route";
+// The names the studio gives before there is a file: Opening A to an opening, New piece A to the piece after it, and Route A.
+const OPENING = "Opening", NEW = "New piece", ROUTE = "Route";
+const letter = (n) => (n <= 26 ? String.fromCharCode(64 + n) : String(n));
+// A story from before may still have the ones with numbers: Piece 1, New piece 1 and Route 1.
+const GIVEN = { [OPENING]: /^(?:opening-[a-z]|(?:opening|piece)-\d+)$/, [NEW]: /^new-piece-(?:[a-z]|\d+)$/, [ROUTE]: /^route-(?:[a-z]|\d+)$/ };
 // The first name of one kind that is not taken, counting from `n`.
-function freeName(taken, n, kind = OPENING) { while (taken.has(`${idOf(kind)}-${n}`)) n++; return { id: `${idOf(kind)}-${n}`, name: `${kind} ${n}` }; }
-const isGiven = (p, kind) => given(p) && new RegExp(`^${idOf(kind)}-\\d+$`).test(String(p.id));
+function freeName(taken, n, kind = OPENING) { const name = () => `${kind} ${letter(n)}`; while (taken.has(idOf(name()))) n++; return { id: idOf(name()), name: name() }; }
+const isGiven = (p, kind) => given(p) && GIVEN[kind].test(String(p.id));
 
 // The routes with a piece of the story on them, each with its place in the file and its pieces in order.
 export function routesOf(sk) {
@@ -125,12 +128,12 @@ export function arrange(text, onDisk, hw4 = false) {
   if (hw4) {
     // Two openings each start a route. A route is made for one that has none, and the opening too when it is missing.
     const sk = parse(text), made = routesOf(sk), used = new Set(made.flatMap((r) => r.ids)), free = entries(text).filter((p) => shown(p) && !used.has(String(p.id))).map((p) => String(p.id));
-    const names = new Set(objs(sk.routes).map((r) => String(r.id))), place = (id) => entries(text).findIndex((p) => String(p.id) === id);
+    const names = new Set(objs(sk.routes).map((r) => String(r.id))), [one, two] = [["route-a", "route-1"], ["route-b", "route-2"]].map((ids) => ids.some((id) => names.has(id))), place = (id) => entries(text).findIndex((p) => String(p.id) === id);
     for (let n = made.length + 1; n <= OPENINGS; n++) {
-      const lone = made.length === 1 && names.has("route-2") && !names.has("route-1"), next = freeName(taken(), lone ? 1 : n), id = free.shift() ?? next.id;
+      const lone = made.length === 1 && two && !one, next = freeName(taken(), lone ? 1 : n), id = free.shift() ?? next.id;
       if (id === next.id) change("add", ["pieces"], { ...next, planned: true });
-      // The route of the first opening comes first, also when the route of the other one is there already, unless that one is Route 1.
-      const first = lone || (made.length === 1 && !names.has("route-1") && place(id) < place(made[0].ids[0])), route = { ...freeName(names, first ? 1 : n, ROUTE), pieces: [id], for: {}, why: "", critiques: [] };
+      // The route of the first opening comes first, also when the route of the other one is there already, unless that one is Route A.
+      const first = lone || (made.length === 1 && !one && place(id) < place(made[0].ids[0])), route = { ...freeName(names, first ? 1 : n, ROUTE), pieces: [id], for: {}, why: "", critiques: [] };
       names.add(route.id);
       change("add", ["routes"], first ? made[0].route : route);
       if (first) change("set", ["routes", made[0].at], route);
@@ -190,9 +193,13 @@ export function leave(text, to) {
   // In the final project every piece has an audience of its own. One that has none yet starts with its opening's.
   const later = followers(parse(text));
   for (const r of routesOf(parse(text))) { const { audience } = entry(r.ids[0]); if (has(audience)) for (const id of r.ids.slice(1)) if (later.has(id) && !has(entry(id).audience)) change("set", ["pieces", `#${id}`, "audience"], audience); }
-  // The openings it was started with go too, when they still wait, have nothing written, and are used nowhere.
+  // The openings it was started with go too, when they still wait, have nothing written, and are used nowhere. One that has a used
+  // opening after it stays, because the place of an opening gives it its letter: what is written under Opening B stays under Opening B.
   const sk = parse(text), spare = (p) => waits(p) && !written(p) && isGiven(p, OPENING) && !named(String(p.id), sk.routes, sk.links, sk.adaptation, sk.tests);
-  for (const [i, p] of [...list(sk.pieces).entries()].reverse()) if (spare(obj(p))) change("remove", ["pieces", i]);
+  for (const [i, p] of [...list(sk.pieces).entries()].reverse()) {
+    if (spare(obj(p))) change("remove", ["pieces", i]);
+    else if (!later.has(String(obj(p).id)) && obj(p).planned !== false) break;
+  }
   return text;
 }
 

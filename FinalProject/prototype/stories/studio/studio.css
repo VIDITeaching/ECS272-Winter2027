@@ -10,11 +10,11 @@
   --flag-bg: #F8E4E1;
   --ok: #1C6A4C;
   --ok-bg: #DDEFE6;
-  --a0: #C2317A;
-  --a1: #0C7A84;
+  --a0: #974263;
+  --a1: #0B6871;
   --a2: #A86400;
-  --a3: #5847B5;
-  --a4: #3B7A2B;
+  --a3: #583977;
+  --a4: #46703D;
   --field: #FFFFFF;
   --k0: #2F6DB5;
   --k1: #C8553D;
@@ -40,11 +40,11 @@
     --flag-bg: #3B1C19;
     --ok: #74D3A8;
     --ok-bg: #15332A;
-    --a0: #F071B0;
+    --a0: #DF84A8;
     --a1: #45C3CD;
     --a2: #EFA83C;
-    --a3: #A394FF;
-    --a4: #7FCB66;
+    --a3: #A886CF;
+    --a4: #91C580;
     --field: #0F171D;
     --k0: #6FA8E8;
     --k1: #F08A6E;
@@ -76,7 +76,7 @@ i { color: var(--quiet); }
 h1 { font: 600 26px/1.15 var(--text); letter-spacing: -0.01em; }
 .title h1 { font-size: 27px; line-height: 1.2; }
 .title .quiet { color: color-mix(in srgb, var(--on) 74%, var(--band)); }
-.saved { margin-left: 10px; color: #8CD6B3; font-weight: 500; }
+.saved { display: inline-block; min-width: 84px; margin-left: 10px; color: #8CD6B3; font-weight: 500; }
 /* Text that is typed and not in the file yet is said in another color than "Saved" */
 .saved.not { color: #F2C27A; }
 /* The controls are one family: one height, one corner, one type. */
@@ -548,23 +548,36 @@ button.lname { cursor: pointer; }
 .modes .sliding [role="tab"][aria-selected="true"] { background: none; }
 .modes .sliding [aria-selected="true"]::before, .modes .sliding [aria-selected="true"]::after { display: none; }
 /* The routes of homework 4, at the end of the band while the rows they are chosen in are out of view: one small switch, not more tabs. */
-.rpick { flex: 0 1 auto; display: flex; align-self: center; gap: 2px; min-width: 0; margin: 0 0 7px auto; padding: 3px; border-radius: 8px; background: color-mix(in srgb, var(--on) 14%, var(--band)); visibility: hidden; }
-.modes.past .rpick { visibility: visible; }
+.rpick { flex: 0 1 auto; display: flex; align-self: center; gap: 2px; min-width: 0; margin: 0 0 7px auto; padding: 3px; border-radius: 8px; background: color-mix(in srgb, var(--on) 14%, var(--band)); }
+.modes:not(.past) .rpick { display: none; }
+.modes:not(.past) .rpick + .folder { margin-left: auto; }
 .rpick button { flex: 0 1 auto; min-width: 0; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 13px; border: 0; border-radius: 5px; background: none; font: 600 14.5px/20px var(--label); color: var(--on); }
 .rpick button:hover { background: color-mix(in srgb, var(--on) 14%, transparent); }
 .rpick button:focus-visible { outline-color: var(--on); outline-offset: -2px; }
 .rpick button[aria-pressed="true"] { background: var(--on); color: #1B2C37; }
 .rpick button[aria-pressed="true"]:focus-visible { outline-color: #1B2C37; outline-offset: -4px; }
+/* Homeworks 3 and 4: the folder for the pieces and their data. Its help opens under the row, as far to the right as the line goes. */
+.folder { position: relative; flex: none; display: flex; align-items: center; align-self: center; gap: 12px; margin: 0 0 7px auto; font: 500 15px/1.2 var(--label); white-space: nowrap; color: color-mix(in srgb, var(--on) 74%, var(--band)); }
+.folder .what { margin-right: -4px; }
+.folder .info { margin-top: 2px; }
+.folder code { padding: 0; background: none; font: inherit; }
+.folder .info > summary { border-color: color-mix(in srgb, var(--on) 60%, var(--band)); color: var(--on); }
+.folder .info > summary:hover, .folder .info[open] > summary { background: var(--on); border-color: var(--on); color: #1B2C37; }
+.folder .info > summary:focus-visible { outline-color: var(--on); }
+.folder .info > .tip { left: auto; top: calc(100% + 7px); width: min(48ch, 100vw - 2 * var(--edge)); max-height: calc(100vh - 180px); overflow-y: auto; white-space: normal; }
 /* See at full size, for the pieces of the homework that is open. It is always at the end of the band. */
 .full { flex: none; display: inline-flex; align-items: center; align-self: center; gap: 8px; height: 34px; margin: 0 0 7px auto; padding: 0 13px; border: 1px solid color-mix(in srgb, var(--on) 44%, var(--band)); border-radius: 7px; background: none; font: 500 15px/1.2 var(--label); color: var(--on); white-space: nowrap; }
-.rpick + .full { margin-left: 0; }
+.folder .full { margin: 0; }
+.modes > * + :is(.folder, .full):not(nav + *) { margin-left: 0; }
 .full:hover { border-color: color-mix(in srgb, var(--on) 72%, var(--band)); }
 .full:focus-visible { outline-color: var(--on); }
 @media (max-width: 1100px), (max-height: 760px) { .top { padding-top: 16px; padding-bottom: 10px; } .title { gap: 3px; } .title h1 { font-size: 23px; } .modes { --pad: 20px; } .modes [role="tab"] { padding-top: 9px; padding-bottom: 11px; font-size: 17px; } }
-/* Its words go where there is no room for them: on a narrow window, and earlier beside more than two routes. */
-@media (max-width: 1240px) { .rpick:has(> :nth-child(3)) + .full { padding: 0 10px; } .rpick:has(> :nth-child(3)) + .full span { display: none; } }
-@media (max-width: 980px) { .full { padding: 0 10px; } .full span { display: none; } }
-@media (max-width: 480px) { .full { display: none; } }
+/* What the row has no room for goes, one after the other, as fitBar in studio.js says. It measures the row at the width that it would like to have. */
+.modes.sizing { width: max-content; }
+.modes.nopath .folder code, .modes.nowords .what, .modes.nofull > .full span, .modes.noshow .folder .full span, .modes.nonames [aria-selected="false"] span, .modes.noname [role="tab"] span, .modes.nohelp .folder .info, .modes.nofolder .folder { display: none; }
+.modes.nofull > .full, .modes.noshow .folder .full { padding: 0 10px; }
+.modes.tight.sizing .rpick button { max-width: 96px; }
+@media (max-width: 480px) { .modes > .full { display: none; } }
 @media (max-height: 760px) { .left { padding-top: 6px; } .stage { margin-top: 14px; } }
 @media (max-width: 900px) { .title h1 { font-size: 21px; } .modes { --foot: 7px; --pad: 13px; } .modes nav { gap: 4px; } .modes [role="tab"] { font-size: 16px; } }
 @media (max-width: 740px) { .modes [role="tab"]:not([aria-selected="true"]) span { display: none; } }
@@ -624,7 +637,13 @@ button.lname { cursor: pointer; }
 .grip:hover, .grip:focus-visible, .resizing .grip { border-left-color: var(--ink); outline: none; }
 .grip:hover::after, .grip:focus-visible::after, .resizing .grip::after { background: var(--ink); }
 .resizing { cursor: col-resize; user-select: none; -webkit-user-select: none; }
-.resizing iframe { pointer-events: none !important; }
+.resizing iframe, .sizingpieces iframe { pointer-events: none !important; }
+/* The line under the two pieces of homework 4, dragged to change how large they are. */
+.grip.under { display: none; position: absolute; z-index: 1; top: auto; bottom: -3px; left: calc(-100% - 40px); right: 0; width: auto; max-width: none; height: 17px; border: 0; background: none; cursor: row-resize; }
+.grip.under::before { content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 1px; background: var(--rule); }
+.grip.under::after { left: calc(50% - 24px); top: auto; bottom: 1px; width: 48px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--quiet) 60%, var(--paper)); }
+.grip.under:is(:hover, :focus-visible)::before, .grip.under:is(:hover, :focus-visible)::after, .sizingpieces .grip.under::before, .sizingpieces .grip.under::after { background: var(--ink); }
+.sizingpieces { cursor: row-resize; user-select: none; -webkit-user-select: none; overflow-anchor: none; }
 
 /* The map, and the rows under Pieces, scroll sideways in their own space. An edge with more past it fades, and the bar that scrolls it stays in view. */
 :is(.lanes, .prows)::-webkit-scrollbar { height: 10px; }
@@ -766,13 +785,33 @@ button.lname { cursor: pointer; }
 /* Homework 3, under Pieces: a row for each piece, with its audience beside it. Under the rows are the boxes of the piece that is chosen, and beside them is its page, which stays in view.
    The page takes up to two thirds of the width, as long as all of it fits in the height of the window and it is no larger than it is, and the boxes take the rest. */
 .owork { display: grid; grid-template-columns: minmax(500px, 1fr) minmax(0, min(64% - 36px, 1203px, max(520px, (100vh - 130px) * 1.6))); gap: 0 36px; align-items: start; margin-top: 18px; }
-.openings { display: grid; gap: 4px; }
+.openings { display: grid; gap: 4px; margin: 0 -14px; }
 .orow { display: flex; align-items: center; gap: 24px; padding: 10px 12px 10px 14px; border: 1.5px solid transparent; border-radius: 10px; }
 .orow[data-piece] { cursor: pointer; }
 .orow[data-piece]:not(.on):hover { border-color: var(--rule); }
 .orow.on { background: var(--sheet); border-color: var(--rule); }
 .oaud { flex: 1 1 0; min-width: 0; text-wrap: pretty; font-size: 15px; line-height: 1.4; color: var(--quiet); }
 .oaud .lab { color: var(--ink); }
+/* Under the name of an opening, the label of its audience is quiet. It is left out while nothing is written there. */
+.oaud > .oname + .lab { font-size: 13px; font-weight: 500; color: var(--quiet); }
+.oaud:has(> .aud:empty) > .oname + .lab { display: none; }
+/* The name of an opening or a route, in its color: in its row, and large over what is open under the rows. */
+.t0 { --own: var(--a1); }
+.t1 { --own: var(--a3); }
+.t2 { --own: var(--a0); }
+.t3 { --own: var(--a4); }
+.oname { font: 600 20px/1.25 var(--label); color: var(--own, var(--ink)); }
+.oaud > .oname { display: block; margin-bottom: 3px; }
+.orow .rcard[aria-pressed="true"] { border-color: var(--own, var(--ink)); }
+.orow .rcard[aria-pressed="true"] .nname { background: var(--own, var(--ink)); }
+@media (prefers-color-scheme: dark) {
+  .orow:is(.t0, .t1, .t2, .t3) .rcard[aria-pressed="true"] .nname { background: color-mix(in srgb, var(--own) 38%, var(--sheet)); color: var(--ink); }
+}
+.oline { margin-top: 16px; padding-top: 11px; border-top: 3px solid var(--own, var(--ink)); }
+.oline .oname { font-size: 30px; line-height: 1.1; }
+/* The piece's own name is on the line under it, as on Homework 4. The (i) stands in the middle of the large letters. */
+.oline .its { order: 1; flex: 1 1 100%; margin-top: -6px; font: 600 20px/1.3 var(--label); color: var(--ink); }
+.oline .info { margin-top: 3px; }
 .aud { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .left { --k: 0.12; --card: calc(1200px * var(--k) + 3px); }
 .rcard { flex: none; display: grid; width: var(--card); padding: 0; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; background: var(--sheet); }
@@ -794,11 +833,12 @@ div.pfile .menu > .items { left: auto; right: 0; }
 .nopage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; aspect-ratio: 1200 / 750; border: 1.5px dashed var(--rule); border-radius: 6px; color: var(--quiet); font-size: 15px; padding: 16px; text-align: center; }
 /* Homework 4: what is said of a new piece with no file is at the top of its place, so that it is in view when the page opens. */
 .pcol .nopage { justify-content: flex-start; padding-top: 20px; }
+.pair.blank .nopage { aspect-ratio: auto; min-height: 88px; padding-bottom: 20px; max-width: 1203px; }
 .nopage .spare { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .nopage .add { color: var(--ink); background: var(--sheet); }
 /* A file that is new while two pieces wait: which piece it is, asked where the rows are, and kept in view until it is answered. */
 .newfile { position: sticky; top: calc(var(--bar, 0px) + 12px); z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; max-width: 620px; margin-top: 16px; padding: 12px 14px; border: 1.5px solid var(--ink); border-radius: 10px; background: var(--sheet); box-shadow: 0 8px 24px rgb(0 0 0 / 0.2); }
-.newfile:has(~ .pair) { top: calc(var(--bar, 0px) + 50px); }
+.newfile:has(~ .pair) { top: calc(var(--bar, 0px) + var(--names, 46px) + 4px); }
 .newfile .acts { margin-top: 0; gap: 8px; }
 .newfile .add { background: var(--ink); color: var(--paper); font-weight: 600; }
 .newfile .add.none { background: none; color: var(--ink); }
@@ -834,9 +874,19 @@ div.pfile .menu > .items { left: auto; right: 0; }
 
 /* Homework 4: the opening and the new piece of the route that is open, side by side. The cells at one place in the two columns share a line, so their boxes line up. */
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
-.pair { margin-top: 2px; }
-.pcol { display: grid; grid-row: 1 / span 14; grid-template-rows: subgrid; min-width: 0; }
+.pair { position: relative; z-index: 2; margin-top: 8px; }
+.pcol { display: grid; grid-row: 1 / span 16; grid-template-rows: subgrid; min-width: 0; }
+.pair > :is(.pnew, .ptail) { min-width: 0; }
+/* The interaction and the states, and then the critiques, are the last two lines of the two columns, from side to side. */
+@media (min-width: 1001px) {
+  .pcol { grid-column: 1; }
+  .pcol + .pcol { grid-column: 2; }
+  .pair > .pnew { grid-column: 1 / -1; grid-row: 15; }
+  .pair > .ptail { grid-column: 1 / -1; grid-row: 16; }
+}
 .pcell { position: relative; min-width: 0; overflow-wrap: anywhere; }
+/* What is scrolled to by itself, such as a route that was chosen, starts a little under the tabs. */
+.pcol, .pair { scroll-margin-top: calc(var(--bar, 0px) + 56px - var(--clear, 0px)); }
 /* In a very wide window what is written about a piece is as wide as its page. */
 .pcell > * { max-width: 1203px; }
 /* What is left over then goes between the two columns, so that the right one ends at the edge of the page. */
@@ -848,19 +898,42 @@ div.pfile .menu > .items { left: auto; right: 0; }
 .pcell > h3 { font: 600 17px/1.3 var(--label); }
 /* The name of a piece, and on the same line its file and what can be done with the file. All of them stand on one line of writing. */
 .pline { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; min-height: 28px; padding-bottom: 8px; }
-.pline .pname { font: 600 22px/1.3 var(--label); }
+.pline .pname { font: 600 20px/1.3 var(--label); }
 .pline .which { color: var(--quiet); }
 .pline .pfile { margin: 0; }
-/* The names cover the space between the two columns too, so that no piece of a line shows there. */
-.pcol:first-child > .pcell:first-child { box-shadow: 40px 0 0 var(--paper); }
+/* The names, and the pages where they stay, cover the space between the two columns too, so that nothing shows or can be clicked there. */
+@media (min-width: 1001px) { .pcol:first-child > :is(.pcell:first-child, .pcell.page)::before { content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: 40px; background: inherit; }
+  .pcol:first-child > :is(.pcell:first-child, .pcell.page) { box-shadow: -6px 0 0 var(--paper); }
+  .pcol + .pcol > :is(.pcell:first-child, .pcell.page) { box-shadow: 6px 0 0 var(--paper); }
+}
 /* The names of the two pieces stay in view over their boxes, under the tabs. */
-.pcell:first-child { position: sticky; top: var(--bar, 0px); z-index: 2; padding-top: 8px; background: linear-gradient(var(--paper) calc(100% - 1px), transparent 0); }
+.pcell:first-child { position: sticky; top: var(--bar, 0px); z-index: 3; padding-top: 8px; background: linear-gradient(var(--paper) calc(100% - 1px), transparent 0); }
 /* The menu of a piece opens over a question about a new file, which stays in view too. */
-.pcell:first-child:has(.menu[open]) { z-index: 4; }
+.pair:has(:is(.menu, .info)[open]) { z-index: 4; }
+.newfile ~ .pair:has(:is(.menu, .info)[open]) { background: var(--paper); }
+/* Homework 4: the pages of the two pieces stay in view too, as the page does under homework 3. They stay as far as the reader tests, which are about the whole story.
+   They take half of what is under the tabs, and in a high window as much as leaves 400px for what is written, until the line under them is dragged. In a low or a narrow window they scroll away. */
+@media (min-width: 1001px) and (min-height: 640px) {
+  .pcell.page { --room: calc(100vh - var(--bar, 0px) - var(--names, 0px) - 14px); position: sticky; top: calc(var(--bar, 0px) + var(--names, 0px)); z-index: 2; margin-bottom: 3px; padding-bottom: 14px; background: linear-gradient(var(--paper) calc(100% - 1px), transparent 0); }
+  .pair:not(.blank) .pcell.page > :not(.grip) { max-width: min(1203px, var(--wide, max(var(--room) * 0.8, (var(--room) - 400px) * 1.6)), (var(--room) - 160px) * 1.6); }
+  /* With the line all the way up they are gone. Their pages go on running, so that they are whole when the line comes down again. */
+  .nopieces .pair:not(.blank) .pcell.page > :not(.grip) { height: 0; padding: 0; border: 0; overflow: hidden; visibility: hidden; }
+  .grip.under { display: block; }
+  /* A place that waits for its file is as high as the page beside it, or as high as its words. */
+  .pair:not(.blank) .nopage .add { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  /* It is the line over what is written too. */
+  .pair:has(.grip.under) .pcell:nth-child(4) { margin-top: 1px; }
+  .pair:has(.grip.under) .pcell:nth-child(4)::before { display: none; }
+  /* The pages stop 3px before the end of their part, so its last button does too. Otherwise its lower edge would show under them. */
+  .pair > .ptail { padding-bottom: 3px; }
+  .pcell:first-child { background: var(--paper); }
+  .pcell:first-child.stuck::after { display: none; }
+  .pcell.page :is(button, iframe, .grip) { scroll-margin-top: calc(-1 * var(--clear, 0px)); }
+}
 /* What stays at the top has an edge while the page runs under it. */
 .stuck::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 1px solid var(--rule); }
 /* It is in view by itself, so the page stays where it is when the Tab key or an arrow key comes to it. */
-.modes button, :is(.pcell:first-child, .phead, .ptail > .group > h3) :is(button, summary) { scroll-margin-top: calc(-1 * var(--clear, 0px)); }
+:is(.modes, .pcell:first-child, .phead, .ptail > .group > h3) :is(button, summary) { scroll-margin-top: calc(-1 * var(--clear, 0px)); }
 .pcell > .found { margin-bottom: 10px; }
 .pcell > .group { margin: 0; padding: 0; border: 0; }
 .group > textarea, .pcell .acts { margin-top: 10px; }
@@ -883,6 +956,7 @@ div.pfile .menu > .items { left: auto; right: 0; }
 /* The names of the two pieces do not stay over these, so what is scrolled to comes up to the tabs. */
 .ptail > .group { min-width: 0; margin-top: 0; border-top: 0; scroll-margin-top: calc(var(--bar, 0px) + 14px - var(--clear, 0px)); }
 /* The reader tests are not part of a route: they start again as far down, and with a heading as large, as a route does. */
+.pair ~ .ptail { margin-top: 0; border-top: 0; }
 .ptail > .whole { margin-top: 60px; border-top: 1.5px solid var(--ink); }
 .ptail > .whole > h3 { font-size: 24px; line-height: 1.25; }
 .ptail > .whole > h3 + .quiet { margin-top: 10px; }
@@ -904,9 +978,9 @@ div.pfile .menu > .items { left: auto; right: 0; }
   .ptwo > [data-list="states"] > :not(.crit) { grid-column: 1 / -1; }
   .ptwo > [data-list="states"] > .crit { grid-template-rows: 1fr auto; padding-bottom: 0; border-bottom: 0; }
 }
-/* A wide window: larger cards, and the interaction beside the states. A piece that is open by itself has its page beside its boxes, as under homework 3. */
-@media (min-width: 1800px) {
-  .ptwo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 0 28px; align-items: start; }
+/* A wide window: larger cards. In a very wide one the interaction is beside the states, wide enough to be read whole under the two pieces. A piece that is open by itself has its page beside its boxes, as under homework 3. */
+@media (min-width: 2300px) {
+  .ptwo { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 28px; align-items: start; }
   .ptwo > .group + .group { margin-top: 8px; }
 }
 @media (min-width: 1800px) { .left { --k: 0.16; } .across { --go: 72px; } .prows:not(.across) .oaud { width: 400px; } }
@@ -922,12 +996,25 @@ div.pfile .menu > .items { left: auto; right: 0; }
 .folded > :not(h3, .found) { display: none !important; }
 /* The headings of the critiques and of the reader tests stay in view too. */
 .ptail > .group > h3 { position: sticky; top: var(--bar, 0px); z-index: 2; padding: 12px 0 8px; margin: -12px 0 -8px; background: var(--paper); }
+/* Beside the two columns the names stay over everything about the route, so the headings of the new piece and of the critiques scroll. */
+@media (min-width: 1001px) {
+  .phead { position: static; }
+  .phead .pfile { display: none; }
+  .pair > .ptail > .group { scroll-margin-top: 0; }
+  .pair > .ptail > .group > h3 { position: relative; top: auto; z-index: auto; }
+  .pair > .ptail > .group > h3 :is(button, summary) { scroll-margin-top: 0; }
+}
+/* Help in the page of a route lies over the two pieces, which leave little room under them. It is never higher than the window. */
+.pair .info > .tip { max-height: calc(100vh - var(--bar, 0px) - 20px); overflow-y: auto; }
 /* The help of a heading opens over the heading below it. */
-.ptail > .group > h3:has(.info[open]) { z-index: 4; }
+.pair ~ .ptail > .group > h3 { z-index: 1; }
+.pair ~ .ptail > .group > h3:has(.info[open]) { z-index: 4; }
 /* It stays with its heading, so in a low window it scrolls by itself. */
-.ptail > .group > h3 .info > .tip { max-height: calc(100vh - 110px); overflow-y: auto; }
+.pair ~ .ptail > .group > h3 .info > .tip { max-height: calc(100vh - 110px); overflow-y: auto; }
 .group > h3 + .quiet { margin-top: 4px; }
 .pcell > .group > h3 + .quiet { margin-top: 10px; }
+/* Homeworks 3 and 4 have no heading over their rows. */
+.pieces > :is(.prows, .owork):first-child { margin-top: -6px; }
 /* On a narrow window the page of the piece comes between the rows and the boxes. */
 @media (max-width: 1000px) {
   .owork { grid-template-columns: minmax(0, 640px); }

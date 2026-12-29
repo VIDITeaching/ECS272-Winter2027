@@ -1,8 +1,10 @@
 // The new piece "Homes by budget" of the housing story, as a React component. It comes after the
-// opening "Bedrooms" on Route 2. The reader sets one budget, and two charts show it on one scale of
+// opening "Bedrooms" on Route B. The reader sets one budget, and two charts show it on one scale of
 // price: each listing with enough bedrooms, up to $3 million, and how many of them are within each
 // budget. The data is housing.csv, the data file beside this one.
 // The data is from R2D3, A Visual Introduction to Machine Learning (CC BY-NC-SA 4.0).
+// Do not copy the fonts, colors or layout of this example. Choose a style that fits your own
+// story and audience.
 import { useState } from "react";
 import * as d3 from "d3";
 import csv from "./housing.csv";

@@ -176,7 +176,7 @@ function read(dir) {
     if (noFile(p)) notes.push({ ...entry(`piece \`${p.id}\``, "has no file yet"), hw3: true, noFile: true });
     if (empty.length) notes.push({ ...entry(`piece \`${p.id}\``, `has nothing written yet under ${and(empty)} (homework 3 asks for ${empty.length > 1 ? "each" : "it"})`), hw3: true, empty });
   }
-  for (const f of ask) notes.push({ ...entry("pieces", `\`${f.name}\` is a new file, and the studio cannot tell which piece it is. Choose in the studio, under Pieces`), ask: f.id });
+  for (const f of ask) notes.push({ ...entry("pieces", `\`${f.name}\` is a new file, and the studio cannot tell which piece it is. Choose in the studio`), ask: f.id });
   // A file that was a piece until another piece imported it leaves its own piece without a file, so it is said why while one waits.
   if (stage !== "final" && pieces.some(planned)) for (const p of onDisk.parts) note("pieces", asPart(p.id));
   for (const o of onDisk.odd) note("pieces", `\`${o.name}\` in pieces/ ${o.why}`);

@@ -17,6 +17,8 @@
 // The model behind the page is described in stories/INPUTS.md.
 
 const app = document.getElementById("app");
+// The smallest width of the two pieces of homework 4. Smaller than that they would be of no use, so they are gone instead.
+const LEAST = 280;
 const state = {
   names: [],
   name: new URLSearchParams(location.search).get("story"),
@@ -56,7 +58,7 @@ const state = {
 // The choice is kept as "open" or "closed". An earlier studio kept "shown" every time the panel
 // was opened, when that was how every story started, so "shown" is not taken as a choice. Its
 // "hidden" was one, and still counts.
-try { state.side = { open: true, closed: false, hidden: false }[localStorage.getItem("studio.side")] ?? null; state.sideWidth = Number(localStorage.getItem("studio.sideWidth")) || null; } catch { /* storage is off */ }
+try { state.side = { open: true, closed: false, hidden: false }[localStorage.getItem("studio.side")] ?? null; state.sideWidth = Number(localStorage.getItem("studio.sideWidth")) || null; const wide = parseFloat(localStorage.getItem("studio.pieceWidth")); state.pieceWidth = wide === 0 || wide >= LEAST ? wide : null; } catch { /* storage is off */ }
 // The side panel holds what the final project adds, so only the final project has it. It shows until it is closed with its button.
 const sideShown = (m) => m.stage === "final" && state.side !== false;
 // What a story can be worked on for, chosen with the tabs at the top of the page: as skeleton.yaml writes it and as the page says it, with the names the homeworks use.
@@ -496,7 +498,7 @@ const removeItem = (path, what, of = "") => { const key = JSON.stringify(path);
 // Adding starts as a button. The box for the name appears once the button is chosen.
 // Small line icons, drawn in the color of the text around them.
 const icon = (d) => `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const ICON = { full: icon("M6 2.5H2.5V6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"), up: icon("M8 13V3M3.5 7.5 8 3l4.5 4.5"), down: icon("M8 3v10M3.5 8.5 8 13l4.5-4.5"), off: icon("M4 4l8 8M12 4l-8 8"), more: `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="13" cy="8" r="1.4" fill="currentColor"/></svg>` };
+const ICON = { full: icon("M6 2.5H2.5V6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"), folder: icon("M2 12V4.2a1 1 0 0 1 1-1h3l1.7 1.9H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"), up: icon("M8 13V3M3.5 7.5 8 3l4.5 4.5"), down: icon("M8 3v10M3.5 8.5 8 13l4.5-4.5"), off: icon("M4 4l8 8M12 4l-8 8"), more: `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="13" cy="8" r="1.4" fill="currentColor"/></svg>` };
 // What can be done with one thing, kept behind a button and shown when the button is chosen.
 const menu = (about, items) => `<details class="menu" name="menu"><summary aria-label="Options for ${esc(about)}">${ICON.more}</summary><span class="items" role="menu">${items.join("")}</span></details>`;
 const menuItem = (path, value, glyph, label, off = false, danger = false) => `<button role="menuitem"${danger ? ` class="danger"` : ""} data-set="${esc(JSON.stringify(path))}" data-value="${esc(JSON.stringify(value))}"${off ? " disabled" : ""}>${glyph}${label}</button>`;
@@ -538,30 +540,126 @@ const fileSays = (m, id) => m.pieceById[id]?.main ?? (m.pieceById[id]?.planned ?
 // The piece that is open under Pieces runs as itself: it takes clicks and keys, and is as large as the space it has.
 const liveFrame = (m, id) => `<div class="frame fit" data-live data-frame="${esc(pageUrl(m, id))}" data-piece="${esc(id)}"></div>`;
 // It is never drawn larger than it is: enlarged, its words and lines would blur. At its own size nothing is scaled at all.
-const fitTo = (f, width) => { const s = Math.max(0.1, Math.min(1, (width - 3) / 1200)); f.style.setProperty("--s", s.toFixed(4)); f.classList.toggle("whole", s === 1); };
-const fitter = new ResizeObserver((all) => { for (const e of all) for (const f of e.target.querySelectorAll(":scope > .frame.fit")) fitTo(f, e.contentRect.width); });
-// What is scrolled to stops under what stays at the top of the window: the homework tabs, for homework 4 the names of the two pieces and the headings of the critiques and the reader tests, and a question about a new file.
-// The height of the tabs is told to the styles, which place the rest under them.
+const fitTo = (f, width) => { const s = Math.max(0, Math.min(1, (width - 3) / 1200)); f.style.setProperty("--s", s.toFixed(4)); f.classList.toggle("whole", s === 1); };
+const fitter = new ResizeObserver((all) => { for (const e of all) { for (const f of e.target.querySelectorAll(":scope > .frame.fit")) fitTo(f, e.contentRect.width); if (e.target.matches(".modes")) fitBar(); } placeTop(); keepClear(); tellSize(); });
+// The heights of the tabs and of the names of the two pieces of homework 4 are told to the styles, which place the rest under them.
+const highOf = (q) => app.querySelector(q)?.offsetHeight ?? 0;
+function placeTop() {
+  document.documentElement.style.setProperty("--bar", `${highOf(".modes")}px`);
+  document.documentElement.style.setProperty("--names", `${highOf(".pcell:first-child")}px`);
+}
+// What is scrolled to stops under what stays at the top of the window: the homework tabs, for homework 4 the two pieces with their names and the headings of the critiques and the reader tests, and a question about a new file.
+// While a piece has the focus, that is only what is above it. The piece stays in view by itself, and the browser would scroll the page at every key to bring it out from under its own page.
+const STAYS = ".pcell:first-child, .pcell.page, .phead, .ptail > .group > h3", stays = (el) => getComputedStyle(el).position === "sticky", inPiece = () => document.activeElement?.tagName === "IFRAME";
 function keepClear() {
-  document.documentElement.style.setProperty("--bar", `${app.querySelector(".modes")?.offsetHeight ?? 0}px`);
-  const ends = [...app.querySelectorAll('.modes, .pcell:first-child, .phead, .ptail > .group > h3, .newfile')].map((el) => parseFloat(getComputedStyle(el).top) + el.offsetHeight);
-  const clear = `${Math.max(0, ...ends) + 12}px`;
+  const all = inPiece() ? app.querySelectorAll(".modes, .pcell:first-child") : [...app.querySelectorAll(".modes, .newfile"), ...[...app.querySelectorAll(STAYS)].filter(stays)];
+  const ends = [...all].map((el) => parseFloat(getComputedStyle(el).top) + el.offsetHeight);
+  const clear = `${Math.max(0, ...ends) + (inPiece() ? 0 : 12)}px`;
   document.documentElement.style.scrollPaddingTop = clear;
   document.documentElement.style.setProperty("--clear", clear);
 }
 // What stays at the top has an edge while the page runs under it. The routes show beside the tabs while the rows are out of view.
 function atTop() {
   const bar = app.querySelector(".modes"), rows = app.querySelector(".prows");
-  for (const el of app.querySelectorAll('.pcell:first-child, .phead, .ptail > .group > h3')) el.classList.toggle("stuck", el.nextElementSibling?.getBoundingClientRect().top < el.getBoundingClientRect().bottom - 1);
-  bar?.classList.toggle("past", !!rows && rows.getBoundingClientRect().bottom < parseFloat(document.documentElement.style.scrollPaddingTop));
+  for (const el of app.querySelectorAll(STAYS)) el.classList.toggle("stuck", el.nextElementSibling?.getBoundingClientRect().top < el.getBoundingClientRect().bottom - 1);
+  const was = bar?.classList.contains("past");
+  bar?.classList.toggle("past", !!rows && rows.getBoundingClientRect().bottom < highOf(".modes") + highOf(".pcell:first-child") + 12);
+  if (bar && bar.classList.contains("past") !== was) fitBar();
 }
 addEventListener("scroll", atTop, { passive: true });
 function fitFrames() {
-  keepClear();
+  fitBar();
+  placeTop();
   fitter.disconnect();
   for (const f of app.querySelectorAll(".frame.fit")) { fitTo(f, f.parentElement.clientWidth); fitter.observe(f.parentElement); }
+  for (const el of app.querySelectorAll(".modes, .pcell:first-child, .pcell.page")) fitter.observe(el);
+  keepClear();
   atTop();
+  tellSize();
 }
+// The row of the tabs also holds the folder, the routes and See at full size. What there is no room for goes, the least needed first, and the path only shows with some space left beside it.
+const LESS = [["nopath", 40], ["nowords", 16], ["nofull", 0], ["noshow", 0], ["tight", 0], ["nonames", 0], ["noname", 0], ["nohelp", 0], ["nofolder", 0]];
+function fitBar() {
+  const bar = app.querySelector(".modes");
+  if (!bar) return;
+  bar.classList.remove(...LESS.map(([c]) => c));
+  bar.classList.add("sizing");
+  // The path and the words on the buttons show only where they also fit beside the routes, so that nothing moves when those come in. Only "Pieces and data" makes room for them.
+  const past = bar.classList.contains("past"), less = (list) => { for (const [c, spare] of list) { if (bar.offsetWidth + spare <= app.clientWidth) break; bar.classList.add(c); } };
+  bar.classList.add("past");
+  less(LESS.slice(0, 4));
+  bar.classList.toggle("past", past);
+  if (!past) bar.classList.remove("nowords");
+  less(LESS);
+  bar.classList.remove("sizing");
+}
+
+// Homework 4: the two pieces are as large as the line under them is dragged, and gone when it is dragged further up than their smallest size. Until it is dragged, and again after a double click on it, studio.css says how large they are.
+const wideNow = () => app.querySelector(".pcell.page > :not(.grip)")?.getBoundingClientRect().width;
+function tellWide() {
+  const page = document.documentElement, w = state.pieceWidth ?? null;
+  page.classList.toggle("nopieces", w === 0);
+  if (w === null) page.style.removeProperty("--wide"); else page.style.setProperty("--wide", `${w}px`);
+}
+tellWide();
+function pieceWidth(w, keep) {
+  state.pieceWidth = w === null ? null : w < LEAST - 1 ? 0 : w;
+  tellWide();
+  // They stop at the size of their page, at the width of their column, and where little would be left for what is written.
+  if (state.pieceWidth) state.pieceWidth = wideNow() ?? state.pieceWidth;
+  for (const f of app.querySelectorAll(".pcell.page .frame.fit")) fitTo(f, f.parentElement.clientWidth);
+  // Keys that are pressed after that are not for a piece that is gone.
+  if (state.pieceWidth === 0 && inPiece()) window.focus();
+  keepClear();
+  tellSize();
+  if (keep) try { if (w === null) localStorage.removeItem("studio.pieceWidth"); else localStorage.setItem("studio.pieceWidth", state.pieceWidth); } catch { /* storage is off */ }
+}
+// The line says how large the pieces are, as a share of their page.
+function tellSize() {
+  const line = app.querySelector("[data-size]");
+  line?.setAttribute("aria-valuenow", Math.round((wideNow() ?? 0) / 12.03));
+  if (line) line.title = state.pieceWidth === 0 ? "Drag down to show the pieces" : "Drag to change the size of the pieces";
+}
+// What is under the line goes along with it, and the page stays where it is. Some browsers would scroll it to keep in place what is under the line.
+const sizing = (on) => { document.body.classList.toggle("sizingpieces", on); holdPage(on); };
+// Near its end every browser would scroll the page, because it gets shorter with the pieces. So it keeps its length while the line moves, and after that what is in the window, until it is scrolled up.
+function holdPage(all) {
+  const page = document.body.style, seen = scrollY + innerHeight;
+  page.minHeight = all ? `${document.documentElement.scrollHeight}px` : app.getBoundingClientRect().bottom < innerHeight ? `${Math.min(parseFloat(page.minHeight) || seen, seen)}px` : "";
+}
+addEventListener("scroll", () => { if (document.body.style.minHeight && !document.body.matches(".sizingpieces")) holdPage(false); }, { passive: true });
+app.addEventListener("pointerdown", (e) => {
+  if (!e.target.closest?.("[data-size]") || e.button) return;
+  e.preventDefault();
+  const y = e.clientY, wide = wideNow() ?? 0;
+  let moved = false;
+  // The page may be drawn again while the line is dragged, so what stays holds the mouse.
+  app.setPointerCapture(e.pointerId);
+  sizing(true);
+  const move = (ev) => {
+    const by = ev.clientY - y, w = wide + by * 1.6;
+    moved ||= Math.abs(by) > 2;
+    // Pulled down from nothing, they are back at their smallest size at once. Gone within this drag, they come back a little lower than they went, so that they do not flicker there.
+    if (moved) pieceWidth(!wide && by > 8 ? Math.max(LEAST, w) : wide && state.pieceWidth === 0 && w < LEAST + 16 ? 0 : w);
+  };
+  app.addEventListener("pointermove", move);
+  app.addEventListener("lostpointercapture", () => { app.removeEventListener("pointermove", move); sizing(false); if (moved) pieceWidth(state.pieceWidth, true); }, { once: true });
+});
+app.addEventListener("keydown", (e) => {
+  const by = { ArrowUp: -24, ArrowDown: 24 }[e.key];
+  if (!by || !e.target.matches?.("[data-size]")) return;
+  e.preventDefault();
+  sizing(true);
+  const w = (wideNow() ?? 0) + by * 1.6;
+  pieceWidth(by > 0 ? Math.max(LEAST, w) : w, true);
+  requestAnimationFrame(() => requestAnimationFrame(() => sizing(false)));
+});
+app.addEventListener("dblclick", (e) => {
+  if (!document.elementFromPoint(e.clientX, e.clientY)?.matches("[data-size]")) return;
+  sizing(true);
+  pieceWidth(null, true);
+  requestAnimationFrame(() => requestAnimationFrame(() => sizing(false)));
+});
 
 // Frames are kept across a redraw, so a piece is not loaded again each time a box is saved.
 // Where the browser can move a frame without loading it again, the frames wait on a shelf
@@ -587,6 +685,7 @@ function mountFrames() {
     el.dataset.key = key;
     coming.add(el);
     el.addEventListener("load", () => coming.delete(el), { once: true });
+    if (live) el.addEventListener("load", () => { try { el.contentWindow.addEventListener("focus", () => { fromPiece = true; keepClear(); }); } catch { /* a piece that has gone to another site */ } });
     slot.prepend(el);
   }
   shelf.replaceChildren();
@@ -630,10 +729,10 @@ async function turnPage() {
 }
 // While the page turns, pictures stand in for the tabs and a press goes through them. A press on the band is given to the button it was meant for, on the page that has turned.
 addEventListener("click", (e) => {
-  const band = turning && !e.target.closest?.(".modes button") && app.querySelector(".modes")?.getBoundingClientRect();
+  const band = turning && !e.target.closest?.(".modes :is(button, summary)") && app.querySelector(".modes")?.getBoundingClientRect();
   if (!band || e.clientY < band.top || e.clientY > band.bottom) return;
   e.preventDefault(); e.stopPropagation(); hurry();
-  turning.then(() => document.elementFromPoint(e.clientX, e.clientY)?.closest(".modes button")?.click());
+  turning.then(() => document.elementFromPoint(e.clientX, e.clientY)?.closest(".modes :is(button, summary)")?.click());
 }, true);
 function slideTab(was) {
   const nav = app.querySelector(".modes nav"), tabs = tabsNow(), on = tabs.find((t) => t.getAttribute("aria-selected") === "true");
@@ -741,15 +840,15 @@ const JUST_TIP = about("These boxes say why the piece is designed the way it is.
 ]);
 // Homework 3 has its own words for these. They leave out what comes later: what a reader changes, the routes and the agent.
 const ADDING_TIP = "Save the piece in the story's pieces folder, under any name. A plain page is a file ending in .html. A React piece is a file ending in .jsx, or .tsx for TypeScript, whose default export is the component. Draw the chart with D3 or Vega-Lite. Both can be imported by name, as in import * as d3 from \"d3\". In a plain page, put the import in &lt;script type=\"module\"&gt;. Keep the data file in the same folder, and load it by its name.";
-const HW3_PIECE_TIP = about("A piece is one full page of your story, with its charts and its own words. HW3 asks for two, and each has a row here.", [
-  ["Before a piece has its file", "Fill in its boxes, under Piece 1 or Piece 2. Once you add the file, the piece is named after it."],
+const HW3_PIECE_TIP = about("A piece is one full page of your story, with its charts and its own words. HW3 asks for two, and each has a row at the top of the page.", [
+  ["Before a piece has its file", "Fill in its boxes, under Opening A or Opening B. Once you add the file, the piece is named after it."],
   ["Adding the file", ADDING_TIP],
   ["Changing a piece", "Edit its file with your own editor. The studio shows the change as soon as you save."],
   ["Renaming or deleting a file", "What you wrote about the piece stays. The piece takes the new name, or waits for a file again. An extra file, such as a backup copy, is listed as a piece too. Keep it out of the folder."],
 ]);
 const HW3_OPENING_TIP = OPENING_TIP.replace(/^[^<]*/, "These say who the piece opens the story for and what it should let them answer first. Write them before you make the piece.");
 // Homework 4 has its own too: what a route is, and what the new piece on each of them needs.
-const HW4_PIECE_TIP = about("Each row is a route: the pieces that one audience reads, in order. A route starts with an opening from HW3. Here you add one new piece after it, which the reader can change.", [
+const HW4_PIECE_TIP = about("Each row at the top of the page is a route: the pieces that one audience reads, in order. A route starts with an opening from HW3. Here you add one new piece after it, which the reader can change.", [
   ["The HW3 piece", "What you wrote about it is here to read."],
   ["Before the new piece has its file", "Fill in its boxes. Once you add the file, the piece is named after it."],
   ["Adding the file", ADDING_TIP],
@@ -897,7 +996,7 @@ const removePiece = (p) => (p.planned ? `<p class="acts">${remove(["pieces", `#$
 const fileName = (p) => String(p.main ?? "").replace(/^pieces\//, "");
 const fileLine = (p, items = []) => (p.page ? `<div class="pfile"><code>${esc(fileName(p))}</code>${items.length ? menu(p.name, items) : ""}</div>` : "");
 // A piece that waits for its file says so where its page will be. `spare` are pieces on no route, whose file it can take.
-const pageBox = (m, p, spare = []) => (p.page ? `<div class="live1">${liveFrame(m, p.id)}</div>` : `<div class="nopage"><p>This piece shows here once you save its file.</p>${!spare.length ? "" : `
+const pageBox = (m, p, spare = []) => (p.page ? `<div class="live1">${liveFrame(m, p.id)}</div>` : `<div class="nopage"><p>This piece shows here once you save its file (.html, .jsx or .tsx) in the <code>pieces</code> folder.</p>${!spare.length ? "" : `
     <p>Or use a file that is not on a route:</p><p class="spare">${spare.map((q) => `<button class="add" data-give="${esc(p.id)}" data-file="${esc(q.id)}">${esc(fileName(q))}</button>`).join("")}</p>`}</div>`);
 // A file that went to the wrong piece is moved, or two pieces swap theirs.
 const moveItem = (p, to, label) => `<button role="menuitem" data-move="${esc(p.id)}" data-to="${esc(to)}">${esc(label)}</button>`;
@@ -910,10 +1009,19 @@ const moveItems = (p, others, place = (q) => q.name) => others.filter((q) => q.i
 // its pieces in the order a reader meets them, and a last row for the pieces that are on none.
 
 const ROW = 0.12; // the share of full size a piece is drawn at in its row
-const pieceCard = (m, id, on, slot) => `<button class="rcard" data-piece="${esc(id)}" data-slot="${esc(slot)}" aria-pressed="${on}" title="${esc(m.pieceName(id))}"><span class="nname">${esc(m.pieceName(id))}</span>${frame(m, id, ROW, "")}</button>`;
+// An opening is Opening A or Opening B by its place, before it has its file and after. With its route it has one color, the same in every homework.
+const letter = (n) => (n < 26 ? String.fromCharCode(65 + n) : String(n + 1)), tone = (n) => (n >= 0 && n < 4 ? ` t${n}` : "");
+const openingName = (m, p) => `Opening ${letter(m.openings.indexOf(p))}`;
+// Whether a piece has only the name the studio gave it while it waits for its file. In a story from before that is Piece 1 or New piece 1.
+const givenName = (p) => (p?.planned && /^(?:New piece|Opening|Piece) ([A-Z]|\d+)$/.exec(p.name)) || null;
+// The name of the piece itself, beside the name of its opening. A file called opening-a.html would only say the same again.
+const ownName = (m, p) => (givenName(p) || String(p.name).toLowerCase() === openingName(m, p).toLowerCase() ? "" : p.name);
+// Under homework 3 the card of an opening that waits has no name on it, because its row has the name.
+const pieceCard = (m, id, on, slot) => { const name = esc(m.pieceName(id)), p = m.pieceById[id], bare = m.stage === "hw3" && givenName(p);
+  return `<button class="rcard" data-piece="${esc(id)}" data-slot="${esc(slot)}" aria-pressed="${on}"${bare ? ` aria-label="${openingName(m, p)}, no file yet"` : ` title="${name}"`}>${bare ? "" : `<span class="nname">${name}</span>`}${frame(m, id, ROW, "")}</button>`; };
 const audOf = (p) => `<span class="aud" data-aud="${esc(p.id)}">${esc(one(p.audience))}</span>`;
-const openingRow = (m, p, on) => `<div class="orow${on ? " on" : ""}" data-piece="${esc(p.id)}">
-    <p class="oaud"><span class="lab">Audience</span>${audOf(p)}</p>
+const openingRow = (m, p, on) => `<div class="orow${on ? " on" : ""}${tone(m.openings.indexOf(p))}" data-piece="${esc(p.id)}">
+    <p class="oaud"><b class="oname">${openingName(m, p)}</b><span class="lab">Audience</span>${audOf(p)}</p>
     ${pieceCard(m, p.id, on, "row")}</div>`;
 const rowId = (r) => (r.route ? String(r.route.id) : "");
 const rowsOf = (m) => [...m.laid, ...(m.loose.length ? [{ route: null, ids: m.loose.map((p) => String(p.id)) }] : [])];
@@ -929,8 +1037,8 @@ function routesHtml(m, rows, row, shown) {
   return `<nav class="prows${hw4 ? " across" : ""}" aria-label="The routes of this story"><div class="rwide">
     ${hw4 ? `<p class="rheads"><span class="rhead1"></span><span class="rc">HW3 piece</span>${arrow("blank")}<span class="rc">HW4 new piece</span></p>` : ""}
     ${rows.map((r) => { const first = m.pieceById[r.ids[0]];
-      return `<div class="orow${r === row ? " on" : ""}"${hw4 && r.route ? ` data-piece="${esc(first.id)}"` : ""} data-row="${esc(rowId(r))}" role="group" aria-label="${esc(r.route ? r.route.name : "Not on a route")}">
-      <p class="oaud"><span class="lab">${esc(r.route ? r.route.name : "Not on a route")}</span>${r.route ? audOf(first) : ""}</p>
+      return `<div class="orow${r === row ? " on" : ""}${r.route ? tone(m.laid.indexOf(r)) : ""}"${hw4 && r.route ? ` data-piece="${esc(first.id)}"` : ""} data-row="${esc(rowId(r))}" role="group" aria-label="${esc(r.route ? r.route.name : "Not on a route")}">
+      <p class="oaud">${r.route ? `<b class="oname">${esc(r.route.name)}</b>${audOf(first)}` : `<span class="lab">Not on a route</span>`}</p>
       <div class="rline">${r.ids.map((id, k) => `${k ? arrow(r.route ? "" : "blank") : ""}${pieceCard(m, id, r === row && shown.includes(id), slot(r, id))}`).join("")}</div></div>`; }).join("")}
     </div></nav>`;
 }
@@ -942,22 +1050,22 @@ function newFileHtml(m) {
   if (!files.length || !waiting.length) return "";
   // While the openings have their files, only the new pieces wait, and each is told by its route.
   const routes = waiting.map((p) => m.laid.find((r) => r.ids[1] === String(p.id))?.route.name), byRoute = hw4 && routes.every(Boolean);
-  const answers = one ? files.map((f) => [waiting[0], f, f.name]) : byRoute ? m.laid.filter((r) => r.ids[1]).map((r) => [m.pieceById[r.ids[1]], files[0], r.route.name]) : waiting.map((p) => [p, files[0], p.name]);
-  const asks = one ? `Which new file is ${byRoute ? `for ${esc(routes[0])}` : esc(waiting[0].name)}?` : `New file <code>${esc(files[0].name)}</code>. ${byRoute ? "Which route is this new piece for?" : "Which piece is it?"}`;
+  const answers = one ? files.map((f) => [waiting[0], f, f.name]) : byRoute ? m.laid.filter((r) => r.ids[1]).map((r) => [m.pieceById[r.ids[1]], files[0], r.route.name]) : waiting.map((p) => [p, files[0], hw4 ? p.name : openingName(m, p)]);
+  const asks = one ? `Which new file is ${byRoute ? `for ${esc(routes[0])}` : hw4 ? esc(waiting[0].name) : `for ${openingName(m, waiting[0])}`}?` : `New file <code>${esc(files[0].name)}</code>. ${byRoute ? "Which route is this new piece for?" : hw4 ? "Which piece is it?" : "Which opening is it for?"}`;
   const none = byRoute && !one ? "No route" : answers.length === 2 ? "Neither" : "None of these";
   return `<div class="newfile" role="group" aria-label="A new file"><p>${asks}</p>
     <span class="acts">${answers.map(([p, f, label]) => (p.planned ? `<button class="add" data-give="${esc(p.id)}" data-file="${esc(f.id)}">${esc(label)}</button>` : `<button class="add none" data-over="${esc(p.id)}" data-file="${esc(f.id)}">${esc(`${label}, in place of ${p.name}`)}</button>`)).join("")}${hw4 ? `<button class="add none" data-neither="${esc(JSON.stringify((one ? files : files.slice(0, 1)).map((f) => f.id)))}">${none}</button>` : ""}</span></div>`;
 }
-const SAVING = () => `<div class="quiet howto"><span>Save pieces (.html, .jsx or .tsx) and their data files in ${piecesFolder()}.</span> <button class="tool" data-reveal="">Show the folder</button></div>`;
+// For homeworks 3 and 4, where the files go is said in the row of the tabs, before See at full size. The final project has it under Pieces.
+const folderLine = (m) => (m.stage === "final" ? "" : `<div class="folder"><span class="what">Pieces and data</span>${info(m.stage === "hw4" ? HW4_PIECE_TIP : HW3_PIECE_TIP, "pieces")}${piecesFolder()}<button class="full" data-reveal="" aria-label="Show the folder" title="Show the folder">${ICON.folder}<span>Show the folder</span></button></div>`);
 
 // Pieces for homework 3. The boxes of the opening that is chosen are under the rows, and its page is shown beside them.
 function openingHtml(m, p) {
   const all = m.found("piece", p.id);
   return `<article class="opening" data-slot="one">
-    <h3 class="pname">${esc(p.name)}</h3>
+    <h3 class="pname oline${tone(m.openings.indexOf(p))}"><span class="oname">${openingName(m, p)}</span>${ownName(m, p) && `<span class="its">${esc(p.name)}</span>`}${info(HW3_OPENING_TIP, "the opening")}</h3>
     ${found({ problems: all.problems.filter((x) => !routeOnly(m, x)), notes: all.notes.filter((x) => !x.hw3 && !x.hw4) })}
-    <section class="group"><h3>Opening${info(HW3_OPENING_TIP, "the opening")}</h3>
-      ${sixBoxes(p, false).join("")}</section>
+    <section class="group">${sixBoxes(p, false).join("")}</section>
     ${finished(p) ? encodingsHtml(m, p) + objectiveHtml(m, p) : LATER}
     ${m.openings.length > 2 && m.loose.includes(p) ? removePiece(p) : ""}
   </article>`;
@@ -972,12 +1080,11 @@ const tailShown = (m, r) => made(m, r) || [r.route?.critiques, m.laid.some((x) =
 function openingsHtml(m) {
   // A piece that was open and is not an opening gives its place to the opening of its route.
   const open = m.openings.find((p) => p.id === state.piece) ?? m.pieceById[m.laid.find((r) => r.ids.includes(state.piece))?.ids[0]] ?? m.openings[0], all = m.found("pieces");
-  return `<section class="stage pieces"><h2>Pieces${info(HW3_PIECE_TIP, "pieces")}</h2>
-    ${SAVING()}
+  return `<section class="stage pieces" aria-label="Pieces">
     ${found({ problems: all.problems, notes: all.notes.filter((x) => !x.hw4 && !x.ask) })}
     ${newFileHtml(m)}
     ${open ? `<div class="owork"><div class="ocol"><nav class="openings" aria-label="The pieces of this story">${m.openings.map((p) => openingRow(m, p, p === open)).join("")}</nav>${openingHtml(m, open)}</div>
-      <aside class="oshow" data-slot="show">${fileLine(open, moveItems(open, m.openings))}${pageBox(m, open)}</aside></div>` : ""}
+      <aside class="oshow" data-slot="show">${fileLine(open, moveItems(open, m.openings, (q) => openingName(m, q)))}${pageBox(m, open)}</aside></div>` : ""}
     </section>`;
 }
 
@@ -985,11 +1092,13 @@ function openingsHtml(m) {
 // pages on top. What was written about the opening is there to read, and each text is lined up with the box of the new piece beside it.
 // Each column is made of cells, and the cells at one place in the two columns share a line.
 // From top to bottom the page goes as the homework does: the plan, the specification with its interaction, the states tested, and then the critiques and reader tests.
-// The name over a piece says which of the two it is. One that waits for its file has only the name the studio gave it, Piece 1 or New piece 1, and that becomes HW3 piece 1 or HW4 new piece 1.
+// The name over a piece says which of the two it is. One that waits for its file has only the name the studio gave it. New piece A becomes HW4 new piece A, and an opening is Opening A here too.
 const nameOver = (p, next) => {
-  const which = next ? "HW4 new piece" : "HW3 piece", given = p.planned && /^(?:New piece|Piece) (\d+)$/.exec(p.name);
+  const which = next ? "HW4 new piece" : "HW3 piece", given = !/^Opening /.test(p.name) && givenName(p);
   return `<h3 class="pname">${given ? `${which} ${given[1]}` : `<span class="which">${which}:</span> ${esc(p.name)}`}</h3>`;
 };
+// The line under the two pieces, which is dragged to change how large they are.
+const sizeLine = `<div class="grip under" data-size role="separator" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" tabindex="0" aria-label="Size of the pieces. Drag, or use the up and down arrow keys." title="Drag to change the size of the pieces"></div>`;
 function pairHtml(m, r) {
   const [a, b] = r.ids.map((id) => m.pieceById[id]), news = [...new Set(m.laid.map((x) => m.pieceById[x.ids[1]]).filter(Boolean))], spare = m.loose.filter((q) => q.page);
   // A file on no route comes to the piece whose menu is open, so the page stays on this route.
@@ -1002,7 +1111,7 @@ function pairHtml(m, r) {
       `<div class="pline">${nameOver(p, next)}${fileLine(p, next ? [...moveItems(p, news, (q) => m.laid.find((x) => x.ids[1] === q.id).route.name), ...bring(p), moveItem(p, "", "Take this file off the route")] : [])}</div>`,
       found({ problems: all.problems.filter((x) => !routeOnly(m, x)), notes: all.notes.filter((x) => !x.hw3 && !x.hw4) }),
       pageBox(m, p, spare),
-      next ? `<h3>Audience and question${info(NEW_TIP, "the audience and question")}</h3>` : "<h3>Opening</h3>",
+      next ? `<h3>Audience and question${info(NEW_TIP, "the audience and question")}</h3>` : "<h3>Audience and question</h3>",
       ...parts,
       finished(p) ? (next ? encodingsHtml(m, p, who) : encodingsRead(p, finished(b) && folded(["pieces", `#${b.id}`, "encodings"], objs(b.encodings).length))) : next ? LATER4 : LATER,
       finished(p) ? (next ? objectiveHtml(m, p, who, "question") : objectiveRead(p)) : "",
@@ -1013,12 +1122,15 @@ function pairHtml(m, r) {
   };
   // A line starts each part. It is one line where both columns have the part.
   const [A, B] = [cells(a), cells(b)], ruled = [3, 10, 11, 12, 13];
-  const column = (own, other, slot, label) => `<section class="pcol" data-slot="${slot}" aria-label="${label}">${own.map((html, i) => `<div class="pcell${!ruled.includes(i) ? "" : html ? ` rule${other[i] ? " both" : ""}` : other[i] ? " norule" : ""}">${html}</div>`).join("")}</section>`;
+  const column = (own, other, slot, label) => `<section class="pcol" data-slot="${slot}" aria-label="${label}">${own.map((html, i) => `<div class="pcell${i === 2 ? " page" : ""}${!ruled.includes(i) ? "" : html ? ` rule${other[i] ? " both" : ""}` : other[i] ? " norule" : ""}">${html}${i === 2 && slot === "next" && (a.page || b.page) ? sizeLine : ""}</div>`).join("")}</section>`;
   // What only the new piece has goes from side to side under the two, with its name over it. Then come the critiques of the route, and last the reader tests, which are of no one route.
-  return `<article class="pair">${column(A, B, "show", "Opening")}${column(B, A, "next", "HW4 new piece")}</article>
+  // The two columns go down beside all of it but the reader tests, so that their pages stay in view as far as that.
+  const tail = (inner) => `<div class="ptail" data-of="${esc(r.route?.id ?? "")}">${inner}</div>`, shown = tailShown(m, r);
+  return `<article class="pair${a.page || b.page ? "" : " blank"}">${column(A, B, "show", "HW3 piece")}${column(B, A, "next", "HW4 new piece")}
     ${!finished(b) ? "" : `<section class="pnew" aria-label="${esc(`Interaction and states of ${b.name}`)}"><div class="phead"><div class="pline">${nameOver(b, true)}${fileLine(b)}</div></div>
       <div class="ptwo">${interactionHtml(b, HW4_INTERACT_TIP, true)}${statesHtml(b, HW4_STATES_TIP)}</div></section>`}
-    ${tailShown(m, r) ? `<div class="ptail" data-of="${esc(r.route?.id ?? "")}">${critList(m, r)}${readerList(m, true)}</div>` : ""}`;
+    ${shown ? tail(critList(m, r)) : ""}</article>
+    ${shown ? tail(readerList(m, true)) : ""}`;
 }
 
 // One piece by itself: any piece of the final project, and under homework 4 one that is later on its route, or on none.
@@ -1065,12 +1177,12 @@ function piecesHtml(m) {
   const pair = !final && !!row?.route && row.ids.length > 1 && row.ids.indexOf(String(open.id)) < 2;
   // Homework 4 is about the routes, so a piece on none has its boxes only when something is written in them.
   const bare = !final && !!open && !row.route && !told(open);
-  // What is said about the pieces as a whole sits under the line that says how to make one.
-  return `<section class="stage pieces"><h2>Pieces${info(final ? PIECE_TIP : HW4_PIECE_TIP, "pieces")}</h2>
-    ${final ? `<div class="quiet howto"><span>To make a piece, add an .html, .jsx or .tsx file to ${piecesFolder()}. To remove one, delete its file.</span> <button class="tool" data-reveal="">Show the folder</button>${adder("piece", "Plan a piece")}</div>` : SAVING()}
+  // For the final project, how to make a piece comes first, and under it what is said about the pieces as a whole.
+  return `<section class="stage pieces" aria-label="Pieces">${final ? `<h2>Pieces${info(PIECE_TIP, "pieces")}</h2>
+    <div class="quiet howto"><span>To make a piece, add an .html, .jsx or .tsx file to ${piecesFolder()}. To remove one, delete its file.</span> <button class="tool" data-reveal="">Show the folder</button>${adder("piece", "Plan a piece")}</div>` : ""}
     ${found({ problems: all.problems, notes: all.notes.filter((x) => !x.ask) })}
     ${final ? "" : newFileHtml(m)}
-    ${open ? `${routesHtml(m, rows, row, pair ? row.ids.slice(0, 2) : [String(open.id)])}${!final && row.route ? `<h3 class="rname">${esc(row.route.name)}</h3>` : ""}${final ? ptabs(hw) : ""}${pair ? pairHtml(m, row) : onePieceHtml(m, open, hw, row, bare)}` : ""}
+    ${open ? `${routesHtml(m, rows, row, pair ? row.ids.slice(0, 2) : [String(open.id)])}${!final && row.route ? `<h3 class="rname oline${tone(m.laid.indexOf(row))}"><span class="oname">${esc(row.route.name)}</span></h3>` : ""}${final ? ptabs(hw) : ""}${pair ? pairHtml(m, row) : onePieceHtml(m, open, hw, row, bare)}` : ""}
     </section>`;
 }
 
@@ -1699,7 +1811,7 @@ const forNow = (m) => (m.stage === "final" ? m.d.problems : m.d.problems.filter(
 
 // The homework that is worked on, as tabs over the page and always in view. The whole page under them is that homework's. They have the names the homework texts use.
 // With no stage in the file, or one the studio does not know, the one the studio reads it as is open.
-const modeTabs = (m) => `<div class="modes"><nav role="tablist" aria-label="Homework">${STAGES.map(([v, name, what]) => `<button role="tab" data-stage="${v}" aria-selected="${m.stage === v}"><b>${name}</b>${what ? `<span> - ${what}</span>` : ""}</button>`).join("")}</nav>${routePick(m)}${fullButton(m)}</div>`;
+const modeTabs = (m) => `<div class="modes"><nav role="tablist" aria-label="Homework">${STAGES.map(([v, name, what]) => `<button role="tab" data-stage="${v}" aria-selected="${m.stage === v}"><b>${name}</b>${what ? `<span> - ${what}</span>` : ""}</button>`).join("")}</nav>${routePick(m)}${folderLine(m)}${fullButton(m)}</div>`;
 // Homework 4: the routes once more, at the end of that bar, for when the rows they are chosen in are scrolled away. While a new file is asked about, they are left out, because its answers have the same names.
 const routePick = (m) => (m.stage !== "hw4" || state.view !== "pieces" || m.laid.length < 2 || newFileHtml(m) ? "" : `<div class="rpick" role="group" aria-label="Route">${m.laid.map((r) => `<button data-to-route="${esc(r.ids[0])}" data-to-row="${esc(rowId(r))}" aria-pressed="${openIn(m).row === r}">${esc(r.route.name)}</button>`).join("")}</div>`);
 
@@ -1712,7 +1824,7 @@ function lackingHtml(m, n) {
   const mine = m.d.notes.filter((x) => x.hw3 || x.hw4);
   if (!mine.length) return n ? "" : `<p class="verdict">Nothing missing</p>`;
   const part = (name, items) => (items.length ? `${name ? `<h4>${esc(name)}</h4>` : ""}<ul class="issues lacking">${items.join("")}</ul>` : "");
-  if (m.stage === "hw3") return `<h3>Still missing</h3>${part("", m.openings.map((p) => [p, mine.filter((x) => x.id === p.id)]).filter(([, its]) => its.length).map(([p, its]) => lack(p.name, lackOf(its), at("piece", { id: p.id }))))}`;
+  if (m.stage === "hw3") return `<h3>Still missing</h3>${part("", m.openings.map((p) => [p, mine.filter((x) => x.id === p.id)]).filter(([, its]) => its.length).map(([p, its]) => lack(`${openingName(m, p)}${ownName(m, p) && `: ${p.name}`}`, lackOf(its), at("piece", { id: p.id }))))}`;
   // What waits for the file of the new piece is listed once it is on the page.
   const routes = m.laid.map((r) => { const { route, ids } = r, next = m.pieceById[ids[1]], on = { interaction: !!next && finished(next), states: !!next && finished(next), own: tailShown(m, r), ai: tailShown(m, r), undecided: tailShown(m, r) };
     const its = mine.filter((x) => x.route === String(route.id) && on[x.part] !== false), of = (...names) => its.filter((x) => names.includes(x.part)), one = (name) => of(name)[0], to = { id: ids[0], route: route.id };
@@ -1802,7 +1914,7 @@ function resume(was) {
 // A redraw replaces the control that had the caret. The caret goes back to the same
 // control, found by what it is and not by where it was, or to the control that took its place.
 const FOCUSABLE = "button:not(:disabled), select:not(:disabled), textarea, input:not(:disabled), summary, a[href], [tabindex='0']";
-const seen = (el) => el.getClientRects().length > 0;
+const seen = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
 // What a control is: its kind, the box or form it belongs to, and what it carries. How it looks and whether it is pressed are left out.
 function signature(el) {
   const box = el.closest("[data-path]"), form = el.closest("form");
@@ -2102,6 +2214,17 @@ function beside(card) {
   cards.scrollLeft += a.right > b.right ? a.right - b.right + 64 : a.left < left ? a.left - left - 12 : 0;
 }
 app.addEventListener("focusin", (e) => { if (e.target.matches(".prows .rcard:focus-visible")) beside(e.target); });
+// A box that the Tab key comes to is brought up whole, with its name. The browser is content with a part of it, and under two pieces that stay in view that can be one line.
+// A Tab key pressed in a piece is not seen here, so a box that is reached from a piece without the mouse was reached by it.
+let byTab = false, fromPiece = false;
+addEventListener("keydown", (e) => { if (e.key !== "Tab") return; byTab = true; setTimeout(() => { byTab = false; }); }, true);
+addEventListener("focus", () => keepClear());
+addEventListener("pointerdown", () => { fromPiece = false; }, true);
+app.addEventListener("focusin", (e) => {
+  if (fromPiece) keepClear();
+  if ((byTab || fromPiece) && e.target.matches("textarea, input, select")) (e.target.closest(".field") ?? e.target).scrollIntoView({ block: "nearest", inline: "nearest" });
+  fromPiece = false;
+});
 // Brings a panel that opened on the map into view. The map scrolls sideways until the
 // whole panel shows, with the lane it belongs to when both fit, and the page scrolls to the panel's top.
 function revealPanel(panel, lanes) {
@@ -2133,7 +2256,7 @@ const watcher = new ResizeObserver(() => requestAnimationFrame(() => { drawWires
 function watchLanes() { watcher.disconnect(); for (const el of app.querySelectorAll(".lanes, .lanes .lane, .lanes .node, .lanes .drawer, .lanes textarea, .prows, .rwide")) watcher.observe(el); }
 document.fonts?.ready.then(() => drawWires());
 // The typeface may arrive after the page is drawn. The boxes and the arrows are then fitted to it.
-document.fonts?.addEventListener?.("loadingdone", () => { sizeBoxes(); drawWires(); });
+document.fonts?.addEventListener?.("loadingdone", () => { fitBar(); sizeBoxes(); drawWires(); });
 
 // The side panel is as wide as it is dragged. A double click gives it back its own width.
 function sideWidth(w, keep) {
@@ -2263,7 +2386,7 @@ app.addEventListener("submit", async (e) => {
     const out = await post("/api/new", { title: e.target.elements.title.value }).catch(() => ({ error: "The studio is not running, so nothing was made." }));
     if (out.error) { state.newError = out.error; return render(); }
     // The first box to fill in takes the caret.
-    focusWhenDrawn(() => boxAt(["pieces", "#piece-1", "audience"]));
+    focusWhenDrawn(() => boxAt(["pieces", "#opening-a", "audience"]));
     Object.assign(state, { name: out.name, sel: { kind: "characteristic" }, view: null, piece: null, prow: null, ptab: "hw3", pop: null, pick: null, error: null, lost: [], saved: false, newError: null, deleting: null, back: null, told: null });
     history.replaceState(null, "", `?story=${encodeURIComponent(state.name)}`);
     return load();
@@ -2373,9 +2496,9 @@ app.addEventListener("click", (e) => {
   if ((el = on("[data-ptab]"))) { state.ptab = el.dataset.ptab; return render(); }
   // The other route of homework 4 opens at the part of the page that is in view, or at its two pieces where it does not have that part yet.
   if ((el = on("[data-to-route]"))) {
-    const parts = () => [...app.querySelectorAll(".pcol > .pcell:not(:first-child), .pnew [data-list], .ptail [data-list]")].filter((x) => x.offsetHeight), name = (x) => x.dataset.list ?? `${x.parentElement.dataset.slot} ${[...x.parentElement.children].indexOf(x)}`, top = (x) => x.getBoundingClientRect().top;
+    const parts = () => [...app.querySelectorAll(".pcol > .pcell:not(:first-child, .page), .pnew [data-list], .ptail [data-list]")].filter((x) => x.offsetHeight), name = (x) => x.dataset.list ?? `${x.parentElement.dataset.slot} ${[...x.parentElement.children].indexOf(x)}`, top = (x) => x.getBoundingClientRect().top;
     // That is the first part that starts in the upper half of the window, which stays at its height, or else the one that started above it.
-    const clear = parseFloat(document.documentElement.style.scrollPaddingTop) - 14, first = parts().find((x) => top(x) >= clear && top(x) < innerHeight / 2), here = first ?? parts().filter((x) => top(x) < clear).at(-1), part = here && name(here), y = first && top(first);
+    const under = parseFloat(document.documentElement.style.scrollPaddingTop) - 14, clear = (x) => (x.closest(".pair") ? under : highOf(".modes")), first = parts().find((x) => top(x) >= clear(x) && top(x) < (under + innerHeight) / 2), here = first ?? parts().filter((x) => top(x) < clear(x)).at(-1), part = here && name(here), y = first && top(first);
     Object.assign(state, { piece: el.dataset.toRoute, prow: el.dataset.toRow });
     render();
     const there = here && parts().find((x) => name(x) === part);
@@ -2590,6 +2713,13 @@ addEventListener("click", (e) => {
   if (d === help.shown && d.open) e.preventDefault();
   help.shown = null;
 }, true);
+// Help on the page of homework 4 that would end below the window opens beside its i, as much higher as it needs.
+new MutationObserver((all) => { for (const { target: d } of all) {
+  if (!d.matches(":is(.pair, .pair ~ .ptail) .info[open]")) continue;
+  const tip = d.querySelector(".tip"); tip.style.translate = "";
+  const t = tip.getBoundingClientRect(), i = d.querySelector("summary").getBoundingClientRect(), up = Math.min(t.bottom - innerHeight + 12, t.top - highOf(".modes") - 8);
+  if (up > 0) tip.style.translate = `${Math.round(Math.min(i.right + 8, innerWidth - t.width - 12) - t.left)}px ${-Math.round(up)}px`;
+} }).observe(app, { attributes: true, attributeFilter: ["open"], subtree: true });
 // The arrow keys go from tab to tab. Enter or Space chooses one.
 addEventListener("keydown", (e) => {
   const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key], all = by && !e.metaKey && !e.ctrlKey && !e.altKey && e.target.matches?.('[role="tab"]') ? [...e.target.closest('[role="tablist"]').querySelectorAll('[role="tab"]')] : [];

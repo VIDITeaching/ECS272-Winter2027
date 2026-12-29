@@ -40,22 +40,22 @@ The line under the title now shows where your story is saved: `stories/<your-sto
 ![A new story on the HW3 tab, with badges 1 and 2](img/02-new-story.png)
 
 - ① **Show the folder**: opens your story's `pieces` folder. Copy your data file into it.
-- ② **Piece 1** and **Piece 2**: one for each of your two openings (section 3).
+- ② **Opening A** and **Opening B**: one row for each of your two openings (section 3).
 
 ## 3. Plan your two openings (Step 1)
 
 Write about both openings before you make the pieces.
 
-1. Choose **Piece 1** (Figure 2 ②) and fill in its Opening boxes: Audience, Opening question, Reasoning, Analysis tasks, Data pattern and Audience action. The content you fill in saves automatically.
-2. Choose **Piece 2** and fill in your second opening the same way.
+1. Choose **Opening A** (Figure 2 ②) and fill in its boxes: Audience, Opening question, Reasoning, Analysis tasks, Data pattern and Audience action. The content you fill in saves automatically.
+2. Choose **Opening B** and fill in its boxes the same way.
 
-![The Opening boxes of the example piece The pattern, filled in](img/03-hw3-opening.png)
+![The boxes of Opening A of the example story, filled in](img/03-hw3-opening.png)
 
 ## 4. Make each piece (Step 2)
 
 A piece is one web page file and includes a title, its text, a chart drawn with code, labels, a legend and the data source. Work on it yourself or with AI. The Studio only shows it.
 
-1. Save the piece in your story's `pieces` folder locally under any name. If the Studio asks which piece it is, choose **Piece 1** or **Piece 2**.
+1. Save the piece in your story's `pieces` folder locally under any name. If the Studio asks which opening it is for, choose **Opening A** or **Opening B**.
 2. The piece takes the name of its file (Figure 4 ①). Choose it to see its page beside the boxes you wrote.
 3. To change the piece, edit the file and save it. The Studio shows the change directly.
 
@@ -67,7 +67,7 @@ A piece is one web page file and includes a title, its text, a chart drawn with 
 
 ## 5. Document the design (Step 3)
 
-For each finished piece, under its Opening boxes:
+For each finished piece, below the boxes you filled in for Step 1:
 
 1. Under **Encodings**, choose **Add an encoding** for each important encoding, and fill in Mark, Channel and What it represents.
 2. Write the **Visualization objective** as one paragraph.

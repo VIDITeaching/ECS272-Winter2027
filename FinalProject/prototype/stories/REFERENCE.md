@@ -101,20 +101,21 @@ piece by changing its code.
 
 ### Making a piece
 
-Add a file to the story's `pieces` folder. That is all. The studio lists it under Pieces
-as soon as it is saved, named after the file, so `price-by-city.html` and
-`PriceByCity.tsx` both appear as "Price by city". For the final project, the name can be
-changed in the studio. The studio writes no file for you.
+Add a file to the story's `pieces` folder. That is all. "Show the folder" on the page
+opens the folder. The studio lists the piece as soon as its file is saved, named after
+the file, so `price-by-city.html` and `PriceByCity.tsx` both appear as "Price by city".
+For the final project, the name can be changed in the studio. The studio writes no file
+for you.
 
-**For homework 3**, a story has two pieces from the start, Piece 1 and Piece 2, so that
+**For homework 3**, a story has two pieces from the start, Opening A and Opening B, so that
 each can be written about before its file exists. Save the file under any name. The
 studio gives it to the piece that is written about and waits for its file, and the piece
-takes the file's name. If both are written about and wait, the page asks which piece the
-new file is. The "…" menu beside the file's name moves a file to another piece, or swaps
+takes the file's name. If both are written about and wait, the page asks which opening
+the new file is for. The "…" menu beside the file's name moves a file to another piece, or swaps
 two files.
 
 **For homework 4**, each opening starts a route, and each route has a new piece after its
-opening, New piece 1 and New piece 2, which can be written about before their files exist
+opening, New piece A and New piece B, which can be written about before their files exist
 too. While one of them waits, the page asks which route each new file is for. Choose No
 route for a file that is for neither of them. It is then listed under "Not on a route",
 and can be put on a route from there, also in place of the file the new piece has.
@@ -153,7 +154,7 @@ beside the piece, in a folder such as `pieces/parts/`, or in the piece's own fol
 change to a part, or to any other file the piece is built from, redraws the piece. Two
 files that import each other are both listed, because neither is clearly the part.
 
-A file in `pieces` that cannot be a piece is named under Pieces with the reason: a
+A file in `pieces` that cannot be a piece is named on the page with the reason: a
 Python file, a Vue or Svelte component, a page ending in `.htm`, a second file that
 would have the same name as a piece that is already there, or a file whose name has no
 letter from a to z and no digit, such as one written wholly in another script. The
@@ -187,7 +188,7 @@ can tell, and such a piece does not count.
 ### Changing, renaming and removing a piece
 
 Edit the file with any editor. The studio shows the change as soon as the file is saved.
-A piece opened under Pieces runs there as itself, under the name of its file: it can be
+A piece runs on the page as itself, under the name of its file: it can be
 clicked, typed into and watched move. A React piece that does not compile shows the error
 in place of the chart, with the file and line. One that has no default export, or that
 stops while it draws, says so in the same place.
@@ -252,9 +253,9 @@ describe either market as a whole.
 1. Choose "Start a new story…" from the Story menu and name it. This makes
    `stories/<name>/` with an empty skeleton and a `pieces` folder. It starts on the first
    tab at the top of the page, "HW3 - Piece specification".
-2. Under Pieces, fill in the opening of Piece 1 and of Piece 2. Then save an `.html`,
-   `.jsx` or `.tsx` file for each in the story's `pieces` folder, and fill in its encodings
-   and its visualization objective.
+2. Fill in the boxes of Opening A and of Opening B. Then save an `.html`, `.jsx` or `.tsx`
+   file for each in the story's `pieces` folder, and fill in its encodings and its
+   visualization objective. "Show the folder", at the top of the page, opens the folder.
 3. For homework 4, choose the tab "HW4 - Interaction and readability". Each opening now has
    a new piece after it. Fill in the new pieces, save a file for each in the same folder,
    write how the interaction of each works, test each in three states, and write the
@@ -318,23 +319,31 @@ the HW3 tab it starts with the opening chosen, on the HW4 tab with the new piece
 route chosen, and on the Final project tab with the piece chosen. The names at the top
 of the window switch between the pieces, and "Close" goes back to the page.
 
-**Pieces** is where each piece is justified. For homework 3 it has a row for each
-opening, with its audience and a thumbnail. The boxes of the opening chosen are under
-the rows, and the piece itself runs beside them, under the name of its file. Encodings
-and Visualization objective show once the piece has its file. For all three, a piece
-runs there as itself, so it takes clicks, drags and keys.
+**Pieces** is where each piece is justified. For homeworks 3 and 4 it is the whole page,
+and "Show the folder", beside "See at full size", opens the folder for the pieces and
+their data. The path of the folder is shown there when the window has room for it. For
+the final project it is the first tab at the left.
+
+For homework 3 it has a row for each opening, with its audience and a thumbnail. The
+boxes of the opening chosen are under the rows, and the piece itself runs beside them,
+under the name of its file. Encodings and Visualization objective show once the piece
+has its file. For all three, a piece runs there as itself, so it takes clicks, drags and
+keys.
 
 For homework 4 it has a row for each route, with the audience and the two pieces. The
 two pieces of the route chosen are under the rows, side by side: the opening at the left
 and the new piece at the right, each with its page. What you wrote about the opening is
-there to read, beside the boxes of the new piece. The audience of the new piece cannot
-be edited, because pieces on the same route need to follow the same audience. Below them
-is what homework 4 adds: the interaction and the states tested of the new piece, the
-readability critiques of the route, and at the end of the page the reader tests, in
-which the reader can comment on either route. These show once the new piece has its
-file. When the rows are scrolled out of view, the routes are at the right of the tabs,
-and choosing one there opens it at the same part of the page. A piece on neither route
-is in the last row, "Not on a route".
+there to read, beside the boxes of the new piece. Both pieces stay in view as you scroll
+down, as far as the reader tests. The line under them can be dragged to change their
+size, or all the way up to hide them, and a double click on the line gives them back
+their own size. In a small window they scroll with the rest of the page. The audience of
+the new piece cannot be edited, because pieces on the same route need to follow the same
+audience. Below the boxes is what homework 4 adds: the interaction and the states tested
+of the new piece, the readability critiques of the route, and at the end of the page the
+reader tests, in which the reader can comment on either route. These show once the new
+piece has its file. When the rows are scrolled out of view, the routes are at the right
+of the tabs, and choosing one there opens it at the same part of the page. A piece on
+neither route is in the last row, "Not on a route".
 
 For the final project the rows are the same, with every piece of a route in order, and the
 piece chosen opens by itself. A piece planned before its file is among them.

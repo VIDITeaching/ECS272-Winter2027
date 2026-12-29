@@ -29,7 +29,7 @@ the rubric has them.
 
 | You specify | Graded as | What the grader looks for |
 |---|---|---|
-| Your pieces: each one's code, and under Pieces its opening, its encodings and its visualization objective | Graded with the assignment that makes the piece | See "A piece is made before the story", below. |
+| Your pieces: each one's code, its opening, its encodings and its visualization objective | Graded with the assignment that makes the piece | See "A piece is made before the story", below. |
 | A justification for each piece on a route: its objective, written as the HW2 sentence, what it emphasizes and leaves secondary, as in the HW1 brief, and what it assumes of the reader | 2, Branch reasoning | The objective names a data pattern and the encodings that show it, the emphasis matches what the page does, and what it assumes is true of the piece and specific. |
 | Characteristics: the ways readers of this dataset differ, each with why it matters and its positions | 1, Audience characteristics | The characteristics come from this dataset and its readers, and the positions the routes serve are a considered choice. |
 | Routes: for each route, its pieces in order, the positions of the readers it serves, and why it exists | 3, Destinations | The route ends on a claim that suits the readers at those positions, and its reason sets it apart from the other routes. |
@@ -53,10 +53,10 @@ for: HW3, HW4 or Final project.
 
 Pieces are made one assignment at a time, before the final project lays them out as a
 story. You make a piece by adding a file to the story's `pieces` folder. A piece can be
-written about first. Homework 3 starts with Piece 1 and Piece 2 for this, homework 4 adds
+written about first. Homework 3 starts with Opening A and Opening B for this, homework 4 adds
 a new piece after each, and for the final project you choose Plan a piece under Pieces.
-The piece is kept in `skeleton.yaml` with `planned: true` until its file is saved. Under
-Pieces, you fill in what an agent needs to know about it:
+The piece is kept in `skeleton.yaml` with `planned: true` until its file is saved. For each
+piece, you fill in what an agent needs to know about it:
 
 | Group | Input | What it is |
 |---|---|---|
