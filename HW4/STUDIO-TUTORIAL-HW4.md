@@ -7,7 +7,7 @@ HW4 continues in your HW3 story. The pictures show the example story `housing`.
 ## 1. Set up (Step 0)
 
 1. Choose your HW3 story in the Story menu. Do not start a new one.
-2. Before you change anything, choose **See at full size** and take a screenshot of each HW3 piece. Keep your HW3 zip as the copy of these pieces. Do not put a copy in the `pieces` folder, because the Studio would treat it as a new piece.
+2. Before you change anything, choose **Preview** and take a screenshot of each HW3 piece. Keep your HW3 zip as the copy of these pieces. Do not put a copy in the `pieces` folder, because the Studio would treat it as a new piece.
 3. Choose the tab **HW4 - Interaction and readability** (Figure 1 ①).
 
 The page now shows your two routes.
@@ -47,7 +47,7 @@ The rest of HW4 shows on the page once a new piece has its file. For each new pi
 
 ## 5. Test each state (Step 4)
 
-1. Choose **See at full size** and use the controls of the new piece there.
+1. Choose **Preview** and use the controls of the new piece there.
 2. Under **States tested** (Figure 2 ②), choose **Add a state test** for each state and write what you found, at least three for each new piece.
 
 ## 6. Critiques and the reader test (Step 5)

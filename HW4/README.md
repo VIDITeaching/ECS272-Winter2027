@@ -23,7 +23,7 @@ See Step 6 for how to submit both.
 
 Begin a new conversation with AI, open your HW3 story in the Story Studio, and choose the tab **HW4 - Interaction and readability**. Use the same dataset as in HW3.
 
-Keep a copy (outside your story's `pieces` folder) and a full-size image of your two HW3 pieces as you submitted them. If you revise them in Step 5, your report compares before and after.
+Keep a copy of your two HW3 pieces as submitted outside your story's `pieces` folder. Save a screenshot showing each entire opening so you can compare versions if you revise them in Step 5.
 
 ## Step 1: Plan two interactive pieces
 
@@ -61,7 +61,7 @@ Then describe the **interaction** in your own words, in the **Interaction** box 
 
 ## Step 4: Test each new piece across its states
 
-For each new piece, inspect at least three states at full size:
+Open each new piece in **Preview** and put your browser in full-screen mode. Check that the entire piece fits on one screen without horizontal or vertical scrolling in each of the following states:
 
 1. the state it opens in;
 2. one other state that a reader is likely to choose; and
@@ -81,7 +81,7 @@ Step 5 has four parts. Write all four in the Studio's **HW4 - Interaction and re
 
 ### Your critiques
 
-Do this part without AI. For each route, open its two pieces at full size and read them as a first-time reader from its audience. For the new piece, do this in more than one state. Look for readability problems:
+Do this part without AI. For each route, open both pieces in **Preview** and read them as a first-time reader from its audience. For the new piece, do this in more than one state. Look for readability problems:
 
 - text that is too small, too faint, or too dense to read;
 - text, legends, or marks that overlap, are clipped, or run off the page;

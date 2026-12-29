@@ -39,7 +39,7 @@ The line under the title now shows where your story is saved: `stories/<your-sto
 
 ![A new story on the HW3 tab, with badges 1 and 2](img/02-new-story.png)
 
-- ① **Show the folder**: opens your story's `pieces` folder. Copy your data file into it.
+- ① **Show the folder**: opens your story's `pieces` folder. Copy your data file into it. The course repository includes all three datasets in its root [data folder](../data); copy your chosen CSV from there.
 - ② **Opening A** and **Opening B**: one row for each of your two openings (section 3).
 
 ## 3. Plan your two openings (Step 1)
@@ -62,7 +62,7 @@ A piece is one web page file and includes a title, its text, a chart drawn with 
 ![The example piece The pattern with its file, with badges 1 to 3](img/09-piece-and-file.png)
 
 - ① The file of this piece. `the-pattern.html` shows as **The pattern**.
-- ② **See at full size**: shows the whole piece at once, so you can check it. Switch between your pieces at the top of the window.
+- ② Select **Preview**. Put your browser in full-screen mode and check that the entire opening is visible without scrolling up, down, or sideways. Switch between openings at the top of the window to check both.
 - ③ **…**: moves the file to your other piece, if it is under the wrong one.
 
 ## 5. Document the design (Step 3)
@@ -70,7 +70,7 @@ A piece is one web page file and includes a title, its text, a chart drawn with 
 For each finished piece, below the boxes you filled in for Step 1:
 
 1. Under **Encodings**, choose **Add an encoding** for each important encoding, and fill in Mark, Channel and What it represents.
-2. Write the **Visualization objective** as one paragraph.
+2. In **Visualization objective**, briefly explain how your encodings help readers see the pattern they need to answer the opening question. See the [Step 3 example](README.md#step-3-document-the-visual-design).
 
 ![Encodings rows and the Visualization objective, filled in](img/04-hw3-encodings-objective.png)
 

@@ -19,9 +19,9 @@ See Step 6 for what to submit.
 
 Each of the following datasets can be downloaded as CSV files. Check out what each dataset is about before deciding what you want to communicate. AI may assist with this exploration.
 
-- [Cost of Living Index](https://www.kaggle.com/datasets/naifnoor/global-cost-of-living-index-by-country-20182026)
-- [Top 2000 TV Shows](https://www.kaggle.com/datasets/raveennimbiwal/top-rated-tv-shows-dataset-global-2025)
-- [University Rankings](https://www.kaggle.com/datasets/melissamonfared/qs-world-university-rankings-2025)
+- [Cost of Living Index](../data/cost_of_living.csv) ([dataset description and source](https://www.kaggle.com/datasets/naifnoor/global-cost-of-living-index-by-country-20182026))
+- [Top 2000 TV Shows](../data/top_rated_2000webseries.csv) ([dataset description and source](https://www.kaggle.com/datasets/raveennimbiwal/top-rated-tv-shows-dataset-global-2025))
+- [University Rankings](../data/qs_world_university_rankings_2025.csv) ([dataset description and source](https://www.kaggle.com/datasets/melissamonfared/qs-world-university-rankings-2025))
 
 ## Step 2: Write a communication brief
 
