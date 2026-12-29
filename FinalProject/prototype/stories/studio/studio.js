@@ -531,7 +531,7 @@ function frame(m, id, scale, over) {
   const p = m.pieceById[id];
   if (!p) return `<div class="frame none" style="--s:${scale}"><span>This piece is no longer in the story.</span></div>`;
   if (!p.page) return `<div class="frame none" style="--s:${scale}"><span>${p.partOf ? `Now a part of ${esc(p.partOf)}` : p.planned ? "No file yet" : "Its file is gone"}</span>${over ?? ""}</div>`;
-  return `<div class="frame" style="--s:${scale}" data-frame="${esc(pageUrl(m, id))}" data-piece="${esc(id)}">${over ?? `<button class="open" data-open="${esc(id)}" aria-label="Open the piece ${esc(p.name)} at full size"></button>`}</div>`;
+  return `<div class="frame" style="--s:${scale}" data-frame="${esc(pageUrl(m, id))}" data-piece="${esc(id)}">${over ?? `<button class="open" data-open="${esc(id)}" aria-label="Preview ${esc(p.name)}"></button>`}</div>`;
 }
 
 // Where a piece's file is, for a sentence that starts "Its file is". A planned piece has none yet, which is not the same as one that is gone.
@@ -577,7 +577,7 @@ function fitFrames() {
   atTop();
   tellSize();
 }
-// The row of the tabs also holds the folder, the routes and See at full size. What there is no room for goes, the least needed first, and the path only shows with some space left beside it.
+// The row of the tabs also holds the folder, the routes and Preview. What there is no room for goes, the least needed first, and the path only shows with some space left beside it.
 const LESS = [["nopath", 40], ["nowords", 16], ["nofull", 0], ["noshow", 0], ["tight", 0], ["nonames", 0], ["noname", 0], ["nohelp", 0], ["nofolder", 0]];
 function fitBar() {
   const bar = app.querySelector(".modes");
@@ -760,7 +760,7 @@ function sheets(m) {
   const all = groups.flatMap((g) => g.pieces), chosen = m.stage === "hw3" ? state.piece : at ? state.pop.id : m.stage === "hw4" && row?.route && row.ids.indexOf(String(open.id)) < 2 ? row.ids[1] ?? row.ids[0] : open?.id;
   return { groups: groups.filter((g) => g.pieces.length), first: all.find((p) => p.id === chosen) ?? all.find((p) => row?.ids.includes(String(p.id))) ?? all[0] };
 }
-const fullButton = (m) => (sheets(m).first ? `<button class="full" data-full aria-haspopup="dialog" aria-label="See at full size" title="See at full size">${ICON.full}<span>See at full size</span></button>` : "");
+const fullButton = (m) => (sheets(m).first ? `<button class="full" data-full aria-haspopup="dialog" aria-label="Preview" title="Preview">${ICON.full}<span>Preview</span></button>` : "");
 function openPiece(id) {
   const m = model(), p = m.pieceById[id], its = sheets(m).groups;
   if (!p?.page) return;
@@ -883,13 +883,13 @@ const INTERACT_TIP = about("For a piece the reader can change, as in homework 4.
   ONE_PARAGRAPH,
 ]);
 const HW4_INTERACT_TIP = INTERACT_TIP.replace(/^[^<]*/, "How the interaction of the new piece works, in your own words.");
-const STATES_TIP = about("Homework 4 asks you to look at each interactive piece in at least three states, at full size: the state it opens in, one other state a reader is likely to choose, and an empty or extreme state. Write each state test in its own box, in your own words.", [
+const STATES_TIP = about("Homework 4 asks you to look at each interactive piece in at least three states using Preview: the state it opens in, one other state a reader is likely to choose, and an empty or extreme state. Write each state test in its own box, in your own words.", [
   ["What a state test says", "Which state it is. Whether every view shows the same selection. Whether every number and claim in the text agrees with what is displayed. Whether anything is clipped, overlapping or unreadable. What you fixed, and any state you removed and why."],
   ONE_PARAGRAPH,
 ]);
-const HW4_STATES_TIP = STATES_TIP.replace(/^[^<]*/, "Look at the new piece at full size in at least three states: the one it opens in, one other that a reader is likely to choose, and an empty or extreme one. Write each state test in its own box, in your own words.");
+const HW4_STATES_TIP = STATES_TIP.replace(/^[^<]*/, "Use Preview to check the new piece in at least three states: the one it opens in, one other that a reader is likely to choose, and an empty or extreme one. Write each state test in its own box, in your own words.");
 // What a first-time reader would misread or miss on the pieces of a route.
-const CRIT_TIP = about("A critique is one readability problem that a first-time reader from this route's audience would have, on any piece of the route. Readability is whether a reader can make out what is on the page: read its text, tell its marks and colors apart, and find what each label, legend and control refers to. Open the pieces at full size, and look at an interactive piece in more than one state. For homework 4, first write the two most important problems yourself, without AI. Then add the two most important ones that an AI finds, and tick Found by AI on each.", [
+const CRIT_TIP = about("A critique is one readability problem that a first-time reader from this route's audience would have, on any piece of the route. Readability is whether a reader can make out what is on the page: read its text, tell its marks and colors apart, and find what each label, legend and control refers to. Open the pieces in Preview and look at an interactive piece in more than one state. For homework 4, first write the two most important problems yourself, without AI. Then add the two most important ones that an AI finds, and tick Found by AI on each.", [
   ["What a critique says", "Which piece, where the problem is, and what a reader would be unable to read, be slowed down by, or miss."],
   ["Your decision", "Choose Fix, Leave or Reject. Under Why, say why that is right for your audience. If you change an encoding or a scale, update the piece's Encodings and Interaction too, and say under Why how the change affects the reader's ability to compare states."],
   ["What to look for", "Text that is too small, too faint or too dense. Text, legends or marks that overlap, are clipped or run off the page. Colors that cannot be told apart, or more of them than a reader can keep track of. A legend or label far from what it names. A control far from what it changes, or with no sign of what it is set to. Anything that reads differently from one piece to the next. Information that the audience's question does not need, or that makes the main message harder to find."],
@@ -1056,7 +1056,7 @@ function newFileHtml(m) {
   return `<div class="newfile" role="group" aria-label="A new file"><p>${asks}</p>
     <span class="acts">${answers.map(([p, f, label]) => (p.planned ? `<button class="add" data-give="${esc(p.id)}" data-file="${esc(f.id)}">${esc(label)}</button>` : `<button class="add none" data-over="${esc(p.id)}" data-file="${esc(f.id)}">${esc(`${label}, in place of ${p.name}`)}</button>`)).join("")}${hw4 ? `<button class="add none" data-neither="${esc(JSON.stringify((one ? files : files.slice(0, 1)).map((f) => f.id)))}">${none}</button>` : ""}</span></div>`;
 }
-// For homeworks 3 and 4, where the files go is said in the row of the tabs, before See at full size. The final project has it under Pieces.
+// For homeworks 3 and 4, where the files go is said in the row of the tabs, before Preview. The final project has it under Pieces.
 const folderLine = (m) => (m.stage === "final" ? "" : `<div class="folder"><span class="what">Pieces and data</span>${info(m.stage === "hw4" ? HW4_PIECE_TIP : HW3_PIECE_TIP, "pieces")}${piecesFolder()}<button class="full" data-reveal="" aria-label="Show the folder" title="Show the folder">${ICON.folder}<span>Show the folder</span></button></div>`);
 
 // Pieces for homework 3. The boxes of the opening that is chosen are under the rows, and its page is shown beside them.

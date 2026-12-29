@@ -248,7 +248,7 @@ select.kind { width: auto; min-width: 190px; align-self: flex-start; }
 .frame iframe.live { pointer-events: auto; }
 .frame .open { position: absolute; inset: 0; width: 100%; background: none; border: 0; cursor: zoom-in; }
 .frame.none { display: grid; place-items: center; border-style: dashed; border-color: var(--rule); background: none; color: var(--quiet); font-size: 14px; text-align: center; padding: 8px; }
-/* A piece at full size fills the window, as in a slide show: the whole page at once, on a dark ground. */
+/* A piece in Preview fills the window, as in a slide show: the whole page at once, on a dark ground. */
 .big { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #10181E; color: #E7EEF2; }
 .big[open] { display: flex; flex-direction: column; }
 .big form { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 20px; }
@@ -565,7 +565,7 @@ button.lname { cursor: pointer; }
 .folder .info > summary:hover, .folder .info[open] > summary { background: var(--on); border-color: var(--on); color: #1B2C37; }
 .folder .info > summary:focus-visible { outline-color: var(--on); }
 .folder .info > .tip { left: auto; top: calc(100% + 7px); width: min(48ch, 100vw - 2 * var(--edge)); max-height: calc(100vh - 180px); overflow-y: auto; white-space: normal; }
-/* See at full size, for the pieces of the homework that is open. It is always at the end of the band. */
+/* Preview, for the pieces of the homework that is open. It is always at the end of the band. */
 .full { flex: none; display: inline-flex; align-items: center; align-self: center; gap: 8px; height: 34px; margin: 0 0 7px auto; padding: 0 13px; border: 1px solid color-mix(in srgb, var(--on) 44%, var(--band)); border-radius: 7px; background: none; font: 500 15px/1.2 var(--label); color: var(--on); white-space: nowrap; }
 .folder .full { margin: 0; }
 .modes > * + :is(.folder, .full):not(nav + *) { margin-left: 0; }

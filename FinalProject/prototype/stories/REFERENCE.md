@@ -314,13 +314,13 @@ has a route or an audience characteristic, and as HW3 before that.
   space beside the panel, and fades at an edge that has more past it. The open piece under
   Pieces, and its boxes, shrink to the space they have.
 
-"See at full size", at the right end of the tabs, opens the pieces in a large window. On
+"Preview", at the right end of the tabs, opens the pieces in a large window. On
 the HW3 tab it starts with the opening chosen, on the HW4 tab with the new piece of the
 route chosen, and on the Final project tab with the piece chosen. The names at the top
 of the window switch between the pieces, and "Close" goes back to the page.
 
 **Pieces** is where each piece is justified. For homeworks 3 and 4 it is the whole page,
-and "Show the folder", beside "See at full size", opens the folder for the pieces and
+and "Show the folder", beside "Preview", opens the folder for the pieces and
 their data. The path of the folder is shown there when the window has room for it. For
 the final project it is the first tab at the left.
 
