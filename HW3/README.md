@@ -27,12 +27,14 @@ Choose a dataset from the following list. Do **not** reuse the dataset you used 
 - [Top 2000 TV Shows](../data/top_rated_2000webseries.csv) ([dataset description and source](https://www.kaggle.com/datasets/raveennimbiwal/top-rated-tv-shows-dataset-global-2025))
 - [University Rankings](../data/qs_world_university_rankings_2025.csv) ([dataset description and source](https://www.kaggle.com/datasets/melissamonfared/qs-world-university-rankings-2025))
 
-Document the following in your PDF:
+In your PDF:
 
-- the dataset you choose
-- the fields you expect to use
-- any data processing needed
-- what additional data could help address it, and how might that data help you tell a better story?
+- Name your dataset.
+- List the fields you expect to use.
+- Describe any processing needed.
+- Discuss how additional data could give readers more context and enrich their experience of the story. You do not need to find such data in this assignment.
+
+For example, suppose regional planners want to know which cities in their region gained the most residents over the past ten years. Your dataset includes annual population counts for each city, so you can compare how many residents each city gained. Records of births, deaths, and moves into and out of each city could help planners understand what drove those gains.
 
 Step 0 describes the data as you expect to use it. If an opening later uses a different subset or processing, describe that in the opening's **Analysis tasks** in Step 1. You do not need to revise Step 0.
 
@@ -125,19 +127,18 @@ For **each opening**, write one question its reader might ask next that the open
 
 ## Step 5: Submit your work to Canvas
 
-Submit the following files to canvas.
+Submit two files to Canvas, one ZIP and one PDF.
 
 ### ZIP — Story Studio
 Compress your entire story folder (`stories/<your-story>/`) into one ZIP file. Check that it includes both of the following items.
 
-- Both finished opening files and their data files (Step 2)
+- Both finished opening files, their data, and any other files the pages need, such as a shared stylesheet (Step 2)
 - `skeleton.yaml` with the Step 1 planning fields and Step 3 encodings and visualization objective for each opening
 
 ### PDF
 Submit one PDF that collects the following:
 
-- **Step 0** — Dataset, expected fields, processing, and reflection on a limitation and how additional data could help
-- **Step 2** — A screenshot of each finished opening
+- **Step 0** — Name your dataset, list the fields you expect to use, and describe any processing needed. Discuss how additional data could give readers more context to enrich the experience.
+- **Step 2** — Include one screenshot of each finished opening showing the entire page on one screen.
 - **Step 3** — 1–2 design reflections per opening (2–4 total)
-- **Step 4** — Crossover situation, opening decision with reasoning, and revision record
-- **Step 4** — One follow-up question per opening
+- **Step 4** — Describe the crossover situation, explain which opening you would choose and why, and note any remaining uncertainty. Include your revision record and one follow-up question per opening.
