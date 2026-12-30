@@ -625,17 +625,21 @@ function holdPage(all) {
   page.minHeight = all ? `${document.documentElement.scrollHeight}px` : app.getBoundingClientRect().bottom < innerHeight ? `${Math.min(parseFloat(page.minHeight) || seen, seen)}px` : "";
 }
 addEventListener("scroll", () => { if (document.body.style.minHeight && !document.body.matches(".sizingpieces")) holdPage(false); }, { passive: true });
+// How far the last press on the line has pulled it. A drag that starts right after a click ends as a double click for the browser, and that must not undo it.
+let pulled = 0;
 app.addEventListener("pointerdown", (e) => {
   if (!e.target.closest?.("[data-size]") || e.button) return;
   e.preventDefault();
   const y = e.clientY, wide = wideNow() ?? 0;
   let moved = false;
+  pulled = 0;
   // The page may be drawn again while the line is dragged, so what stays holds the mouse.
   app.setPointerCapture(e.pointerId);
   sizing(true);
   const move = (ev) => {
     const by = ev.clientY - y, w = wide + by * 1.6;
     moved ||= Math.abs(by) > 2;
+    pulled = Math.max(pulled, Math.abs(by));
     // Pulled down from nothing, they are back at their smallest size at once. Gone within this drag, they come back a little lower than they went, so that they do not flicker there.
     if (moved) pieceWidth(!wide && by > 8 ? Math.max(LEAST, w) : wide && state.pieceWidth === 0 && w < LEAST + 16 ? 0 : w);
   };
@@ -652,7 +656,7 @@ app.addEventListener("keydown", (e) => {
   requestAnimationFrame(() => requestAnimationFrame(() => sizing(false)));
 });
 app.addEventListener("dblclick", (e) => {
-  if (!document.elementFromPoint(e.clientX, e.clientY)?.matches("[data-size]")) return;
+  if (pulled > 8 || !document.elementFromPoint(e.clientX, e.clientY)?.matches("[data-size]")) return;
   sizing(true);
   pieceWidth(null, true);
   requestAnimationFrame(() => requestAnimationFrame(() => sizing(false)));
@@ -837,7 +841,7 @@ const JUST_TIP = about("These boxes say why the piece is designed the way it is.
 ]);
 // Homework 3 has its own words for these. They leave out what comes later: what a reader changes, the routes and the agent.
 const ADDING_TIP = "Save the piece in the story's pieces folder, under any name. A plain page is a file ending in .html. A React piece is a file ending in .jsx, or .tsx for TypeScript, whose default export is the component. Draw the chart with D3 or Vega-Lite. Both can be imported by name, as in import * as d3 from \"d3\". In a plain page, put the import in &lt;script type=\"module\"&gt;. Keep the data file in the same folder, and load it by its name.";
-const HW3_PIECE_TIP = about("A piece is one full page of your story, with its charts and its own words. HW3 asks for two, and each has a row at the top of the page.", [
+const HW3_PIECE_TIP = about("A piece is one full page of your story that fits on one screen, with its charts and its own words. HW3 asks for two, and each has a row at the top of the page.", [
   ["Before a piece has its file", "Fill in its boxes, under Opening A or Opening B. Once you add the file, the piece is named after it."],
   ["Adding the file", ADDING_TIP],
   ["Changing a piece", "Edit its file with your own editor. The studio shows the change as soon as you save."],
@@ -873,7 +877,9 @@ const ROUTE_TIP = about("A route is pieces in the order a reader meets them. Cri
   ["Delete this route", "Its pieces stay in the story."],
   ONE_PARAGRAPH,
 ]);
-const OBJ_TIP = about("One sentence that connects what you planned for the piece to the encodings in the finished piece, as in homework 3: This visualization should help [audience] answer [opening question] by making it easy to [action with data pattern] by using [encodings].");
+const OBJ_TIP = about("One sentence that connects what you planned for the piece to the encodings in the finished piece, as in homework 2: This visualization should help [audience] answer [opening question] by making it easy to [action with data pattern] by using [encodings].");
+// Homeworks 3 and 4 ask for a short paragraph instead.
+const HW3_OBJ_TIP = "Explain why your encodings help your audience see the pattern they need to answer the opening question. In a short paragraph, describe what readers should compare or notice and how a specific feature of the chart makes that task easier.";
 // How a piece the reader can change works, and the states it was looked at in, in the student's own words.
 const INTERACT_TIP = about("For a piece the reader can change, as in homework 4. Say in your own words how the interaction works. A static piece from homework 3 does not have one.", [
   ["What to say", "What one thing the reader changes and the values it can take, and with which control or direct manipulation. Why that control suits the audience and the task, and why you chose it over a plausible alternative. Which views respond, what each one adds to the answer, why showing them together helps, and how the reader can tell they are linked. What stays the same across states, such as encodings, scales or reference values, so the reader can compare states, and how any changes affect comparison. What the piece shows when a selection is empty or at an extreme. How the title, the annotations and the concluding statement stay true as the state changes."],
@@ -973,7 +979,7 @@ function encodingsHtml(m, p, who = "") {
         ${enc.map((e, i) => `<span class="encrow" ${P(...at, i)} data-as="map">${[["mark", "Mark"], ["channel", "Channel"], ["represents", "What it represents"]].map(([k, label]) => `<textarea rows="1" data-key="${k}" aria-label="${label} of encoding ${i + 1}${of}"${final ? ` placeholder="${label}"` : ""}>${esc(one(e[k]))}</textarea>`).join("")}</span>${removeItem([...at, i], `encoding ${i + 1}`, of)}${clash([...at, i])}`).join("")}</div>` : ""}
       <p class="acts"><button class="add plus" data-add="${esc(JSON.stringify(at))}" data-value="${esc(JSON.stringify({ mark: "", channel: "", represents: "" }))}"${sayOf("Add an encoding", who) && ` ${sayOf("Add an encoding", who)}`}>Add an encoding</button></p></section>`;
 }
-const objectiveHtml = (m, p, who = "", asks = "opening question") => `<section class="group"><h3>Visualization objective${info((m.stage === "final" ? OBJ_TIP : OBJ_TIP.replace(", as in homework 3:", ":")).replace("[opening question]", `[${asks}]`), "the visualization objective")}</h3>
+const objectiveHtml = (m, p, who = "", asks = "opening question") => `<section class="group"><h3>Visualization objective${info(m.stage === "final" ? OBJ_TIP.replace("opening question", asks) : HW3_OBJ_TIP.replace("opening question", asks), "the visualization objective")}</h3>
       ${text(["pieces", `#${p.id}`, "objective"], p.objective, 4, `aria-label="${esc(`Visualization objective${who ? `, ${who}` : ""}`)}"`)}</section>`;
 // The same two under homework 4, for the piece of homework 3. The list is `shut` while the one of the new piece beside it is collapsed.
 const encodingsRead = (p, shut = false) => { const enc = objs(p.encodings);

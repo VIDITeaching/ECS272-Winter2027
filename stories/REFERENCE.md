@@ -351,8 +351,9 @@ project has a tab for each.
 - **Piece specification** holds what homework 3 asks for. Opening is the audience, the
   opening question, the reasoning, the analysis tasks, the data pattern and the audience
   action. Encodings is each important mark, its channel, and what that represents.
-  Visualization objective is the objective sentence. Homework 3's opening guidance,
-  crossover situation and revision record go in its report and are not kept in the studio.
+  Visualization objective says why the encodings help the audience see that pattern.
+  Homework 3's design reflections, crossover situation, revision record and follow-up
+  questions go in its report and are not kept in the studio.
 - **Interaction and readability** holds how a piece's interaction works, the states you
   tested it in, the readability critiques of its route, and the reader tests for the
   story. The section "Interaction and readability", below, covers them.

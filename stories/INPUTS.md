@@ -67,11 +67,11 @@ piece, you fill in what an agent needs to know about it:
 | Opening | Data pattern | The pattern in the resulting data that would provide evidence for an answer. |
 | Opening | Audience action | What the reader must do in the visualization to recognize that pattern. |
 | Encodings | Mark, channel, what it represents | One row for each important encoding of the finished piece. |
-| Visualization objective | (one box) | This visualization should help [audience] answer [opening question] by making it easy to [action with data pattern] by using [encodings]. |
+| Visualization objective | (one box) | Why the encodings help the audience see the pattern they need to answer the opening question: what readers should compare or notice, and how a specific feature of the chart makes that easier. |
 
 These are the Studio fields of homework 3, which makes two alternative opening pieces
-for one story. Homework 3's opening guidance, crossover situation and revision record go
-in its report and are not kept in the studio.
+for one story. Homework 3's design reflections, crossover situation, revision record and
+follow-up questions go in its report and are not kept in the studio.
 
 **Interaction and readability.** Homework 4 adds an interactive piece after each opening,
 for the same audience. An opening and what follows it are a route, so the story then has
@@ -81,8 +81,8 @@ words, how the interaction of each new piece works, the states you tested it in,
 readability critiques of each route, and your tests of the interactive pieces on a person
 who has not seen them.
 
-The homeworks also ask for work that is not kept in the tool: images of the pieces and the
-revision record.
+The homeworks also ask for work that is not kept in the tool: images of the pieces, the design
+reflections and the revision record.
 
 While you work on homework 3 or 4, choose its tab at the top of the page. Progress then
 checks your pieces as that homework asks, and lists what is still missing. Choose the tab

@@ -80,13 +80,12 @@ pieces:
           The price near $1,000 where San Francisco's middle half ends and New York's
           begins
     objective: >
-      This visualization should help people who know neither housing market answer
-      whether New York asks more than San Francisco for the same space by making it easy
-      to compare the middle half and the median of each city's prices per square foot,
-      with New York's middle half beginning about where San Francisco's ends, by using
-      horizontal position for price per square foot, a row and a color for each city, a
-      bracket and darker dots for the middle half, a ring for the median, and a dashed
-      line where one middle half ends and the other begins.
+      Newcomers want to know whether New York asks more than San Francisco for the same
+      space. A row and a color for each city help them tell the two groups of listings
+      apart. Because both rows use the same price scale, they can compare where the two
+      brackets are and see that New York's middle half begins about where San Francisco's
+      ends. The dashed line marks that price, and the two rings show that the medians are
+      far apart too.
   - id: price-by-home-size
     name: Price by home size
     question: How much more does New York ask for a home the size of mine?
@@ -136,12 +135,13 @@ pieces:
         channel: Color hue
         represents: City
     objective: >
-      This visualization should help people who know neither housing market answer
-      how much more New York asks for a home the size of theirs by making it easy
-      to compare the two cities' medians at a size they choose, with New York's
-      higher at all five sizes, by using horizontal position for size, vertical
-      position for price per square foot, a color for each city, lines for the
-      medians, and a white column for the chosen size in both charts.
+      Newcomers want to know how much more New York asks for a home the size of
+      theirs. The white column marks the size they choose in both charts, so they
+      can find their own size at once. Because the second chart draws the medians of
+      both cities on the same price scale, the distance between the two lines at
+      that size shows how much more New York asks. They can follow the lines to see
+      that New York's stays on top at all five sizes and that the gap widens toward
+      the largest homes.
     interaction: >
       The reader changes one thing, the home size, with the five buttons between
       the charts (from under 750 to 2,000 or more square feet) or by clicking a
@@ -245,12 +245,12 @@ pieces:
         channel: Vertical position of its two ends
         represents: The two floors whose listings are added up for each city
     objective: >
-      This visualization should help a family that needs three or more bedrooms answer
-      which city has such homes for $1,000,000 or less by making it easy to compare the
-      two sides of the top floors, where New York has no listings and San Francisco has
-      42, by using one window for each listing, vertical position for the number of
-      bedrooms, side and color for the city, and white for the floors with enough
-      bedrooms.
+      The family wants to know which city has homes with three or more bedrooms for
+      $1,000,000 or less. The numbers of bedrooms are stacked like the floors of a
+      building, so every home that is large enough is on the two white floors at the top.
+      Because each window is one listing and both cities share the same floors, the family
+      can compare the left side with the right side and see that New York's is empty on
+      these floors while San Francisco's has 42 windows.
   - id: homes-by-budget
     name: Homes by budget
     question: What would a higher budget add for us in New York?
@@ -320,12 +320,12 @@ pieces:
         channel: Vertical position
         represents: Number of a city's listings within the budget that is set
     objective: >
-      This visualization should help a family that needs three or more bedrooms
-      answer what a higher budget would add for them in New York by making it easy
-      to compare how many listings each budget adds in the two cities, with the
-      first one in New York at $1,249,000, by using one price scale for both
-      charts, a line for the budget, solid windows for the listings within it, and
-      one line for each city that rises with every listing.
+      The family wants to know what a higher budget would add for them in New York.
+      A window turns solid once its price is within the budget, so they can see each
+      home that the money adds and how far away New York's first one is. Because
+      both lines in the second chart use the same scale for the number of listings,
+      they can compare how far each line has risen since $1,000,000 and see that the
+      same money adds many more homes in San Francisco.
     interaction: >
       The reader changes one thing, the family's budget, by dragging the white
       handle under the first chart. It goes from $1,000,000, the most the family
