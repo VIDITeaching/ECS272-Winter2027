@@ -1,6 +1,7 @@
 // The studio: a page for authoring a story skeleton.
 // It lists a story's pieces, lets the student lay them out as routes with a link between
-// each two pieces, and holds the audiences, the adaptation rules and the fallback policy.
+// each two pieces, and holds the characteristics of its readers, the adaptation rules and the
+// fallback policy.
 // A box saves into skeleton.yaml when the student leaves it. The file can still be edited
 // by hand, and the page redraws when it is saved.
 //
@@ -31,9 +32,11 @@ const reading = await import("./lib/read.mjs");
 const saved = await import("./lib/saved.mjs");
 const { spawn, execFile } = await import("node:child_process");
 
-const root = path.dirname(fileURLToPath(import.meta.url));
-const repo = path.join(root, "..");
-const pages = path.join(root, "studio");
+const home = path.dirname(fileURLToPath(import.meta.url));
+// The stories, each in a folder of its own.
+const root = path.join(home, "stories");
+fs.mkdirSync(root, { recursive: true });
+const pages = path.join(home, "studio");
 // The course's worked examples. They are not deleted from the page, and the tab chosen on one is not written into its file.
 const EXAMPLES = ["housing", "housing-final"];
 
@@ -76,8 +79,8 @@ const source = {
   ".mp4": "video/mp4", ".webm": "video/webm", ".mov": "video/quicktime", ".m4v": "video/mp4", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".ogg": "audio/ogg", ".m4a": "audio/mp4", ".vtt": "text/vtt",
 };
 
-// The page is told when a file changes. Each folder beside this file is watched by itself,
-// so the libraries in node_modules, which are thousands of files, are left alone.
+// The page is told when a file changes. Each story's folder is watched by itself, and a
+// node_modules folder, which can hold thousands of files, is left alone.
 const listeners = new Set();
 const watching = new Map();
 let timer = null, unwatched = false;
@@ -237,7 +240,7 @@ async function answer(req, res) {
     if (url.pathname === "/report") {
       const name = url.searchParams.get("story") ?? "", dir = folder(name), insp = dir && inspect(dir);
       res.writeHead(insp && !insp.fatal ? 200 : 404, { "content-type": "text/html", "cache-control": "no-store" });
-      return res.end(insp && !insp.fatal ? report(insp, name, `/repo/stories/${encodeURIComponent(name)}/`) : "There is no readable story by that name.");
+      return res.end(insp && !insp.fatal ? report(insp, name, `/stories/${encodeURIComponent(name)}/`) : "There is no readable story by that name.");
     }
 
     // Saves one box into skeleton.yaml. `was` is what the box held when the student started
@@ -362,17 +365,17 @@ async function answer(req, res) {
     // The libraries a piece can import by name, each built once.
     if (url.pathname.startsWith("/npm/") && url.pathname.endsWith(".js")) {
       const name = decodeURIComponent(url.pathname.slice(5, -3));
-      const code = await library(name).catch((e) => { console.error(`The studio could not build the library ${name} for your pieces: ${String(e?.message ?? e).split("\n")[0]}\nRun npm install in the stories folder again.`); return null; });
+      const code = await library(name).catch((e) => { console.error(`The studio could not build the library ${name} for your pieces: ${String(e?.message ?? e).split("\n")[0]}\nRun npm install in the story-studio folder again.`); return null; });
       if (code === null) { res.writeHead(404); return res.end("Not found"); }
       res.writeHead(200, { "content-type": "text/javascript", "cache-control": "max-age=3600" });
       return res.end(code);
     }
 
-    // A piece's page, and the project files it loads. Nothing hidden and no packages.
-    if (url.pathname.startsWith("/repo/")) {
-      const parts = decodeURIComponent(url.pathname.slice(6)).split("/");
+    // A piece's page, and the files it loads. Nothing hidden and no packages.
+    if (url.pathname.startsWith("/stories/")) {
+      const parts = decodeURIComponent(url.pathname.slice(9)).split("/");
       // A file's kind is read from its ending, in small or capital letters.
-      const file = path.join(repo, ...parts), kind = path.extname(file).toLowerCase(), type = source[kind];
+      const file = path.join(root, ...parts), kind = path.extname(file).toLowerCase(), type = source[kind];
       const open = parts.every((p) => p && !p.startsWith(".") && !p.includes("\\") && p.toLowerCase() !== "node_modules");
       const send = (as, text) => { res.writeHead(200, { "content-type": as, "cache-control": "no-store" }); return res.end(text); };
       // A React piece has no page of its own. The studio makes one, and builds the component for it.

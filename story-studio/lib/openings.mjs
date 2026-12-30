@@ -41,7 +41,7 @@ const given = (p) => !has(p.name) || idOf(String(p.name)) === String(p.id);
 // The names the studio gives before there is a file: Opening A to an opening, New piece A to the piece after it, and Route A.
 const OPENING = "Opening", NEW = "New piece", ROUTE = "Route";
 const letter = (n) => (n <= 26 ? String.fromCharCode(64 + n) : String(n));
-// A story from before may still have the ones with numbers: Piece 1, New piece 1 and Route 1.
+// The ids that go with these names, with a letter or a number. `piece-1` counts as an opening too.
 const GIVEN = { [OPENING]: /^(?:opening-[a-z]|(?:opening|piece)-\d+)$/, [NEW]: /^new-piece-(?:[a-z]|\d+)$/, [ROUTE]: /^route-(?:[a-z]|\d+)$/ };
 // The first name of one kind that is not taken, counting from `n`.
 function freeName(taken, n, kind = OPENING) { const name = () => `${kind} ${letter(n)}`; while (taken.has(idOf(name()))) n++; return { id: idOf(name()), name: name() }; }

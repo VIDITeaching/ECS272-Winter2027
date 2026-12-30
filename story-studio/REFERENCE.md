@@ -1,6 +1,6 @@
-# The story studio: reference
+# The Story Studio: reference
 
-The story studio is the authoring tool for the course project. It is a page where you
+The Story Studio is the authoring tool for the course project. It is a page where you
 justify the pieces of your data story, one assignment at a time, and then lay them out as
 an agentic story for the final project. Everything you write there goes into one file,
 `skeleton.yaml`, and a script checks that file. Under Test, the studio plays the story
@@ -11,7 +11,7 @@ specify, and what each part is graded on. Read it before the final project. This
 covers how to run the tools and where things are kept.
 
 ```
-stories/
+story-studio/
   INPUTS.md            the model, the inputs and a worked example
   studio.mjs           serves the studio page
   studio/              the studio page itself
@@ -26,21 +26,22 @@ stories/
   lib/agent.mjs        the calls to the model, and a stand-in for them
   lib/ready.mjs        says what to do when Node is too old or the libraries are not installed
   lib/report.mjs       lays a skeleton out as a grading sheet
-  housing/             the worked example for homework 3 and homework 4
-  housing-final/       the worked example for the final project
-    skeleton.yaml      everything written about the story
-    pieces/            the pieces: one .html, .jsx or .tsx file each, or a folder
-      housing.csv      the data every piece reads
-      common/          the styles and helpers the pieces share
+  stories/             the stories, each in a folder of its own
+    housing/           the worked example for homework 3 and homework 4
+    housing-final/     the worked example for the final project
+      skeleton.yaml    everything written about the story
+      pieces/          the pieces: one .html, .jsx or .tsx file each, or a folder
+        housing.csv    the data every piece reads
+        common/        the styles and helpers the pieces share
 ```
 
-Your own story is a folder beside `housing/`, with the same two things in it: a
-`skeleton.yaml` and a `pieces` folder. The studio makes it when you start a new story.
+Your own story is a folder in `stories`, beside `housing/`, with the same two things in it:
+a `skeleton.yaml` and a `pieces` folder. The studio makes it when you start a new story.
 
 ## Running it
 
 The tools need Node 20 or newer. Check with `node --version`. With an older Node they
-stop and say so. In the `stories` folder, install once:
+stop and say so. In the `story-studio` folder, install once:
 
 ```bash
 npm install
@@ -68,8 +69,8 @@ npm run check -- housing-final
 This prints what the studio checks: how many pieces the story has, its routes, where it
 stands on each line of the rubric, the notes, anything to look at again, and the problems
 to fix. Its last line is always a summary: how many problems there are, and how many
-rubric lines are not written yet. `--report` also writes `<story>/report.html`, the
-grading sheet. `--all` prints one line per story, with a heading that says what its
+rubric lines are not written yet. `--report` also writes
+`stories/<story>/report.html`, the grading sheet. `--all` prints one line per story, with a heading that says what its
 numbers mean. The check ends with a status other than 0 when a story has problems, and
 so does `--all` when any story has.
 
@@ -500,7 +501,7 @@ not fit the text, the agent is asked once more, and after that the piece is show
 was and the outcome is that the agent declined.
 
 **The key.** The agent is a model, called with your own key. Put this line in a file
-named `.env` in the `stories` folder, or in the folder above it:
+named `.env` in the `story-studio` folder, or in the folder above it:
 
 ```
 ANTHROPIC_API_KEY=your-key
@@ -594,12 +595,10 @@ own words, and nothing here calls a model, so it needs no key.
   Problem, say which piece and where on it, and what the reader could not read or find.
   Tick Found by AI on one an AI found. Choose Fix, Leave or Reject. Under Why, say why that
   is right for your audience. Homework 4 asks for two of your own and two found by AI for
-  each route. A critique written on a piece, before a route had its list, is shown in the
-  list with the name of its piece.
+  each route.
 - **Reader tests** is a list for the story as a whole and so the same whichever route is
   open. Each test is a card: who the reader is, what they said and did for each of the
-  three questions homework 4 asks, and what you revised because of it, and why. A test
-  written as one text before these boxes keeps it, under Notes.
+  three questions homework 4 asks, and what you revised because of it, and why.
 
 While an item of a list has nothing written in it, the button that adds to the list goes to
 that item. A list of more than three items can be closed with "Collapse", beside its
@@ -616,17 +615,17 @@ On the HW4 tab, Progress lists what each route still lacks, under "Still missing
 | Section | What it holds | Criterion |
 |---|---|---|
 | `story` | The title, the author, and the `stage`: `hw3`, `hw4` or `final`, the tab chosen at the top of the page. | none |
-| `pieces` | Each piece's `id` and `name`, and `planned: true` on a piece that waits for its file, until that file is saved. From Pieces: `audience`, `question`, `reasoning`, `analysis`, `pattern`, `task`, `encodings` (each a `mark`, a `channel` and what it `represents`) and `objective`, and, for homework 4, `interaction` (one text) and `states` (each one `state`), all in your words. A piece that follows an opening for homework 4 has no `audience` of its own while it is the opening's. An older story may have `critiques` here. From Story: `emphasis` and `assumes`. | 2 |
+| `pieces` | Each piece's `id` and `name`, and `planned: true` on a piece that waits for its file, until that file is saved. From Pieces: `audience`, `question`, `reasoning`, `analysis`, `pattern`, `task`, `encodings` (each a `mark`, a `channel` and what it `represents`) and `objective`, and, for homework 4, `interaction` (one text) and `states` (each one `state`), all in your words. A piece that follows an opening for homework 4 has no `audience` of its own while it is the opening's. From Story: `emphasis` and `assumes`. | 2 |
 | `characteristics` | Ways readers of this dataset differ, each with `why` and a `spectrum` of positions. One has `kind: prior-knowledge`. | 1 |
 | `routes` | Each route's `pieces` in order, the positions it is `for` (listed by characteristic), and `why` it exists. For homework 4, its `critiques`, each a `critique`, `ai: true` when an AI found it, a `decision` of `fix`, `leave` or `reject`, and its `reason`, in your words. | 3 |
 | `links` | For two pieces that follow each other on a route, `from` and `to`, the kind of transition, written as `type` (dialogue, temporal, causal, granularity, comparison, spatial or other), what the reader `notices`, the `question` it raises, and `why` this transition. | 2 |
 | `adaptation.rules` | At least two rules. Each has the piece it is made `at` (none means every piece), its `action` (`modify`, which changes the piece, or `reroute`, which changes what comes next), and its `rule`: when it applies and why, in your words. A wired modify `shows` a piece adapted by hand. A wired reroute names the piece it goes `to`, on which `route`, whether the reader comes `back` (`back: true`), and a piece it `shows` in place of that one. `fill` says, for each piece the reader has not seen, how the agent makes up for it. | 5 |
 | `fallback` | What happens when no rule can help: `decline_when`, a list with one ask to a line, each line starting with a dash, and what the agent does `instead`, as one paragraph. | 4 |
 | `tests` | About five such asks. Each has the piece the reader is `at` and the `ask`. Its result is what the agent `did`, which is `modified`, `rerouted` or `declined`, and whether that answered the ask, `ok`, which is `yes`, `partly` or `no`. Any other word under either is a problem. A `note` says what happened. | 4 |
-| `readers` | Homework 4's reader tests, each with `reader`, `expect`, `after`, `missed` and `revised` in your words. A test written before these boxes keeps one `test`. | none |
+| `readers` | Homework 4's reader tests, each with `reader`, `expect`, `after`, `missed` and `revised` in your words. | none |
 
 
-`housing-final/skeleton.yaml` carries a comment above each section.
+`stories/housing-final/skeleton.yaml` carries a comment above each section.
 
 ## What the checks cover
 

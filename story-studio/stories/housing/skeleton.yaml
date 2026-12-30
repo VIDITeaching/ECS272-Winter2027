@@ -2,17 +2,17 @@
 # openings of one story, each for its own audience, and an interactive piece after each of
 # them for the same audience. The boxes of both homeworks are filled in.
 #
-# You author five things here: the characteristics of your readers, your routes, the link
-# between each pair of pieces on a route, the adaptation rules and the fallback policy.
-# Your pieces are files you add to this story's pieces folder. The agent never makes a new
-# piece. It can change a piece, or change which piece comes next. Both are steered by
-# adaptation rules.
+# For the final project you author five things here: the characteristics of your readers,
+# your routes, the link between each pair of pieces on a route, the adaptation rules and
+# the fallback policy. Your pieces are files you add to this story's pieces folder. The
+# agent never makes a new piece. It can change a piece, or change which piece comes next.
+# Both are steered by adaptation rules.
 #
-# Run these in the stories folder:
+# Run these in the story-studio folder:
 #   Write it in the studio:  npm run studio
 #   Check it with:           npm run check -- housing
-# What each part means is in INPUTS.md, in the stories folder. The worked example for the
-# final project is housing-final/skeleton.yaml.
+# What each part means is in story-studio/INPUTS.md. The worked example for the final project
+# is stories/housing-final.
 
 story:
   id: housing
@@ -26,8 +26,9 @@ story:
 # React component (.jsx or .tsx). The studio lists it here, with its id and name. A piece
 # that is written about before its file exists is listed with planned: true until that file
 # is saved. In the studio you write its audience, question, reasoning, analysis, pattern,
-# task, encodings and objective, and for homework 4 its interaction and the states you
-# tested. Under Story you write what it emphasizes and what it assumes of the reader.
+# task, encodings and objective, for homework 4 its interaction and the states you tested,
+# and for the final project, under Story, what it emphasizes and what it assumes of the
+# reader.
 pieces:
   - id: the-pattern
     name: The pattern

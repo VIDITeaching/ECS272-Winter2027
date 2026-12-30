@@ -30,9 +30,9 @@ const BANDS = [
 
 // One column of the chart: in each city the homes of one band and their median price per
 // sq ft, and New York's median as a multiple of San Francisco's.
-function column(band, keep = () => true) {
+function column(band) {
   const [ny, sf] = CITIES.map(({ has }) => {
-    const prices = homes.filter((d) => has(d) && keep(d) && d.sqft >= band.low && d.sqft < band.high).map((d) => d.price_per_sqft);
+    const prices = homes.filter((d) => has(d) && d.sqft >= band.low && d.sqft < band.high).map((d) => d.price_per_sqft);
     return { count: prices.length, value: d3.median(prices) };
   });
   return { band, ny, sf, multiple: ny.value / sf.value };
@@ -40,18 +40,12 @@ function column(band, keep = () => true) {
 const columns = BANDS.map((band) => column(band));
 const medians = (cols) => cols.flatMap(({ ny, sf }) => [ny.value, sf.value]);
 
-// The original chart can also show old or new buildings alone, on three wider bands, and it
-// keeps one scale for all of it. The same scale is kept here, so a color and the height of
-// a column mean what they mean there.
-const WIDER_BANDS = [{ low: 0, high: 1000 }, { low: 1000, high: 2000 }, { low: 2000, high: Infinity }];
-const AGES = [(d) => d.year_built < 1950, (d) => d.year_built >= 2000];
-const scaled = [...columns, ...AGES.flatMap((age) => WIDER_BANDS.map((band) => column(band, age)))];
-const MOST = d3.max(scaled, (col) => col.multiple);
+const MOST = d3.max(columns, (col) => col.multiple);
 
 // One ramp from pale to dark brown. Price per sq ft runs along it on a log scale, so the same
 // step of color is the same ratio of prices anywhere.
 const RAMP = ["#F6E6C7", "#E9C48B", "#D79952", "#B8692C", "#874220", "#552615"];
-const along = d3.scaleLog().domain(d3.extent(medians(scaled))).range([0, 1]);
+const along = d3.scaleLog().domain(d3.extent(medians(columns))).range([0, 1]);
 const shade = d3.scaleLinear().domain(RAMP.map((_, i) => i / (RAMP.length - 1))).range(RAMP).clamp(true);
 const color = (value) => shade(along(value));
 // The legend's swatch runs between the least and the most a tile prints.

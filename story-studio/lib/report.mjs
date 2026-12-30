@@ -17,8 +17,6 @@ const SAYS = { checked: "checked by the script", written: "written: your judgeme
 const DID = { modified: "changed a piece", rerouted: "changed what came next", declined: "declined" };
 const OK = { yes: "answered", partly: "partly answered", no: "did not answer" };
 
-
-
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const flat = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
 const list = (v) => (Array.isArray(v) ? v : []);
@@ -45,7 +43,7 @@ export function report(r, name, base = "") {
   // A piece's name opens its page when the studio serves this sheet. Opened from disk the
   // sheet has no studio to build the piece, so the name is plain text.
   const pieceLink = (id) => { const at = base ? obj(r.urls)[id] : null; return at ? `<a href="${esc(String(at).split("/").map(encodeURIComponent).join("/"))}">${esc(pieceName(id))}</a>` : esc(pieceName(id)); };
-  // What the studio read in a rule's sentence, and what the new order of pieces leaves to make good.
+  // What a rule's fields say it does, and what the new order of pieces leaves to make good.
   const readAs = (x) => { const v = obj(obj(r.reads)[x.id]), p = (id) => (id ? esc(pieceName(id)) : "<i>not chosen</i>"), c = list(obj(obj(r.effects)[x.id]).cases)[0];
     const does = c ? { skip: `skipping ${c.skipped.map(p).join(" and ")}`, back: "going back to a piece already met", cross: c.onto ? `crossing to ${esc(routeName(c.onto))}` : "leaving the routes", detour: `as a detour${c.next ? `, back to ${p(c.next)}` : ""}` }[c.kind] : "";
     return { modify: v.shows ? `shows ${p(v.shows)} in place of ${p(v.at)}` : `may change ${v.at ? p(v.at) : "every piece"}`,
@@ -89,7 +87,7 @@ export function report(r, name, base = "") {
   };
 
   // What homework 4 adds, as the student wrote it: how each interactive piece works, the states it was looked at in, the readability critiques of each route, and the tests on a reader.
-  // An older story has critiques on its pieces, and they are read there.
+  // Critiques that stand on a piece are read there.
   const texts = (xs, k) => objs(xs).map((x) => flat(x[k])).filter(Boolean), ol = (ts) => `<ol>${ts.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>`;
   // A critique and a reader test are read as their labeled boxes, in the order the studio shows them.
   const olRaw = (hs) => `<ol>${hs.map((h) => `<li>${h}</li>`).join("")}</ol>`;

@@ -1,7 +1,7 @@
 # What you specify, and how it is graded
 
-This is the model behind the final project's authoring tool: the terms, what you
-specify, and what each part is graded on. The studio, `skeleton.yaml` and the check
+This is the model behind the Story Studio: the terms, what you specify, and what each
+part is graded on. The studio, `skeleton.yaml` and the check
 script follow it. [REFERENCE.md](REFERENCE.md) describes how to run them.
 
 ## Terms
@@ -20,7 +20,7 @@ script follow it. [REFERENCE.md](REFERENCE.md) describes how to run them.
 The agent never makes a new piece. It can do two things: change an existing piece, and
 change which piece comes next.
 
-The rubric names two of its criteria in older words. Criterion 2, "Branch reasoning", is
+Two criteria of the rubric have names that are not in the table above. Criterion 2, "Branch reasoning", is
 about the justification of each piece and the links. Criterion 3, "Destinations", is
 about the routes and where each one ends. The studio and the check show those names as
 the rubric has them.
@@ -246,11 +246,9 @@ a list there, `decline_when`, with one ask to a line.
 
 ## Readers are positions, not people
 
-You never name an audience. You write the characteristics, and from then on a reader is
-referred to only by position: a route says which positions it serves, and a rule says in
-its own words which readers it is for. This is deliberate. Naming a persona first and
-placing it afterwards teaches that the persona is the audience and the characteristics
-are paperwork.
+A route and a rule never name an audience. You write the characteristics, and from then on
+a reader is referred to only by position: a route says which positions it serves, and a
+rule says in its own words which readers it is for.
 
 A route names at least one position, and nothing else constrains the choice. You can
 name one position, several on one characteristic, or one on every characteristic, and
@@ -294,14 +292,16 @@ write them in the report and the tool has no input for them:
 
 ## Worked example: the housing story
 
-Every value below is in [housing-final/skeleton.yaml](housing-final/skeleton.yaml), and the
+Every value below is in
+[stories/housing-final/skeleton.yaml](stories/housing-final/skeleton.yaml), and the
 studio shows it when you open the story `housing-final`. Homework 3 and homework 4 have an
 example of their own, `housing`: two static openings, each for its own audience, and an
 interactive piece after each.
 
 ### Pieces
 
-The story has eleven pieces, each a full page in one file under `housing-final/pieces/`.
+The story has eleven pieces, each a full page in one file under
+`stories/housing-final/pieces/`.
 Eight are in the story, on its two routes: four plain pages (`.html`), two React
 components in JavaScript (`.jsx`) and two in TypeScript (`.tsx`). Each holds its own
 chart code and answers the reader, and each is justified under Pieces and beside it on
@@ -310,13 +310,13 @@ how a piece can be written. They are on no route and nothing is written about th
 
 | Piece | Its chart |
 |---|---|
-| The pattern | Every home on one price per sq ft axis, one lane per city |
+| The pattern | Homes as dots on one price per sq ft axis, one lane per city |
 | Is it size? | Median price per sq ft in seven size bands, city over city |
 | The very top | All homes on a plain price axis, with a price line to drag |
 | Building age | A mosaic per city: year built by bedrooms, colored by price per sq ft |
 | Your budget | Asking price against floor area, with a median line per city |
 | Bedrooms | Listings within budget, stacked by bedroom count, city against city |
-| Home by home | Each New York home beside its San Francisco twin in price |
+| Home by home | One New York home beside its San Francisco twin in price, over a ranking of every pair |
 | Your shortlist | A flow from every listing to the homes left after each choice |
 
 The justification of one piece, The pattern:
@@ -341,7 +341,7 @@ The story has three characteristics. One is shown.
 | Input | Value |
 |---|---|
 | Name | Comfort with statistics and charts |
-| Why it matters here | Every comparison between the two cities is a comparison of medians over skewed prices. A reader who does not know what a median is reads a different story from one who asks how wide the spread is. |
+| Why it matters here | The main comparisons between the two cities are comparisons of medians over skewed prices. A reader who does not know what a median is reads a different story from one who asks how wide the spread is. |
 | Position `everyday` | Reads prices and listings. Has not met a median or a log axis. |
 | Position `chart-reader` | Comfortable with medians, distributions and scatterplots. Asks how many homes are behind a number. |
 | Position `analyst` | Fits models. Wants the regression, not the picture. |
@@ -361,7 +361,7 @@ piece Building age.
 | Name | Why does New York ask more? | What does my budget get me? |
 | Pieces in order | The pattern, Is it size?, The very top, Building age | Your budget, Bedrooms, Building age, Home by home, Your shortlist |
 | Readers it serves | market: `newcomer`. statistics: `everyday`, `chart-reader`. | stake: `own-purchase`, `advising`. |
-| Why it exists | A reader who knows neither market arrives with the reputation that San Francisco costs more, and these listings say the opposite. The route tests the easy explanations one at a time, with medians and counts and no model, so it suits a reader up to a chart reader and not an analyst. It ends on building age because that is the one explanation the listings partly support. | A reader choosing a home, for themselves or with a client, needs a budget and a bedroom count on the page, to see what each city leaves and what each way of keeping a city costs. It ends on the shortlist because this reader has a choice to make, and the list is what they take away. |
+| Why it exists | A reader who knows neither market arrives with the reputation that San Francisco costs more, and these listings say the opposite. The route tests the easy explanations one at a time, almost only with medians and counts, so it suits a reader up to a chart reader and not an analyst. It ends on building age because that is the one explanation the listings partly support. | A reader choosing a home, for themselves or with a client, needs a budget and a bedroom count on the page, to see what each city leaves and what each way of keeping a city costs. It ends on the shortlist because this reader has a choice to make, and the list is what they take away. |
 
 Four positions are served by no route: `analyst`, `reporting`, `one-city` and
 `professional`. Those are the readers this story leaves out.
@@ -372,8 +372,8 @@ The three links of route 1. Route 2 has four more.
 
 | From, to | Transition | What the reader notices | The question it raises | Why this transition |
 |---|---|---|---|---|
-| The pattern, Is it size? | Causal | The bracket around the middle half of New York's homes begins about where San Francisco's ends, so the two cities barely overlap on price per square foot. | Are New York's homes just small? | The reader has just seen a gap and wants a reason for it. Size is the first reason most people reach for, so the route tests it first. |
-| Is it size?, The very top | Causal | New York's multiple over San Francisco climbs from the smallest size band to the largest, so the gap is widest where a reader expects it to close. | Is it a few huge prices? | Size did not explain the gap. The route moves to the next cause a reader is likely to suspect, which is a few extreme prices. |
+| The pattern, Is it size? | Causal | The bracket around the middle half of New York's homes begins about where San Francisco's ends, so the two middle halves do not overlap on price per square foot. | Are New York's homes just small? | The reader has just seen a gap and wants a reason for it. Size is the first reason most people reach for, so the route tests it first. |
+| Is it size?, The very top | Causal | New York's multiple over San Francisco climbs from the smallest size band to the two largest, so the gap is widest where a reader expects it to close. | Is it a few huge prices? | Size did not explain the gap. The route moves to the next cause a reader is likely to suspect, which is a few extreme prices. |
 | The very top, Building age | Causal | New York has more homes above the price line, but they sit far out on the axis and a median sits in the middle, so they can only nudge it. | Does building age explain it? | Two causes have failed. Building age is the last one these listings can test, and the only one they partly support. |
 
 Route 2 uses two other kinds. From Your budget to Bedrooms is a comparison: the budget

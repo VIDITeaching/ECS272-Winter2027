@@ -1,4 +1,4 @@
-/* The studio: cool drafting paper, ink, and one color per audience. */
+/* The styles of the Story Studio. */
 :root {
   --paper: #E9EEF0;
   --sheet: #F9FBFB;
@@ -205,7 +205,7 @@ select.kind { width: auto; min-width: 190px; align-self: flex-start; }
 .big .sheet { overflow: hidden; border-radius: 4px; background: #FFFFFF; }
 .big iframe { display: block; width: 1200px; height: 750px; border: 0; transform-origin: 0 0; }
 
-/* Every piece, and starting a story */
+/* A piece that is open by itself, and the pages that start and delete a story */
 .pv { max-width: 900px; margin-top: 20px; }
 .pv h2 { font-size: 24px; margin-top: 14px; }
 .onepiece .frame { max-width: 100%; }
@@ -222,7 +222,7 @@ select.kind { width: auto; min-width: 190px; align-self: flex-start; }
 .fatal p { margin-top: 12px; }
 .fatal .newstory { max-width: 420px; margin-top: 16px; }
 
-/* The right side: a menu of three parts, and the chosen part below it */
+/* The right side: three tabs, and the chosen part below them */
 .tabs { display: flex; align-items: flex-end; gap: 0 22px; border-bottom: 1px solid var(--rule); }
 .tab { margin-bottom: -1px; background: none; border: 0; border-bottom: 3px solid transparent; padding: 6px 0 9px; font: 600 15.5px/1.25 var(--label); text-align: left; color: var(--quiet); }
 .tab:hover { color: var(--ink); }
@@ -334,7 +334,7 @@ button.lname { background: none; border: 0; padding: 0; font: inherit; color: in
 .wires .tip path { fill: var(--quiet); }
 .wires .tip-on path { fill: var(--ink); }
 
-/* The map takes the whole width, and what is open in it sits under the thing it belongs to. */
+/* The map takes the whole width, and what is open in it sits beside the thing it belongs to. */
 main.wide { grid-template-columns: minmax(0, 1fr); }
 .lane.open { width: 440px; }
 .drawer { margin: 8px 0 10px; padding: 10px 12px 12px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sheet); }
@@ -433,7 +433,7 @@ button.lname { cursor: pointer; }
 .does { margin: 6px 0 0; font-size: 14px; color: var(--quiet); }
 .does b { color: var(--ink); font-weight: 600; }
 
-/* The map is the one view. Routes are started and filled here. */
+/* Routes are started and filled on the map. */
 .lane.start { width: auto; padding: 10px 12px; background: none; outline: 1.5px dashed var(--rule); outline-offset: -1px; }
 .addpiece { margin: 12px 0 0 48px; width: calc(1200px * 0.14); background: none; border: 1px dashed var(--quiet); color: var(--quiet); font: 500 13px/1.4 var(--label); padding: 4px 8px; }
 .dfoot.order { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -579,7 +579,7 @@ button.lname { cursor: pointer; }
 .planned code { white-space: nowrap; }
 .planned .acts { margin-top: 10px; }
 
-/* The Read tab: the reader, the piece as they meet it, and what the agent did. */
+/* The Test tab: the reader, the piece as they meet it, and what the agent did. */
 .worktabs button { white-space: nowrap; }
 .go:disabled, .back:disabled { opacity: 0.4; cursor: default; }
 .rsetup { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 14px; margin-top: 2px; }
@@ -618,7 +618,7 @@ button.lname { cursor: pointer; }
 .clash .quote { color: var(--quiet); overflow-wrap: anywhere; }
 .clash .acts { margin-top: 2px; gap: 6px 16px; }
 .enc > :is(.clash, .asking), .part.ask > .clash { grid-column: 1 / -1; }
-/* The boxes of one encoding are one item of the file, and sit in the grid as before. */
+/* The boxes of one encoding are one item of the file, and sit in the grid. */
 .encrow { display: contents; }
 
 /* A panel's heading: its title, then its Graded mark and info mark, then Close. The explanation opens under the heading. */
@@ -634,9 +634,9 @@ button.lname { cursor: pointer; }
 /* A name that was refused says why under its box, on a line of its own. */
 .adder { flex-wrap: wrap; }
 .adder .refused { flex: 1 1 100%; border-left-color: var(--flag); color: var(--flag); }
-/* A position's name is a box of its own, written like the heading it was. */
+/* A position's name is a box of its own, written like a heading. */
 .pos .posname { width: 100%; font: 600 14.5px var(--label); }
-/* Under Read, a failure of the agent is said beside the control that was used, and listed with what the agent did. */
+/* Under Test, a failure of the agent is said beside the control that was used, and listed with what the agent did. */
 .rfail { margin-top: 10px; scroll-margin: 16px; }
 .rask + .rfail { max-width: 760px; }
 .deed.failed { border-left-color: var(--flag); }

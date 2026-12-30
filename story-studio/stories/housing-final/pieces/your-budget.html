@@ -11,7 +11,7 @@
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="common/piece.css" />
   <style>
-    /* The marks only this chart draws. */
+    /* The marks this chart adds. */
     #dots circle { transition: opacity .5s, r .32s cubic-bezier(.3, .75, .2, 1); }
     .mk { stroke: var(--sec); stroke-width: 1.2; } /* the line at the budget */
     .sqa { fill-opacity: .1; stroke-width: 1.6; } /* a city's median home, as a square */
@@ -56,7 +56,7 @@
     import { fontsReady, printedWidth, handleBox, cardChips, dragX } from "./common/stage.js";
 
     const BUDGET_MIN = 300000, BUDGET_MAX = 30000000, BUDGET_STEP = 10000; // every budget a drag can land on
-    const BUDGET_TICKS = [300000, 1000000, 3000000, 10000000, 30000000]; // each a little over three times the last
+    const BUDGET_TICKS = [300000, 1000000, 3000000, 10000000, 30000000]; // each three times the last, or a little more
     const AREA_MIN = 300, AREA_MAX = 8000, AREA_TICKS = [500, 1000, 2000, 4000, 8000];
     const ENOUGH = 3; // a city has a median near a budget with this many homes there
     const HEIGHT = 560, LEFT = 58, TOP = 10, BASE = HEIGHT - 40; // the plot's edges. Its right edge is 12 short of the svg's.

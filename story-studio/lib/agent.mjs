@@ -11,14 +11,14 @@
 //
 // What a rule then does is decided in read.mjs, from the skeleton, and not by the model.
 //
-// Settings, from the environment or from a file named .env in the stories folder or in
-// the folder above it:
+// Settings, from the environment or from a file named .env in the story-studio folder or
+// in the folder above it:
 //
 //   ANTHROPIC_API_KEY       the key. Without one the Test tab reads routes in order.
 //   ANTHROPIC_WORKSPACE_ID  for a key that belongs to an organization and not a workspace
 //   STORY_MODEL             another model than the default
 //   STORY_AGENT=fake        a stand-in that answers by fixed rules. No request leaves
-//                           the computer. It is for trying the studio and for its tests.
+//                           the computer. It is for trying the studio.
 //
 // In .env each setting is one line, NAME=value. A # after a space starts a comment. The
 // file has to be saved as UTF-8 and be named .env and nothing more. One saved as UTF-16,
@@ -43,7 +43,7 @@ const one = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
 
 // A setting is read each time it is needed, so a key added to .env works without
 // starting the studio again. What the environment sets is used first and never replaced.
-const ENV_DIRS = [[path.join(here, ".."), "the stories folder"], [path.join(here, "..", ".."), "the folder above stories"]];
+const ENV_DIRS = [[path.join(here, ".."), "the story-studio folder"], [path.join(here, "..", ".."), "the folder above story-studio"]];
 const utf16 = (bytes) => bytes.length >= 2 && ((bytes[0] === 0xff && bytes[1] === 0xfe) || (bytes[0] === 0xfe && bytes[1] === 0xff) || bytes.subarray(0, 200).filter((b) => b === 0).length >= Math.min(bytes.length, 200) * 0.3);
 // The value written on one line of .env: without the quotes around it, and without a comment after it.
 function valueOf(written) {
@@ -101,7 +101,7 @@ export class Said extends Error {}
 let client = null, clientFor = "";
 function connect() {
   const key = setting("ANTHROPIC_API_KEY"), workspace = setting("ANTHROPIC_WORKSPACE_ID");
-  if (!key) throw new Said(["Rules and asks need a key. Put ANTHROPIC_API_KEY=your-key in a file named .env in the stories folder.", ...envNotes()].join(" "));
+  if (!key) throw new Said(["Rules and asks need a key. Put ANTHROPIC_API_KEY=your-key in a file named .env in the story-studio folder.", ...envNotes()].join(" "));
   if (!client || clientFor !== `${key}\n${workspace}`) {
     // A key that belongs to an organization, and not to a workspace, needs the workspace id on every request.
     client = new Anthropic({ apiKey: key, maxRetries: 1, ...(workspace ? { defaultHeaders: { "anthropic-workspace-id": workspace } } : {}) });
@@ -193,8 +193,7 @@ const oneOf = (values) => ({ type: "string", enum: values });
 // Returns { rules: [{ id, when, reason }], usage }, where `when` is standing, on_ask or no.
 export async function sortRules({ context, reader, rules }) {
   if (fake()) {
-    const forced = setting("STORY_FAKE_STANDING").split(",").map((s) => s.trim());
-    return { usage: null, rules: rules.map((r) => (!r.at || forced.includes(r.id)
+    return { usage: null, rules: rules.map((r) => (!r.at
       ? { id: r.id, when: "standing", reason: "Stand-in agent: a rule for every piece is taken to apply from the start." }
       : { id: r.id, when: "on_ask", reason: "Stand-in agent: a rule made on a piece is taken to wait for the reader to ask." })) };
   }
@@ -264,7 +263,7 @@ Choose the piece that comes next, from the story's pieces, or "end" to end the r
 //   failed  on a second try, the edits of the first and why each one that failed did
 // Returns { say, edits: [{ old, new }], usage }.
 export async function editPiece({ context, reader, piece, file, rules, fills, ask, failed }) {
-  if (fake()) return { usage: null, ...fakeEdit({ file, rules, fills, ask, failed }) };
+  if (fake()) return { usage: null, ...fakeEdit({ file, rules, fills }) };
   const { answer, usage } = await request({ context, long: true, schema: object({ say: text, edits: { type: "array", items: object({ old: text, new: text }) } }),
     user: `Change one piece for this reader by editing its code.
 
@@ -300,12 +299,9 @@ ${file.text}
 // when another comes after it, and otherwise to the next piece. Only on the last piece is there nowhere to go.
 const fakeNext = (at) => at.ahead[1]?.id ?? at.ahead[0]?.id ?? "end";
 
-// The stand-in adds one sentence that can be seen at the top of the piece. An ask with
-// "break the edit" in it gets an edit that cannot be applied, and one with "retry the
-// edit" gets that the first time only, so both paths can be tried without a model.
-function fakeEdit({ file, rules, fills, ask, failed }) {
+// The stand-in adds one sentence that can be seen at the top of the piece.
+function fakeEdit({ file, rules, fills }) {
   const say = `Stand-in agent: this piece was changed under ${[...rules.map((r) => r.id), ...fills.map((f) => `the gap left by ${f.name}`)].join(" and ") || "no rule"}.`;
-  if (/break the edit/i.test(ask ?? "") || (/retry the edit/i.test(ask ?? "") && !failed)) return { say, edits: [{ old: "text that is not anywhere in this piece", new: "" }] };
   const all = file.text, once = (s) => s && all.indexOf(s) === all.lastIndexOf(s);
   let tail = all;
   for (let n = 20; n < all.length; n += 20) if (once(all.slice(-n))) { tail = all.slice(-n); break; }

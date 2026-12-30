@@ -1,5 +1,5 @@
-// Reads and checks a story skeleton, alongside the model in stories/INPUTS.md.
-// Used by the command line check (stories/check.mjs) and by the studio page.
+// Reads and checks a story skeleton, alongside the model in story-studio/INPUTS.md.
+// Used by the command line check (story-studio/check.mjs) and by the studio page.
 //
 // A story is pieces, the characteristics of its readers, routes, links, adaptation rules
 // and a fallback policy. A reader is a position on each characteristic. Nobody is named.
@@ -19,12 +19,12 @@ import * as saved from "./saved.mjs";
 // the interaction and readability homework 4 adds, or everything for the final project.
 export const STAGES = ["hw3", "hw4", "final"];
 
-// What the agent can do. It never makes a new piece.
 // What changes in the data between two pieces that follow each other. The first six are
 // the transition types of Hullman and colleagues (2013), who count spatial as a kind of
 // comparison.
 export const TRANSITIONS = ["dialogue", "temporal", "causal", "granularity", "comparison", "spatial", "other"];
-// A rule changes one of two things: what a piece shows, or which piece comes next.
+// What the agent can do. It never makes a new piece. A rule changes one of two things: what a
+// piece shows, or which piece comes next.
 export const ACTIONS = ["modify", "reroute"];
 // What the agent did with a test ask, and whether that answered it.
 export const DID = ["modified", "rerouted", "declined"];
@@ -49,15 +49,15 @@ export function utf16(bytes) {
 export const linkId = (from, to) => `${from}--${to}`;
 
 // Returns { fatal, detail } when the file cannot be read at all, and otherwise
-// { skeleton, stage, shown, planned, problems, notes, rubric, pages, version, routes, served, names, effects }.
+// { skeleton, stage, ask, shown, planned, problems, notes, rubric, pages, version, versions, forms,
+// mains, urls, partOf, routes, served, names, reads, effects }.
 // `stage` is the homework the story is checked for: hw3, hw4 or final.
 // `shown` lists the pieces the story has now, by id: the ones with a file, the ones planned
 // and waiting for their file, and any that a route or a rule still uses. The studio, the
 // check and the grading sheet all list those. `planned` lists the ones waiting for a file.
 // `served` maps "characteristic/position" to the routes that say they serve readers
 // there. `names` maps a piece to the pieces its Assumes names. `reads` maps an
-// adaptation rule to what the studio reads in its sentence, and `effects` to what it
-// does to the routes.
+// adaptation rule to what its fields say, and `effects` to what that does to the routes.
 export function inspect(dir) {
   try {
     return read(dir);
@@ -104,11 +104,11 @@ function read(dir) {
 
   if (!has(obj(sk.story).title)) err("story", "has no title");
 
-  // The homework the story is checked for is decided once, here. A story that does not say,
-  // such as one started before stages were written, is for the final project once it has a
-  // route or an audience characteristic, and for homework 3 before that. A stage that is none
-  // of the three is read the same way, and said so. A stage written by hand counts in any
-  // capitals, and as the page names it, so `HW4` is hw4 and `Final project` is final.
+  // The homework the story is checked for is decided once, here. A story that does not say
+  // is for the final project once it has a route or an audience characteristic, and for homework 3
+  // before that. A stage that is none of the three is read the same way, and said so. A stage
+  // written by hand counts in any capitals, and as the page names it, so `HW4` is hw4 and
+  // `Final project` is final.
   const own = obj(sk.story).stage, said = typeof own === "string" ? flat(own).toLowerCase() : "";
   const named = said === "final project" ? "final" : STAGES.includes(said) ? said : null;
   const stage = named ?? (objs(sk.routes).length || objs(sk.characteristics).length ? "final" : "hw3");
@@ -193,8 +193,8 @@ function read(dir) {
   // one list to a route, `critiques`: readability problems a first-time reader would have with its
   // pieces, each a `critique`, with `ai: true` when an AI found it, a `decision` and its `reason`,
   // and one list to the story, `readers`: tests on a person, each with `reader`, `expect`,
-  // `after`, `missed` and `revised` (a test written before these boxes keeps one `test`).
-  // A story from before critiques belonged to a route has them on its pieces. They count for the route.
+  // `after`, `missed` and `revised`, or one text, `test`.
+  // Critiques can also stand on a piece. They count for its route.
   // None of it is needed for a story to be read, so all of it is a note, marked as homework 4's. While the
   // story is worked on for homework 4, the notes say what each route still lacks, and each carries which `part` of the work it
   // is about, and its `route` and `piece` where it has one. For the final project they say only what was started and is not finished.
@@ -203,7 +203,7 @@ function read(dir) {
     const hw4 = (where, msg, more = {}) => notes.push({ ...entry(where, msg), hw4: true, ...more });
     // A critique is judged once it has a decision, to fix it, leave it or reject it, and the reason for it.
     const open = (xs) => objs(xs).filter((x) => has(x.critique) && (!["fix", "leave", "reject"].includes(x.decision) || !has(x.reason))).length;
-    // A reader test counts once any of its boxes is written. A test written as one text before these boxes keeps it under test.
+    // A reader test counts once any of its boxes is written. A test that is one text has it under `test`.
     const tests = objs(sk.readers), told = tests.filter((x) => ["reader", "expect", "after", "missed", "revised", "test"].some((k) => has(x[k]))).length, revised = tests.some((x) => has(x.revised) || has(x.test));
     if (stage === "hw4") {
       // One test with every box written is enough. While there is none, the one with the fewest empty boxes is told about, with its place in the list.
@@ -366,9 +366,9 @@ function read(dir) {
   // Either can be left as a suggestion, where the agent may do it and the words say
   // when, or wired:
   //   shows   modify: a piece adapted by hand that is shown in its place
-  //   to      reroute: the piece that comes next, on `route`. `back: true` brings the
-  //           reader back to where they were afterwards. `shows` names a piece adapted
-  //           by hand that is shown in place of the piece they land on.
+  //   to      reroute: the piece that comes next, on `route`. With `back: true` the
+  //           reader then returns to the piece that would have come next. `shows` names a
+  //           piece adapted by hand that is shown in place of the piece they land on.
   //   fill    how the agent makes up, on the fly, for each piece the reader has not
   //           seen that the pieces ahead rely on
   //   rule    in the student's own words: when the rule applies, and why
@@ -578,6 +578,7 @@ function read(dir) {
 
 // The folders under `root` that hold a skeleton.
 export function stories(root) {
+  if (!fs.existsSync(root)) return [];
   return fs.readdirSync(root, { withFileTypes: true })
     .filter((d) => d.isDirectory() && fs.existsSync(path.join(root, d.name, "skeleton.yaml")))
     .map((d) => d.name);

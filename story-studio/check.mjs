@@ -2,7 +2,7 @@
 //
 //   npm run check -- <story>            e.g.  npm run check -- housing-final
 //   npm run check -- <story> --report   also writes <story>/report.html, a grading sheet
-//   npm run check -- --all              one line for every story in this folder
+//   npm run check -- --all              one line for every story
 //
 // It ends with a status other than 0 when a story has problems to fix, so that a script
 // can tell. That goes for --all too, when any story has problems or cannot be read.
@@ -20,7 +20,7 @@ await ready();
 const { report } = await import("./lib/report.mjs");
 const { inspect, stories } = await import("./lib/skeleton.mjs");
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "stories");
 const USAGE = "Check one story:    npm run check -- housing-final\nWith its report:    npm run check -- housing-final --report\nEvery story:        npm run check -- --all";
 const args = process.argv.slice(2), names = args.filter((a) => !a.startsWith("-")), name = names[0];
 // npm keeps an option for itself when the -- before it is left out. It is still read.
@@ -28,17 +28,17 @@ const flags = new Set([...args.filter((a) => a.startsWith("-")), ...["report", "
 for (const f of flags) if (!["--report", "--all"].includes(f)) stop(`The check does not know the option ${f}.`, USAGE, 2);
 if (names.length > 1) stop(`The check takes one story at a time, and was given ${names.length}: ${names.join(", ")}.`, USAGE, 2);
 
-const dirOf = (n) => (fs.existsSync(path.join(path.resolve(n), "skeleton.yaml")) ? path.resolve(n) : path.resolve(here, n));
+const dirOf = (n) => (fs.existsSync(path.join(path.resolve(n), "skeleton.yaml")) ? path.resolve(n) : path.resolve(root, n));
 const short = { checked: "ok", written: "judge", missing: "MISSING" };
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 if (flags.has("--all")) {
-  const all = stories(here), wide = Math.max(5, ...all.map((n) => n.length));
+  const all = stories(root), wide = Math.max(5, ...all.map((n) => n.length));
   console.log(`\nOne line for each story. Problems are to fix. Each group of five numbers is for rubric criteria 1 to 5, in order:\nthe lines of that criterion that are not written yet, then its notes to look at again.\n`);
   console.log(`${"story".padEnd(wide)}   problems   not written   to look at again`);
   let withProblems = 0, unread = 0;
   for (const n of all) {
-    const r = inspect(path.join(here, n));
+    const r = inspect(path.join(root, n));
     if (r.fatal) { unread++; console.log(`${n.padEnd(wide)}   ${r.fatal}`); continue; }
     if (r.problems.length) withProblems++;
     const missing = r.rubric.map((c) => c.lines.filter((l) => l.state === "missing").length).join(" ");
@@ -54,7 +54,7 @@ if (!name) stop("The check needs the name of a story.", USAGE, 2);
 
 const dir = dirOf(name);
 if (!fs.existsSync(path.join(dir, "skeleton.yaml"))) {
-  const have = stories(here);
+  const have = stories(root);
   stop(`There is no story named ${name}: the check found no skeleton.yaml in stories/${name}.`, have.length ? `The stories here are: ${have.join(", ")}.` : "There are no stories yet. Start one in the studio:  npm run studio", 2);
 }
 const r = inspect(dir);

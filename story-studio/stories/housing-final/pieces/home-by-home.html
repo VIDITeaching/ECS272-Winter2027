@@ -12,7 +12,7 @@
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="common/piece.css" />
   <style>
-    /* Only this piece draws a home as a square, and lets the reader press anywhere among the dots. */
+    /* A home drawn as a square, and the dots, among which the reader can press anywhere. */
     .sqa { fill-opacity: .2; stroke-width: 1.6; }
     .dots circle { transition: r .32s cubic-bezier(.3, .75, .2, 1), opacity .5s; } /* the twin's dot swells as the pick changes */
     .hover-ring { transition: opacity .12s; }
@@ -180,7 +180,7 @@
 
       // Over the dots: the headings, the cards, and the two controls the reader holds.
       write(over.append("g"), [
-        [box.left, 17, "The pitch, one New York home and its twin", "cnn"],
+        [box.left, 17, "One New York home and its twin", "cnn"],
         [left, field.top + HEADING_AT, HEADING, "pl", "start", "var(--ny-t)"],
         [LEFT, strip.top + 12, title, "pl", "start", "var(--ink)"],
       ]);
@@ -220,7 +220,7 @@
       const home = picked, pair = pairOf.get(home), other = pair?.twin ?? nearestSf(home);
       const [left, right] = fx.range();
 
-      // The pitch: both homes as squares on the paper, with a card under each.
+      // The pair: both homes as squares on the paper, with a card under each.
       const cardY = box.base + (wide ? 24 : 21);
       const homeCard = (x, name, r, city) => [
         [x + 9, cardY, name, "pl", "start", `var(--${city}-t)`], [x + 9, cardY + 21, usd(r.price), "cnn"],
@@ -360,7 +360,7 @@
 
     // ---------- the legend, and drawing at the column's width ----------
 
-    const PALE_NY = "background:var(--ny);opacity:.35", PALE_SF = "background:var(--sf);opacity:.3"; // as faint as the field's dots
+    const PALE_NY = "background:var(--ny);opacity:.35", PALE_SF = "background:var(--sf);opacity:.3"; // pale, as these homes are in the field
     document.querySelector(".legend").innerHTML = [
       ["kd", "New York home with a twin", "background:var(--ny)"], ["kd", `${alone.length} with no twin`, PALE_NY], ["kd", "San Francisco home", PALE_SF],
       ["kb", "its price, give or take 5 percent", ""],

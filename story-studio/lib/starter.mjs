@@ -8,18 +8,17 @@ export const slug = (s) => String(s ?? "").toLowerCase().trim().replace(/[^a-z0-
 
 const SKELETON = (id, title) => `# The skeleton of an agentic data story.
 #
-# You author five things here: the characteristics of your readers, your routes, the link
-# between each pair of pieces on a route, the adaptation rules and the fallback policy.
-# Your pieces are files you add to this story's pieces folder. The agent never makes a new
-# piece. It can change a piece, or change which piece comes next. Both are steered by
-# adaptation rules.
+# For the final project you author five things here: the characteristics of your readers,
+# your routes, the link between each pair of pieces on a route, the adaptation rules and
+# the fallback policy. Your pieces are files you add to this story's pieces folder. The
+# agent never makes a new piece. It can change a piece, or change which piece comes next.
+# Both are steered by adaptation rules.
 #
-# Run these in the stories folder:
+# Run these in the story-studio folder:
 #   Write it in the studio:  npm run studio
 #   Check it with:           npm run check -- ${id}
-# What each part means is in INPUTS.md, in the stories folder. The worked examples are
-# housing/skeleton.yaml for homework 3 and homework 4, and housing-final/skeleton.yaml for the
-# final project.
+# What each part means is in story-studio/INPUTS.md. The worked examples are stories/housing
+# for homework 3 and homework 4, and stories/housing-final for the final project.
 
 story:
   id: ${id}
@@ -33,8 +32,9 @@ story:
 # React component (.jsx or .tsx). The studio lists it here, with its id and name. A piece
 # that is written about before its file exists is listed with planned: true until that file
 # is saved. In the studio you write its audience, question, reasoning, analysis, pattern,
-# task, encodings and objective, and for homework 4 its interaction and the states you
-# tested. Under Story you write what it emphasizes and what it assumes of the reader.
+# task, encodings and objective, for homework 4 its interaction and the states you tested,
+# and for the final project, under Story, what it emphasizes and what it assumes of the
+# reader.
 pieces: []
 
 
@@ -111,7 +111,7 @@ export function newStory(root, title) {
   let id = slug(title) || "story";
   if (id === "story") for (let k = 2; fs.existsSync(path.join(root, id)); k++) id = `story-${k}`;
   const dir = path.join(root, id);
-  if (["lib", "studio"].includes(id) || fs.existsSync(dir)) throw new Error(`There is already a folder called stories/${id}. Choose another name.`);
+  if (fs.existsSync(dir)) throw new Error(`There is already a folder called stories/${id}. Choose another name.`);
   fs.mkdirSync(path.join(dir, "pieces"), { recursive: true });
   fs.writeFileSync(path.join(dir, "skeleton.yaml"), SKELETON(id, String(title).replace(/\s+/g, " ").trim()));
   return id;

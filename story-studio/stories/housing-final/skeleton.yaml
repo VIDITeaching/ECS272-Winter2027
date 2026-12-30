@@ -2,12 +2,13 @@
 #
 # You author five things here: the characteristics of your readers, your routes, the link
 # between each pair of pieces on a route, the adaptation rules and the fallback policy.
-# Your pieces are pages you already have. The agent never makes a new piece. It can
-# change a piece, or change which piece comes next. Both are steered by adaptation rules.
+# Your pieces are files you add to this story's pieces folder. The agent never makes a new
+# piece. It can change a piece, or change which piece comes next. Both are steered by
+# adaptation rules.
 #
-# Write it in the studio:  npm run studio      (in the stories folder)
+# Write it in the studio:  npm run studio      (in the story-studio folder)
 # Check it with:           npm run check -- housing-final
-# What each part means:    stories/INPUTS.md
+# What each part means:    story-studio/INPUTS.md
 
 story:
   id: housing-final
@@ -29,15 +30,8 @@ story:
 #   objective  This visualization should help [audience] answer [opening question] by
 #              making it easy to [action with data pattern] by using [encodings].
 #
-# Homework 4 adds three more, each in your own words. Two pieces here have them, as they
-# stand before the pieces are revised:
-#
-#   interaction  how a piece the reader can change works: what changes, which views
-#                respond, what stays the same, and how the text stays true
-#   states       the states you looked at the piece in, and what you found in each
-#   critiques    readability problems a first-time reader would have: each one's
-#                problem (critique), ai: true when an AI found it, the decision (fix,
-#                leave or reject) and the reason for it
+# For homework 4 a piece also has its interaction and the states you tested it in. The
+# example stories/housing shows them filled in.
 #
 # Under Story, a piece on a route gains two more (rubric criterion 2):
 #
@@ -105,8 +99,8 @@ pieces:
     question: >
       Is New York's higher price per square foot only because its homes are smaller?
     reasoning: >
-      Small homes cost more per square foot in any city, so size is the first
-      explanation a reader reaches for. If it held, the gap would say nothing about the
+      Readers expect small homes to cost more per square foot, so size is the first
+      explanation they reach for. If it held, the gap would say nothing about the
       two cities.
     objective: >
       This visualization should help a reader new to both markets answer whether New
@@ -139,7 +133,7 @@ pieces:
       median by San Francisco's.
     pattern: >
       In every size band New York's median price per square foot is above San
-      Francisco's, and the multiple grows from the smallest band to the largest.
+      Francisco's, and the multiple grows from the smallest band to the two largest.
     task: >
       Compare the two cities' tiles inside one size band, then follow the row of
       multiples from the smallest band to the largest.
@@ -192,47 +186,6 @@ pieces:
       That the gap is between the two medians, which The pattern shows, and that a
       median is the home in the middle, so a few homes far out barely move it. It can
       come before or after the piece on size.
-    critiques:
-      - critique: >
-          The two shares, 11.6 percent and 2.6 percent, are the smallest and palest text
-          in the callouts, though they are what the text at the left is about. A reader
-          has to look for them.
-        ai: false
-        decision: fix
-        reason: The shares become the largest text in each callout.
-      - critique: >
-          The legend under the chart explains dark and pale dots with two grey dots,
-          while the dots in the chart are blue and orange. A reader has to work out that
-          it is the darkness that is meant.
-        ai: true
-        decision: fix
-        reason: The legend shows a dark and a pale dot in each city's color.
-      - critique: >
-          The pill with two arrows above the chart gives no sign that it is a control,
-          so a first-time reader may never move the line.
-        ai: false
-        decision: fix
-        reason: One short line beside it says to move the line.
-    interaction: >
-      The reader moves one price line with the two arrows on the pill above the chart.
-      Both rows respond together, New York above and San Francisco below: dots at or
-      above the line turn dark, and each row's callout gives its count and share. The
-      price axis and the place of every dot stay the same, so one position of the line
-      can be compared with another. The numbers in the text at the left are worked out
-      again from the line. The sentence that a median sits in the middle of a city holds
-      wherever the line is.
-    states:
-      - state: >
-          As it opens, with the line at $5,000,000. Both rows show the same line. The
-          text says 26 of 224 and 7 of 268, and 11.6 percent and 2.6 percent, which
-          agree with the two callouts. Nothing is clipped.
-      - state: >
-          Planned, not looked at yet: the line at $2,000,000, which a reader is likely
-          to try. To check: that the callouts stay clear of the dense dots at the left.
-      - state: >
-          Planned, not looked at yet: the line at $27,500,000, the highest value. To
-          check: what San Francisco's row and the text say when no home is at or above
-          the line.
   - id: building-age
     name: Building age
     audience: >
@@ -250,8 +203,9 @@ pieces:
       year built as columns, bedrooms as rows and price per square foot as one light-
       to-dark ramp.
     emphasis: >
-      The one tile where the two cities nearly meet is lit. Single homes and the
-      spread inside a tile are not shown, so a tile's shade stands for a median.
+      The one tile where the two cities nearly meet has almost the same shade in both.
+      Single homes and the spread inside a tile are not shown, so a tile's shade stands
+      for a median.
     encodings:
       - mark: tile
         channel: column
@@ -328,49 +282,6 @@ pieces:
       A reader who has a sum of money in mind, and who can read a line drawn through
       a scatter of dots and drag a marker along an axis. What a median is. Nothing
       from an earlier piece, so it can open a route.
-    critiques:
-      - critique: >
-          Neither line is labelled with its city. The only cue is the orange text in the
-          box at the top left, so a reader cannot tell which line is which without
-          searching.
-        ai: false
-        decision: fix
-        reason: Each line gets its city's name at its right end, in the line's color.
-      - critique: >
-          The two callouts on the budget line sit on top of the dots and the band beside
-          them.
-        ai: true
-        decision: leave
-        reason: >
-          The callouts carry the two numbers the reader came for, and moving them off the
-          line would break their tie to it.
-      - critique: >
-          Read after The very top: the control is above the chart there and below it
-          here, so a reader who learned it on one piece looks in the wrong place on the
-          other.
-        ai: false
-        decision: fix
-        reason: The control sits directly above the chart on both.
-    interaction: >
-      The reader sets one budget with the two arrows on the pill below the chart. Three
-      things respond together: the vertical line on the chart with the median of each
-      city marked on it, the dots of the homes near that budget, and the two squares at
-      the top left that draw each city's median home to scale. The two median lines, the
-      bands and both axes stay the same. The title names the city that gives more space
-      at this budget, and is worked out again each time. Where a city has too few
-      listings near the budget, the title says so in place of a comparison.
-    states:
-      - state: >
-          As it opens, with the budget at $1,000,000. The chart, the squares and the
-          text all give 785.5 sq ft for New York and 1,305 sq ft for San Francisco, and
-          the title names San Francisco. Nothing is clipped.
-      - state: >
-          Planned, not looked at yet: a budget of $3,000,000. To check: that the squares
-          still fit in their box when the homes are larger.
-      - state: >
-          Planned, not looked at yet: a budget of $20,000,000, where San Francisco has
-          no home near that price. To check: that the title changes to say there are too
-          few listings, and that the squares do not show a stale comparison.
   - id: bedrooms
     name: Bedrooms
     audience: >
@@ -387,8 +298,9 @@ pieces:
       stacked in rows by bedroom count, New York to the left and San Francisco to the
       right.
     emphasis: >
-      The length of each row and its printed count stand out. Price within the budget
-      is not shown, so a home far under budget looks the same as one at the limit.
+      The length of each row and its printed count stand out. A window does not
+      show its price until the reader points at it, so a home far under budget looks the
+      same as one at the limit.
     encodings:
       - mark: window, one for each listing
         channel: row
@@ -428,8 +340,8 @@ pieces:
       with the San Francisco home nearest it in price by using the two homes drawn to
       the same scale side by side, picked from a small chart of price and size.
     emphasis: >
-      The size difference inside one pair stands out. Only one pair is drawn at a
-      time, so the overall pattern is carried by the words and not by the chart.
+      The size difference inside one pair stands out. Only one pair is drawn to scale at
+      a time. The ranking under it shows every pair as one thin bar.
     encodings:
       - mark: point
         channel: position by price and size, in a small chart
@@ -441,8 +353,9 @@ pieces:
         channel: side by side
         represents: a New York home and the San Francisco listing nearest it in price
     analysis: >
-      For each New York home, find the San Francisco listing nearest it in price.
-      Compare the floor areas of the two homes in the pair.
+      For each New York home, find the San Francisco listing nearest it in price, and
+      keep the pair if the two prices are within 5 percent. Compare the floor areas of the
+      two homes in the pair.
     pattern: >
       In most pairs the San Francisco home is larger than the New York home at about the
       same price.
@@ -457,18 +370,20 @@ pieces:
     audience: >
       The same buyer, with a budget and a bedroom count chosen.
     question: >
-      How many homes are left after my choices, and which choice removes the most?
+      How many homes are left after my choices, and which choice removes the largest
+      share?
     reasoning: >
-      A buyer ends with a list, not with a comparison. Seeing which choice costs the
-      most homes tells them where to give way.
+      A buyer ends with a list, not with a comparison. Seeing which choice takes the
+      largest share of the homes tells them where to give way.
     objective: >
       This visualization should help a reader choosing a home answer how many homes
       are left after their choices by making it easy to see which choice removes the
-      most homes by using one ribbon per city whose width is the number of homes left,
-      through the stages budget, bedrooms and building age.
+      largest share of the homes by using one ribbon per city whose width is the number
+      of homes left, through the stages budget, bedrooms and building age.
     emphasis: >
-      The stage where a ribbon narrows most stands out. Individual homes are not
-      shown, and the ribbons say how many homes remain, not which ones.
+      The stage that removes the largest share of the homes reaching it stands out,
+      because its label is bold. The homes that are left are only small dots at the end,
+      and the ribbons say how many homes remain, not which ones.
     encodings:
       - mark: ribbon
         channel: width
@@ -487,9 +402,10 @@ pieces:
       building age. Count the homes left after each stage and how many each stage
       removed.
     pattern: >
-      Each choice narrows a city's ribbon, and one choice narrows it most.
+      The choices narrow a city's ribbon, and one of them removes the largest share of it.
     task: >
-      Follow each ribbon from left to right and find the stage where it narrows most.
+      Follow each ribbon from left to right and find the stage that removes the largest
+      share of the homes reaching it.
     assumes: >
       The reader's budget and bedroom count, from Your budget and Bedrooms. A sentence
       cannot stand in for these, because the list is built from them. Also the three
@@ -516,7 +432,7 @@ characteristics:
     name: Comfort with statistics and charts
     kind: prior-knowledge
     why: >
-      Every comparison between the two cities is a comparison of medians over skewed
+      The main comparisons between the two cities are comparisons of medians over skewed
       prices. A reader who does not know what a median is reads a different story from
       one who asks how wide the spread is.
     spectrum:
@@ -574,7 +490,7 @@ routes:
     why: >
       A reader who knows neither market arrives with the reputation that San Francisco
       costs more, and these listings say the opposite. The route tests the easy
-      explanations one at a time, with medians and counts and no model, so it suits a
+      explanations one at a time, almost only with medians and counts, so it suits a
       reader up to a chart reader and not an analyst. It ends on building age because
       that is the one explanation the listings partly support.
 
@@ -607,7 +523,7 @@ links:
     type: causal
     notices: >
       The bracket around the middle half of New York's homes begins about where San
-      Francisco's ends, so the two cities barely overlap on price per square foot.
+      Francisco's ends, so the two middle halves do not overlap on price per square foot.
     question: Are New York's homes just small?
     why: >
       The reader has just seen a gap and wants a reason for it. Size is the first
@@ -619,7 +535,7 @@ links:
     type: causal
     notices: >
       New York's multiple over San Francisco climbs from the smallest size band to the
-      largest, so the gap is widest where a reader expects it to close.
+      two largest, so the gap is widest where a reader expects it to close.
     question: Is it a few huge prices?
     why: >
       Size did not explain the gap. The route moves to the next cause a reader is
@@ -679,7 +595,7 @@ links:
     type: granularity
     notices: >
       The San Francisco twin is drawn larger than its New York home in most pairs, and
-      the larger twins are mostly the older buildings.
+      a twin that was built first almost always has more space.
     question: What's left on your list?
     why: >
       After single homes the reader steps back to how many homes their choices leave
@@ -706,8 +622,8 @@ links:
 # ---------------------------------------------------------------------------------------
 # Adaptation rules                                                    (rubric criterion 5)
 #
-# Everything the agent does to your story is steered here. Rules are made on the studio's
-# Map, on the piece they concern. A rule changes one of two things.
+# Everything the agent does to your story is steered here. Rules are made on the map,
+# under Story, on the piece they concern. A rule changes one of two things.
 #
 #   at      the piece the rule is made on. A rule with none is for every piece.
 #   action  modify   the reader stays on their route, and the piece changes
@@ -718,9 +634,9 @@ links:
 # when. Or it can be wired:
 #
 #   shows   for a modify: a piece you adapted by hand, shown in its place
-#   to      for a reroute: the piece that comes next, on `route`. `back: true` brings
-#           the reader back to where they were afterwards. `shows` names a piece you
-#           adapted by hand, shown in place of the piece they land on.
+#   to      for a reroute: the piece that comes next, on `route`. With `back: true` the
+#           reader then returns to the piece that would have come next. `shows` names a
+#           piece you adapted by hand, shown in place of the piece they land on.
 #   fill    how the agent makes up, on the fly, for each piece the reader has not seen
 #           that the pieces ahead rely on
 #
@@ -845,16 +761,3 @@ tests:
     ask: Do homes higher up the hills cost more in San Francisco?
   - at: bedrooms
     ask: Which neighborhood has the cheapest three-bedroom homes?
-
-# Tests of the interactive pieces on a person who has not seen them, as in homework 4.
-# Each test says who the reader is (reader), what they said and did for each of the three
-# questions (expect, after, missed), and what you revised because of it (revised). These
-# two are planned and have not been asked, because an example cannot invent a reader, so
-# each is one text, under test, which the studio shows as Notes.
-readers:
-  - test: >
-      Planned, not asked yet. The very top: What can you change here, and what do you
-      expect to happen? Then: change it, and what is the page showing you now?
-  - test: >
-      Planned, not asked yet. Your budget: the same two questions, and then whether
-      there was anything they could not read or had to search for.

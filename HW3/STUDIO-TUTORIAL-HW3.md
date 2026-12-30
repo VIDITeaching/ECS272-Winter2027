@@ -10,11 +10,11 @@ HW3 uses the tab **HW3 - Piece specification** and **Progress**. The other two t
 
 ## 1. Install and run
 
-You need [Node.js](https://nodejs.org) 20 or newer and [Git](https://git-scm.com). Get the Studio from [the course repo](../stories): a folder named `stories`. In a terminal (on Windows, use Git Bash):
+You need [Node.js](https://nodejs.org) 20 or newer and [Git](https://git-scm.com). Get the Studio from [the course repo](../story-studio): a folder named `story-studio`. In a terminal (on Windows, use Git Bash):
 
 ```bash
 git clone https://github.com/VIDITeaching/ECS272-Winter2027.git
-cd ECS272-Winter2027/stories
+cd ECS272-Winter2027/story-studio
 npm install
 npm run studio
 ```
@@ -35,7 +35,7 @@ To start your story:
 1. Open the Story menu (Figure 1 ①) and choose **Start a new story…**.
 2. Type a short title, such as "Cost of living since 2018", and choose **Create the story**.
 
-The line under the title now shows where your story is saved: `stories/<your-story>/skeleton.yaml`. The story opens on the tab **HW3 - Piece specification** (Figure 2).
+The line under the title now shows where your story is saved: `stories/<your-story>/skeleton.yaml`, in the `story-studio` folder. The story opens on the tab **HW3 - Piece specification** (Figure 2).
 
 ![A new story on the HW3 tab, with badges 1 and 2](img/02-new-story.png)
 

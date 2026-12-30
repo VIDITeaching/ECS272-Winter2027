@@ -14,7 +14,7 @@
 // A piece is a page of the student's own. The studio shows it in a frame and never
 // changes it. Under Test, the story is played as a reader would meet it, and the agent
 // acts on the rules: there it reads a piece's code and shows a changed copy of it.
-// The model behind the page is described in stories/INPUTS.md.
+// The model behind the page is described in story-studio/INPUTS.md.
 
 const app = document.getElementById("app");
 // The smallest width of the two pieces of homework 4. Smaller than that they would be of no use, so they are gone instead.
@@ -23,9 +23,9 @@ const state = {
   names: [],
   name: new URLSearchParams(location.search).get("story"),
   data: null,
-  sel: { kind: "characteristic" },   // what the right side shows: an option of its menu, and the part open under it
+  sel: { kind: "characteristic" },   // what the right side shows: one of its tabs, and the part open under it
   progress: false,           // whether the Progress pop-up is open
-  view: null,                // what the left side shows: "pieces", "map", "read" or "new". A story opens on "pieces"
+  view: null,                // what the left side shows: "pieces", "map", "read", "new" or "delete". A story opens on "pieces"
   fresh: false,              // a panel has just been opened, so it comes in with a short motion
   asking: null,              // the part a button to delete or remove it is asking about, before it goes ahead
   pop: null,                 // what is open inside the map: a rule, a link, a piece or a route, as { kind, id, lane, ... }
@@ -55,10 +55,8 @@ const state = {
   told: null,                // what was just done to a story as a whole, such as moving it to the Trash, said at the foot of the page
   folded: new Set(),         // the long lists that are collapsed to their heading, each by its story and its place in the file
 };
-// The choice is kept as "open" or "closed". An earlier studio kept "shown" every time the panel
-// was opened, when that was how every story started, so "shown" is not taken as a choice. Its
-// "hidden" was one, and still counts.
-try { state.side = { open: true, closed: false, hidden: false }[localStorage.getItem("studio.side")] ?? null; state.sideWidth = Number(localStorage.getItem("studio.sideWidth")) || null; const wide = parseFloat(localStorage.getItem("studio.pieceWidth")); state.pieceWidth = wide === 0 || wide >= LEAST ? wide : null; } catch { /* storage is off */ }
+// What was chosen here before: the side panel, kept as "open" or "closed", its width, and the size of the pieces.
+try { state.side = { open: true, closed: false }[localStorage.getItem("studio.side")] ?? null; state.sideWidth = Number(localStorage.getItem("studio.sideWidth")) || null; const wide = parseFloat(localStorage.getItem("studio.pieceWidth")); state.pieceWidth = wide === 0 || wide >= LEAST ? wide : null; } catch { /* storage is off */ }
 // The side panel holds what the final project adds, so only the final project has it. It shows until it is closed with its button.
 const sideShown = (m) => m.stage === "final" && state.side !== false;
 // What a story can be worked on for, chosen with the tabs at the top of the page: as skeleton.yaml writes it and as the page says it, with the names the homeworks use.
@@ -448,8 +446,8 @@ function model() {
     notes: d.notes.filter((p) => p.kind === kind && (id === undefined || p.id === id)),
   });
   const routeName = (id) => routes.find((r) => r.id === id)?.name ?? id;
-  // The homework the story is worked on for, as the studio decided it from skeleton.yaml. A studio
-  // started before there were stages sends none, and the page then reads the file the same way.
+  // The homework the story is worked on for, as the studio decided it from skeleton.yaml. If the
+  // studio sends none, the page reads the file the same way.
   const stage = STAGES.some(([v]) => v === d.stage) ? d.stage : stageOf(obj(sk.story).stage) ?? (routes.length || chars.length ? "final" : "hw3");
   // Each route with the pieces on it that are shown, in order, and the pieces that are on none. A piece that follows another
   // is not an opening, unless it also starts a route. The openings are what homework 3 asks for, and are all it shows.
@@ -463,7 +461,7 @@ function model() {
 // ---------------------------------------------------------------- input boxes
 //
 // Every box carries the place in skeleton.yaml it writes to, as data-path. A group of
-// controls that together make one value (the position a rule is for, say) carries the
+// controls that together make one value (the three boxes of an encoding, say) carries the
 // path on the group and says how to read itself with data-as.
 
 const P = (...path) => `data-path="${esc(JSON.stringify(path))}"`;
@@ -492,13 +490,13 @@ const remove = (path, label, ask) => { const key = JSON.stringify(path); return 
 // An item of a list has a small Remove of its own. `of` says to a screen reader which piece it belongs to.
 const removeItem = (path, what, of = "") => { const key = JSON.stringify(path);
   return state.asking === key ? question(`Remove ${what}?`, key) : `<button class="tool" data-remove="${esc(key)}" aria-label="${esc(`Remove ${what}${of}`)}">Remove</button>`; };
-// Adding starts as a button. The box for the name appears once the button is chosen.
 // Small line icons, drawn in the color of the text around them.
 const icon = (d) => `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICON = { full: icon("M6 2.5H2.5V6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"), folder: icon("M2 12V4.2a1 1 0 0 1 1-1h3l1.7 1.9H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"), up: icon("M8 13V3M3.5 7.5 8 3l4.5 4.5"), down: icon("M8 3v10M3.5 8.5 8 13l4.5-4.5"), off: icon("M4 4l8 8M12 4l-8 8"), more: `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="13" cy="8" r="1.4" fill="currentColor"/></svg>` };
 // What can be done with one thing, kept behind a button and shown when the button is chosen.
 const menu = (about, items) => `<details class="menu" name="menu"><summary aria-label="Options for ${esc(about)}">${ICON.more}</summary><span class="items" role="menu">${items.join("")}</span></details>`;
 const menuItem = (path, value, glyph, label, off = false, danger = false) => `<button role="menuitem"${danger ? ` class="danger"` : ""} data-set="${esc(JSON.stringify(path))}" data-value="${esc(JSON.stringify(value))}"${off ? " disabled" : ""}>${glyph}${label}</button>`;
+// Adding starts as a button. The box for the name appears once the button is chosen.
 const adder = (kind, label, of) => { const key = of ? `${kind}:${of}` : kind;
   // A name that is refused says why under its box, and what was typed stays in the box.
   return state.adding === key
@@ -523,7 +521,7 @@ const lists = {
 
 // A piece is a full page, so it is shown as one: drawn at page size in a frame and scaled
 // down. `scale` is the share of full size.
-const pageUrl = (m, id) => `/repo/stories/${encodeURIComponent(state.name)}/${String(m.pieceById[id]?.url ?? "").split("/").map(encodeURIComponent).join("/")}?v=${obj(m.d.versions)[id] ?? m.d.version ?? 0}`;
+const pageUrl = (m, id) => `/stories/${encodeURIComponent(state.name)}/${String(m.pieceById[id]?.url ?? "").split("/").map(encodeURIComponent).join("/")}?v=${obj(m.d.versions)[id] ?? m.d.version ?? 0}`;
 function frame(m, id, scale, over) {
   const p = m.pieceById[id];
   if (!p) return `<div class="frame none" style="--s:${scale}"><span>This piece is no longer in the story.</span></div>`;
@@ -910,9 +908,8 @@ const freeList = (path, items, box, name, add, tip, notes = "") => `<section cla
     ${removeItem([...path, i], `${add} ${i + 1}`)}${clash([...path, i])}</div>`).join("")}
   <p class="acts"><button class="add plus" data-add="${esc(JSON.stringify(path))}" data-value="${esc(JSON.stringify({ [box]: "" }))}">Add a ${add}</button></p></section>`;
 // A readability critique is a card: the problem, a tick when an AI found it, the decision (fix,
-// leave or reject) and the reason for it. A critique written as one text before these boxes keeps
-// that text as its problem. Critiques are written for a route, and `r` is its row. An older story may
-// have some on a piece. They are shown before the route's own, each with the name of its piece, so that a new one is the last.
+// leave or reject) and the reason for it. Critiques are written for a route, and `r` is its row. A story
+// can also have some on a piece. They are shown before the route's own, each with the name of its piece, so that a new one is the last.
 const DECISIONS = [["fix", "Fix"], ["leave", "Leave"], ["reject", "Reject"]];
 function critList(m, r, notes = "") {
   const path = r.route ? ["routes", `#${r.route.id}`, "critiques"] : null, of = (id) => ["pieces", `#${id}`, "critiques"];
@@ -932,8 +929,8 @@ function critList(m, r, notes = "") {
   ${path ? `<p class="acts"><button class="add plus" data-add="${esc(JSON.stringify(path))}" data-value="${esc(JSON.stringify({ critique: "", ai: false, decision: "", reason: "" }))}">Add a critique</button></p>` : ""}</section>`;
 }
 // A reader test is a card: who the reader is, their answers to the three questions homework 4
-// asks, and what was revised because of it. A test written as one text before these boxes keeps
-// that text, under Notes. The story has one list of them, shown whichever route or piece is open.
+// asks, and what was revised because of it. A test that is one text, under `test`, shows it under
+// Notes. The story has one list of them, shown whichever route or piece is open.
 const READER_TIP = about("A reader test tries your interactive pieces on a person who has not seen them, as in homework 4. Without explaining the piece, ask what they can change and what they expect to happen. Have them change it, and ask what the page shows now. Then ask whether there was anything they could not read or had to search for.", [
   ["What a test says", "Who the reader is, and what they said and did for each of the three questions. Then what you revised because of it, and why."],
   ONE_PARAGRAPH,
@@ -1015,7 +1012,7 @@ const ROW = 0.12; // the share of full size a piece is drawn at in its row
 // An opening is Opening A or Opening B by its place, before it has its file and after. With its route it has one color, the same in every homework.
 const letter = (n) => (n < 26 ? String.fromCharCode(65 + n) : String(n + 1)), tone = (n) => (n >= 0 && n < 4 ? ` t${n}` : "");
 const openingName = (m, p) => `Opening ${letter(m.openings.indexOf(p))}`;
-// Whether a piece has only the name the studio gave it while it waits for its file. In a story from before that is Piece 1 or New piece 1.
+// Whether a piece that waits for its file has only a name like Opening A, New piece A or Piece 1.
 const givenName = (p) => (p?.planned && /^(?:New piece|Opening|Piece) ([A-Z]|\d+)$/.exec(p.name)) || null;
 // The name of the piece itself, beside the name of its opening. A file called opening-a.html would only say the same again.
 const ownName = (m, p) => (givenName(p) || String(p.name).toLowerCase() === openingName(m, p).toLowerCase() ? "" : p.name);
@@ -1141,7 +1138,7 @@ function pairHtml(m, r) {
 function onePieceHtml(m, p, hw, r, bare) {
   const at = ["pieces", `#${p.id}`], all = m.found("piece", p.id), final = m.stage === "final", follows = m.follows(p.id);
   // A note about the interaction, the states tested or the critiques is shown on their tab, and every other note with the
-  // specification. A studio started before the notes were marked is read by their words.
+  // specification. A note that is not marked is read by its words.
   // That a planned piece has no file yet is said where its preview will be, so it is not said twice.
   // For homework 4, a problem that only a piece on a route has is left to the final project, here as in Progress.
   const mine = (x) => !x.plan && (!final || (x.hw3 ? hw === "hw3" : (!!x.hw4 || /critique|state test|interaction/i.test(x.msg)) === (hw === "hw4"))), f = { problems: all.problems.filter((x) => mine(x) && !routeOnly(m, x)), notes: all.notes.filter(mine) };
@@ -1498,7 +1495,7 @@ const READ_TIP = about("Test plays your story as a reader would meet it, with th
   ["Back and Next", "Next goes to the piece that comes next on the route, unless a rule changes what comes next. Back returns to the piece seen before."],
   ["Ask", "Type something the reader says on this piece. The agent chooses the rule that fits and does what that rule says. When no rule fits, it declines and does what your fallback policy says. When the agent cannot finish, the reason is shown under the box and listed under What the agent did, and what you typed stays in the box."],
   ["A changed piece", "When a rule changes a piece, the agent edits a copy of the piece's main file and the copy is shown. An edit takes tens of seconds. Nothing checks it, so a copy can show a wrong number or stop working."],
-  ["The key", "The agent is a model called with your own key. Each Start, each ask and each change to a piece is a call that is charged to that key. stories/REFERENCE.md says how to add the key."],
+  ["The key", "The agent is a model called with your own key. Each Start, each ask and each change to a piece is a call that is charged to that key. story-studio/REFERENCE.md says how to add the key."],
 ]);
 // The reader as chosen, in one fixed order, to tell whether the rules were sorted for them.
 const readerKey = () => JSON.stringify(Object.entries(state.read.reader).filter(([, pos]) => pos).sort());
@@ -1720,7 +1717,7 @@ function readHtml(m) {
     : `<ul class="deeds">${["standing", "on_ask", "no"].flatMap((when) => rd.sorted.filter((s) => s.when === when)).map((s) => { const r = m.rules.find((q) => q.id === s.id);
         return `<li class="deed ${s.when}"><span class="lab"><span>${r ? dot(ruleLine(m, r)) : esc(s.id)}</span><span class="chip">${WHEN[s.when]}</span></span><span class="sub"><code>${esc(m.ruleName(s.id))}</code> ${esc(s.reason)}</span></li>`; }).join("")}</ul>`;
   return `<section class="stage read"><h2>Test${info(READ_TIP, "reading the story")}</h2>
-    ${rd.status && !ready ? `<p class="notice">Rules and asks need a key: put the line <code>ANTHROPIC_API_KEY=your-key</code> in a file named <code>.env</code> in the <code>stories</code> folder. To try Test with no key and at no cost, put the line <code>STORY_AGENT=fake</code> there instead, and a stand-in answers by fixed rules. Until then Test shows each route in order.</p>` : ""}
+    ${rd.status && !ready ? `<p class="notice">Rules and asks need a key: put the line <code>ANTHROPIC_API_KEY=your-key</code> in a file named <code>.env</code> in the <code>story-studio</code> folder. To try Test with no key and at no cost, put the line <code>STORY_AGENT=fake</code> there instead, and a stand-in answers by fixed rules. Until then Test shows each route in order.</p>` : ""}
     ${list(rd.status?.notes).map((n) => `<p class="notice bad" role="status">${esc(n)}</p>`).join("")}
     ${rd.status?.fake ? `<p class="notice">A stand-in is answering in place of the model, by fixed rules, because <code>STORY_AGENT=fake</code> is set.</p>` : ""}
     ${setup}
@@ -1740,7 +1737,7 @@ function readHtml(m) {
 
 const routeLinks = (rs) => rs.map((r) => `<button class="who" data-kind="route" data-id="${esc(r.id)}">${esc(r.name)}</button>`).join(" ");
 
-// The three parts that belong to the whole story, as a menu. Choosing one shows it below.
+// The three parts that belong to the whole story, as tabs. Choosing one shows it below.
 function gradedNav() {
   const tab = (kind, label) => `<button class="tab" role="tab" data-kind="${kind}" aria-selected="${state.sel.kind === kind}">${label}</button>`;
   return `<nav class="tabs" role="tablist" aria-label="Parts that belong to the whole story">${tab("characteristic", "Audience characteristics")}${tab("rule", "Adaptation rules")}${tab("fallback", "Fallback policy")}</nav>`;
@@ -2154,7 +2151,7 @@ function render(keep = true) {
   const lanesWere = new Map([...app.querySelectorAll(".lanes .lane")].map((el) => [el.dataset.lane, el.getBoundingClientRect().left])), scrolled = app.querySelector(".lanes, .prows")?.scrollLeft ?? 0, scrolledIn = app.querySelector(".lanes") ? "map" : "pieces";
   // Changes that are waiting for the studio, and a change it refused, are said where they stay in view however far the page is scrolled.
   const says = [state.lost.length && `The part you were writing in was removed somewhere else, so this was not saved: ${state.lost.map(esc).join(" / ")}`, state.error && esc(state.error)].filter(Boolean);
-  const alerts = state.offline ? `The studio is not running, so nothing is being saved. Changes kept on this page: <span class="waiting">${outbox.length}</span>. They are saved when the studio is running again. Start it with <code>npm run studio</code> in the <code>stories</code> folder.` : says.length ? `${says.join("<br />")} <button class="tool" data-dismiss>Close</button>` : "";
+  const alerts = state.offline ? `The studio is not running, so nothing is being saved. Changes kept on this page: <span class="waiting">${outbox.length}</span>. They are saved when the studio is running again. Start it with <code>npm run studio</code> in the <code>story-studio</code> folder.` : says.length ? `${says.join("<br />")} <button class="tool" data-dismiss>Close</button>` : "";
   draw(`
     <header class="top">
       <div class="title"><h1>${esc(obj(m.sk.story).title ?? state.name)}</h1>
@@ -2324,7 +2321,7 @@ app.addEventListener("input", (e) => {
 function valueOf(box) {
   const as = box.dataset.as;
   if (as === "lines") return box.value.split("\n").map(one).filter(Boolean);
-  // A yes or no is written in the file as true or false, which is how INPUTS.md gives it.
+  // A yes or no is written in the file as true or false, which is how REFERENCE.md gives it.
   if (as === "flag") return box.value === "yes";
   // One item of a list, such as an encoding. Anything written in the file that has no box here is kept.
   if (as === "map") return { ...obj(known(JSON.parse(box.dataset.path))), ...Object.fromEntries([...box.querySelectorAll("[data-key]")].map((el) => [el.dataset.key, el.value])) };
@@ -2368,7 +2365,7 @@ function leftBox(box) {
   // What was typed stays in the box's record until the file holds it, so a save that is refused or cannot be sent loses nothing.
   const path = JSON.parse(box.dataset.path), rec = typed(box);
   if (!rec?.dirty) return;
-  // A link is started in the file the first time one of its two boxes is written.
+  // A link is started in the file the first time one of its boxes is written.
   if (box.dataset.newlink) {
     const l = JSON.parse(box.dataset.newlink), key = `${state.name}/${l.id}`;
     if (!model().linkOf(l.from, l.to) && !starting.has(key)) { starting.add(key); save({ op: "add", path: ["links"], value: { ...l, type: "", notices: "", question: "", why: "" } }).then((out) => { if (out.error) starting.delete(key); }); return commit(rec); }
@@ -2503,7 +2500,7 @@ app.addEventListener("click", (e) => {
   }
   if ((el = on("[data-progress]"))) { state.progress = !state.progress; return render(); }
   if ((el = on("[data-side]"))) { state.side = !sideShown(model()); try { localStorage.setItem("studio.side", state.side ? "open" : "closed"); } catch { /* storage is off */ } render(); return state.side ? sideIntoView() : undefined; }
-  // An arrow on the map opens its rule under the piece it leaves, and the link it is waiting for when there is one.
+  // An arrow on the map opens its rule beside the piece it leaves, and the link it is waiting for when there is one.
   if ((el = on("[data-wire]"))) { Object.assign(state, { fresh: !(state.pop?.kind === "rule" && state.pop.id === el.dataset.wire), pop: { kind: "rule", id: el.dataset.wire, lane: el.dataset.lane }, pick: null, bridge: el.dataset.bridge || null, reveal: true }); render(); return app.querySelector(".bridge")?.scrollIntoView({ block: "nearest" }); }
   // A rule is started under a piece, or for every piece, and opens there to be made.
   if ((el = on("[data-rule-at]"))) {
@@ -2580,7 +2577,7 @@ app.addEventListener("click", (e) => {
     }
     // The caret goes to the button that adds a box again when the box was removed by its key, such as a piece's Interaction.
     if (typeof path.at(-1) === "string" && !path.at(-1).startsWith("#")) state.focusTo = carrying("data-set", JSON.stringify(path));
-    // The option that was open is gone, so its menu stays open with nothing chosen.
+    // The option that was open is gone, so its tab stays open with nothing chosen.
     if (typeof path.at(-1) === "string" && path.at(-1).slice(1) === state.sel.id) { delete state.last[state.sel.kind]; state.sel = { kind: state.sel.kind }; }
     // An item kept by its place in a list goes with what it held, so that another item which has since taken that place is not the one removed.
     return save({ op: "remove", path }, null, typeof last === "number" ? { was: known(path) } : {}).then(sent);
@@ -2659,7 +2656,7 @@ app.addEventListener("click", (e) => {
     // What opens on the right needs the side panel, so a hidden one comes back.
     const outside = !el.closest(".inspector");
     state.side = true;
-    // Choosing a part of the menu reopens the option last looked at there, if it is still in the story.
+    // Choosing a tab reopens the option last looked at there, if it is still in the story.
     const m = model(), kept = { characteristic: m.chars, rule: m.rules }[kind]?.some((x) => x.id === state.last[kind]) ? state.last[kind] : undefined;
     state.sel = { kind, id: id ?? kept };
     if (state.sel.id) state.last[kind] = state.sel.id;
