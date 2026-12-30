@@ -1,6 +1,6 @@
 # Story Studio tutorial: HW3
 
-**HW3** | [HW4](../HW4/STUDIO-TUTORIAL-HW4.md) | Final project tutorial (forthcoming)
+**HW3 tutorial** | [HW4 tutorial](../HW4/STUDIO-TUTORIAL-HW4.md) | Final project tutorial (forthcoming)
 
 The Story Studio is the course's tool for HW3, HW4 and the final project.
 

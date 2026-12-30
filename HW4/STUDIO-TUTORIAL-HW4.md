@@ -1,6 +1,6 @@
 # Story Studio tutorial: HW4
 
-[HW3](../HW3/STUDIO-TUTORIAL-HW3.md) | **HW4** | Final project tutorial (forthcoming)
+[HW3 tutorial](../HW3/STUDIO-TUTORIAL-HW3.md) | **HW4 tutorial** | Final project tutorial (forthcoming)
 
 HW4 continues in your HW3 story. The pictures show the example story `housing`.
 
