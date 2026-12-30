@@ -243,8 +243,9 @@ function editText(src, change) {
   }
   // One item of a list, saved whole, is written key by key: a key that holds what it held
   // keeps its lines as they are, so saving a result does not wrap the ask beside it again.
+  // An item that stands on one line has no lines to keep, and going key by key would come back here without end.
   const old = at(path), plainMap = (v) => !!v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length > 0;
-  if (change.op === "set" && typeof path.at(-1) === "number" && plainMap(old) && plainMap(change.value)) {
+  if (change.op === "set" && typeof path.at(-1) === "number" && plainMap(old) && plainMap(change.value) && !doc.getIn(path, true)?.flow) {
     try {
       let text = src;
       for (const [k, v] of Object.entries(change.value)) if (!same(old[k], v) || !(k in old)) text = editText(text, { op: "set", path: [...path, k], value: v });
