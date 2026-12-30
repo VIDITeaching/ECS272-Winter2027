@@ -482,11 +482,8 @@ const lines = (path, values) => `<textarea ${P(...path)} data-as="lines" rows="$
 const options = (value, opts) => opts.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(value ?? "") ? " selected" : ""}>${esc(l ?? v)}</option>`).join("")
   + (has(value) && !opts.some(([v]) => String(v) === String(value)) ? `<option value="${esc(value)}" selected>${esc(value)} (not in the story)</option>` : "");
 const choice = (path, value, opts) => `<select ${P(...path)}>${options(value, opts)}</select>${clash(path)}`;
-const checks = (path, values, opts) => `<span class="checks" ${P(...path)} data-as="checks">${opts.map(([v, l]) =>
-  `<label><input type="checkbox" value="${esc(v)}"${list(values).includes(v) ? " checked" : ""} />${l ?? esc(v)}</label>`).join("") || `<i>nothing to choose from yet</i>`}</span>`;
 const readback = (label, body) => (has(body) ? `<p class="readback"><span class="lab">${label}</span>${body}</p>` : "");
 const gtag = (n) => `<span class="gtag">Graded: criterion ${n}</span>`;
-const graded = (name, n, tip) => `<h3>${name}${gtag(n)}${info(tip, name)}</h3>`;
 // What is removed or deleted cannot be put back, so the page asks first, where the button is: the
 // button turns into the question, with a button to go ahead and one to keep the thing. A part with nothing written
 // in it goes at once. Which of the two it is, `toLose` says when the button is pressed, so that words just typed count.
@@ -2321,7 +2318,6 @@ app.addEventListener("input", (e) => {
 function valueOf(box) {
   const as = box.dataset.as;
   if (as === "lines") return box.value.split("\n").map(one).filter(Boolean);
-  if (as === "checks") return [...box.querySelectorAll("input:checked")].map((el) => el.value);
   // A yes or no is written in the file as true or false, which is how INPUTS.md gives it.
   if (as === "flag") return box.value === "yes";
   // One item of a list, such as an encoding. Anything written in the file that has no box here is kept.
@@ -2330,11 +2326,6 @@ function valueOf(box) {
     // A test ask, with what happened once it has been tried.
     const get = (k) => one(box.querySelector(`[data-key="${k}"]`)?.value);
     return { at: get("at"), ask: get("ask"), ...Object.fromEntries(["did", "ok", "note"].map((k) => [k, get(k)]).filter(([, v]) => v)) };
-  }
-  if (as === "when") {
-    const c = box.querySelector('[data-part="char"]').value, pos = box.querySelector('[data-part="pos"]').value;
-    const stops = objs(model().chars.find((x) => x.id === c)?.spectrum).map((p) => p.id);
-    return c ? { [c]: stops.includes(pos) ? pos : "" } : {};
   }
   return box.value;
 }

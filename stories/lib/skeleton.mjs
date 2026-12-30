@@ -466,7 +466,6 @@ function read(dir) {
   if (has(fb.decline_when) && !Array.isArray(fb.decline_when)) err("fallback", "\"It declines when\" is written in skeleton.yaml as one line of text. Write it as a list, each ask on a line of its own that starts with a dash");
   else if (!list(fb.decline_when).length) err("fallback", "does not say when the agent declines");
   if (!has(fb.instead)) err("fallback", "does not say what the agent does instead");
-  if (fb.may !== undefined) note("fallback", "still lists actions under `may`. What the agent may do is written as adaptation rules now, so the list is not used");
   const asks = objs(sk.tests);
   const asked = asks.filter((q) => has(q.at) && has(q.ask));
   // Whether the agent answered an ask, as written: yes, partly or no. A bare true or false in the file is read as yes or no.

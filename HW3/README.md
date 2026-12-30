@@ -14,7 +14,7 @@ Your work will be evaluated primarily on the quality of the openings and the rel
 
 You will have two things in HW3:
 
-- [**The Story Studio**](../FinalProject/prototype/stories), a tool that runs on your own computer, and you'll do Steps 1 to 3 there. Each **piece** is a file in your story's folder, and the Studio saves what you write automatically. The HW3 tab in [Studio tutorial](STUDIO-TUTORIAL-HW3.md) shows how to install and use it.
+- [**The Story Studio**](../stories), a tool that runs on your own computer, and you'll do Steps 1 to 3 there. Each **piece** is a file in your story's folder, and the Studio saves what you write automatically. The HW3 tab in [Studio tutorial](STUDIO-TUTORIAL-HW3.md) shows how to install and use it.
 - **One PDF.** Include your dataset notes, screenshots of both openings, the Step 3 design reflections for each opening, and your Step 4 responses.
 
 See Step 5 for how to submit both.

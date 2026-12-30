@@ -238,9 +238,6 @@ with another layout, and `test-size.html` is a plain page with buttons, a hover 
 and an animated change. The studio and the check list them as pieces on no route, which
 is a reminder and not a problem.
 
-The folders `client/`, `server/` and `modules/` above this one hold an earlier pilot app
-that tells the same story. The housing pieces here use none of its code.
-
 The data in `housing.csv` is from R2D3, "A Visual Introduction to Machine Learning"
 (https://r2d3.us/visual-intro-to-machine-learning-part-1/), under the license
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The two comment

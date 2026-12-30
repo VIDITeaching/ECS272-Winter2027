@@ -16,10 +16,6 @@
   --a3: #583977;
   --a4: #46703D;
   --field: #FFFFFF;
-  --k0: #2F6DB5;
-  --k1: #C8553D;
-  --k2: #6B8E23;
-  --k3: #7A5195;
   /* The room at the two sides, the same for the band, the tabs and the page */
   --edge: clamp(20px, 2.6vw, 48px);
   /* The band at the top of the studio, and what is written on it */
@@ -46,10 +42,6 @@
     --a3: #A886CF;
     --a4: #91C580;
     --field: #0F171D;
-    --k0: #6FA8E8;
-    --k1: #F08A6E;
-    --k2: #A9C95A;
-    --k3: #B99AD9;
     --band: #263945;
     --on: #EDF3F6;
   }
@@ -118,13 +110,6 @@ textarea, input:not([type="checkbox"]), select { width: 100%; background: var(--
 textarea { resize: vertical; field-sizing: content; min-height: 2.4em; }
 textarea:hover, input:hover, select:hover { border-color: var(--quiet); }
 textarea:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; border-color: var(--ink); }
-.checks { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
-.checks label { display: flex; align-items: baseline; gap: 8px; font-size: 14.5px; line-height: 1.35; }
-.checks label .dot { align-self: center; margin-right: -2px; }
-input[type="checkbox"] { flex: none; width: 15px; height: 15px; margin: 0; accent-color: var(--ink); transform: translateY(2px); }
-.positions { display: grid; gap: 10px; }
-.positions label { display: grid; gap: 3px; font-size: 14px; color: var(--quiet); }
-.when { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sub { display: block; font-size: 13.5px; color: var(--quiet); margin-top: 2px; }
 .readback { margin-top: 12px; padding-left: 10px; border-left: 2px solid var(--faint); font-size: 14.5px; line-height: 1.45; }
 .readback .lab { font-size: 13px; color: var(--quiet); font-weight: 500; }
@@ -154,8 +139,6 @@ input[type="checkbox"] { flex: none; width: 15px; height: 15px; margin: 0; accen
 .who:hover { text-decoration-color: var(--ink); }
 
 /* Marks */
-.dot { --c: var(--ink); display: inline-block; flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--c); }
-.dots { display: inline-flex; align-items: center; gap: 4px; }
 .chip { display: inline-block; font: 500 12.5px/1.5 var(--label); color: var(--quiet); border: 1px solid var(--rule); border-radius: 999px; padding: 0 8px; background: none; }
 .chip.warn { background: #FBEFD2; color: #8A5A00; border-color: transparent; }
 .gtag { flex: none; border-radius: 5px; padding: 1px 8px; background: var(--ink); color: var(--paper); font: 600 12.5px/1.5 var(--label); white-space: nowrap; }
@@ -180,31 +163,8 @@ input[type="checkbox"] { flex: none; width: 15px; height: 15px; margin: 0; accen
 /* The left side: pieces, then routes */
 .stage { margin-top: 22px; }
 .stage > h2 { display: flex; align-items: center; gap: 10px; font-size: 20px; }
-.num { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 600 15px var(--label); }
-.route { margin-top: 16px; }
-.route.on { padding: 14px 18px 18px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sheet); }
-.route.on > p { margin-top: 18px; }
-.link > h3 { margin-top: 0; }
-/* The route's name is its heading, and can be typed over */
-input.rtitle { width: 100%; margin: 0 0 0 -9px; padding: 4px 8px; border-color: transparent; background: transparent; font: 600 23px/1.25 var(--text); letter-spacing: -0.005em; }
-input.rtitle:hover { border-color: var(--rule); }
-input.rtitle:focus-visible { background: var(--field); }
 
-/* A route in order: a piece, the link to the next, the next piece */
-/* A dashed rule divides what the route is for from its pieces. A link's line joins the
-   piece above to the piece below, and the room inside the link sets the pieces apart. */
-.seq { margin-top: 26px; padding-top: 28px; border-top: 1px dashed var(--rule); display: grid; gap: 0; }
-.pc { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 18px; }
-.pcside { flex: 1 1 320px; min-width: 0; display: grid; gap: 6px; padding-top: 2px; }
 .pname { font: 600 17px/1.25 var(--text); }
-.tools { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-.pchead { display: flex; align-items: center; gap: 10px; }
-/* Why the piece is designed as it is, beside the piece */
-.just { margin-top: 4px; }
-.just > h4 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font: 600 14.5px/1.3 var(--label); position: relative; }
-.just .two { grid-template-columns: 1fr; }
-.just .field { margin-top: 8px; }
-.just textarea { font-size: 14.5px; }
 select.kind { width: auto; min-width: 190px; align-self: flex-start; }
 
 /* A menu: what can be done with one thing, shown when its button is chosen */
@@ -218,29 +178,6 @@ select.kind { width: auto; min-width: 190px; align-self: flex-start; }
 .menu .items button:hover:not(:disabled) { background: var(--faint); }
 .menu .items button:disabled { color: var(--rule); cursor: default; }
 .menu .items .danger { color: var(--flag); }
-.link { margin: 0 0 0 40px; padding: 56px 0 64px 22px; border-left: 2px solid var(--ink); }
-.link > h3 { font-size: 15px; }
-/* The link's line starts at the thumbnail of the piece above, even when the boxes beside
-   that piece run taller than the thumbnail. */
-@media (min-width: 1100px) {
-  .seq > .pc { position: relative; }
-  .seq > .pc:has(+ .link)::after { content: ""; position: absolute; left: 40px; top: calc(750px * 0.3 + 3px); bottom: 0; border-left: 2px solid var(--ink); }
-}
-.link .field { margin-top: 10px; }
-.more { margin-top: 34px; padding-top: 22px; border-top: 1px dashed var(--rule); }
-
-/* The pieces that can be added to a route, as a rail of thumbnails */
-.rail { border: 1.5px dashed var(--ink); border-radius: 8px; padding: 12px 14px 10px; background: var(--paper); }
-.railhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; position: relative; }
-.railhead h3 { position: static; }
-.tiles { display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; padding: 12px 3px 8px; }
-.tile { flex: none; display: grid; gap: 6px; }
-.tile .frame { transition: box-shadow 0.12s; }
-.tile .frame .open { cursor: copy; }
-.tile .frame:hover, .tile .frame:focus-within { box-shadow: 0 0 0 3px var(--ink); }
-.tname { font: 600 14.5px/1.3 var(--label); max-width: 240px; }
-.tile.new { align-self: center; padding: 0 6px; }
-.tile.new .adder { flex-direction: column; align-items: flex-start; width: 200px; }
 
 /* A piece is a full page, drawn at page size and scaled down */
 .frame { --s: 0.3; position: relative; flex: none; width: calc(1200px * var(--s)); height: calc(750px * var(--s)); overflow: hidden; border: 1.5px solid var(--ink); border-radius: 6px; background: #FFFFFF; }
@@ -313,16 +250,9 @@ select.kind { width: auto; min-width: 190px; align-self: flex-start; }
 .part .foot { padding: 10px 0 0; border-top: 0; }
 .part.ask { grid-template-columns: 1fr 1fr; margin: 0; border-bottom: 0; }
 .part .field { margin-top: 8px; }
-.gap { color: var(--flag); }
 .part > textarea + .sub { margin-top: 4px; font-size: 14px; line-height: 1.45; }
 .part > textarea + .sub b { color: var(--ink); font-weight: 600; }
-.case { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--rule); }
-.case:first-of-type { margin-top: 2px; padding-top: 0; border-top: 0; }
-.case > h5 { margin: 0; font: 600 14px/1.3 var(--label); }
 .order { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 14px; }
-.order > span:not(.then) { padding: 2px 7px; border: 1px solid var(--rule); border-radius: 5px; background: var(--sheet); }
-.order > span.at { border-color: var(--ink); font-weight: 600; }
-.order > .then { color: var(--quiet); }
 .owed { margin-top: 8px; display: grid; gap: 8px; font-size: 14px; line-height: 1.45; }
 .owed > li { padding-left: 10px; border-left: 2px solid var(--rule); }
 .owed > li.todo { border-color: var(--a2); }
@@ -368,16 +298,9 @@ select.kind { width: auto; min-width: 190px; align-self: flex-start; }
   .grip { display: none; }
   .inspector { position: static; max-height: none; min-height: 0; border-left: 0; border-top: 1px solid var(--rule); }
   .inspector { padding-left: var(--edge); }
-  .link { margin-left: 12px; }
 }
 
 /* The map: every route as a lane, with the rules drawn where they act. */
-.views { display: inline-flex; margin-top: 16px; border: 1.5px solid var(--ink); border-radius: 7px; overflow: hidden; }
-.views button { background: var(--field); border: 0; padding: 5px 16px; font: 500 15px/1.35 var(--label); }
-.views button + button { border-left: 1.5px solid var(--ink); }
-.views button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.maphint { margin-top: 10px; }
-.maphint b { color: var(--ink); }
 .loose { margin: 12px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .loose .lab { font-size: 13.5px; font-weight: 500; color: var(--quiet); }
 .lanes { position: relative; display: flex; align-items: flex-start; gap: 84px; margin-top: 18px; padding: 4px 12px 30px 0; overflow-x: auto; }
@@ -389,11 +312,9 @@ button.lname { background: none; border: 0; padding: 0; font: inherit; color: in
 .nodes { list-style: none; margin: 12px 0 0; padding: 0 0 0 48px; display: grid; }
 .node { display: grid; justify-items: start; gap: 2px; }
 .node .nname { font: 600 13.5px/1.3 var(--label); margin-top: 3px; }
-.node .frame .name-in { cursor: copy; }
 .node.from .frame { outline: 3px solid var(--ink); outline-offset: 2px; }
 .node.gone .frame { opacity: 0.35; }
 .node.gone .nname { text-decoration: line-through; }
-.node.ghost .frame { border-style: dashed; opacity: 0.85; }
 .entry { font-size: 12.5px; line-height: 1.3; color: var(--quiet); max-width: calc(1200px * 0.14); }
 .entry.ok { color: var(--ok); }
 .entry.todo { color: var(--a2); font-weight: 500; }
@@ -464,7 +385,6 @@ button.lname { cursor: pointer; }
 .pcard:has(.pickme) { outline: 3px dashed var(--a2); outline-offset: 2px; }
 .lanes.picking .node:not(:has(.pickme)) .pcard { opacity: 0.55; }
 .lanes.picking .node:not(:has(.pickme)) .frame { opacity: 1; }
-.tile .tname { order: -1; }
 .lanes { gap: 64px; }
 .lane, .lane.open { position: relative; width: calc(1200px * 0.14 + 124px); }
 .lane.open { margin-right: 388px; }
@@ -494,14 +414,8 @@ button.lname { cursor: pointer; }
 /* What a rule only allows is marked with a dashed outline. What it wires is drawn. */
 .rmark.may { border-style: dashed; }
 .node.varied .pcard { box-shadow: 5px 5px 0 -1.5px var(--sheet), 5px 5px 0 0 var(--ink); }
-.node.slot { margin: 10px 0 10px 58px; }
-.node.slot .pcard { border-style: dashed; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; width: calc(1200px * 0.14); }
-.node.slot .entry { padding: 0 7px 5px; }
 .pcard[draggable="true"] { cursor: grab; }
 .pcard[draggable="true"] .open { cursor: pointer; }
-.dropslot { list-style: none; height: 0; margin: 0; border-radius: 6px; transition: height 0.14s ease, margin 0.14s ease; }
-.lane.dragging .dropslot { height: 26px; margin: 6px 0; border: 2px dashed var(--quiet); width: calc(1200px * 0.14); }
-.lane.dragging .dropslot.over { border-color: var(--ink); background: var(--faint); }
 
 /* Each route is a shaded column, so an arrow that leaves one for another is plainly a crossing. */
 .lanes { gap: 44px; }
@@ -767,7 +681,6 @@ button.lname { cursor: pointer; }
 /* A piece's one Interaction box is not an item of a list, so no rule is drawn under it. */
 .crit.one { border-bottom: 0; padding-bottom: 0; }
 .onepiece > .pname { margin: 0; font: 600 20px/1.3 var(--label); max-width: 640px; }
-.pieces > .reqs { margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--rule); }
 
 /* A readability critique and a reader test, each a card with labeled boxes. */
 .hw4card { margin-top: 14px; padding: 12px 16px 16px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }

@@ -1,0 +1,4 @@
+# The Studio also reads a key from a .env file here. It must never be committed.
+.env
+node_modules/
+.DS_Store

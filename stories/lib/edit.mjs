@@ -6,7 +6,6 @@
 //   set     put `value` at `path` (the key is added when it is not there yet)
 //   add     append `value` to the list at `path`
 //   remove  take out the list item, or the key of a map, at `path`
-// A `set` may give its value as YAML text under `yaml` instead, which is how figures arrive.
 // A path is a list of keys and list positions. A step written "#some-id" means the item
 // of the list whose `id` is some-id, so an edit still lands on the right item when the
 // file has changed since the page drew it.
@@ -24,12 +23,9 @@ import YAML, { isMap, isSeq, isScalar, Scalar } from "yaml";
 
 const WIDTH = 88;
 // Short lists and small maps that read best on one line.
-const FLOW = new Set(["at", "when", "for", "may", "pieces", "between", "of"]);
-const FLOW_ITEMS = new Set(["figures", "off_skeleton", "fields"]);
+const FLOW = new Set(["at", "for", "pieces"]);
 
 const clean = (s) => s.replace(/\s+/g, " ").trim();
-// A list item is written on one line only when it holds nothing nested.
-const shallow = (v) => !v || typeof v !== "object" || Object.values(v).every((x) => !x || typeof x !== "object");
 
 // Builds the YAML node for a value, choosing how it is laid out from the key it sits under.
 function toNode(doc, value, key, room = WIDTH, flow = false) {
@@ -43,29 +39,28 @@ function toNode(doc, value, key, room = WIDTH, flow = false) {
   if (Array.isArray(value)) {
     const seq = new YAML.YAMLSeq();
     seq.flow = flow || (FLOW.has(key) && value.every((v) => !v || typeof v !== "object")) || !value.length;
-    for (const v of value) seq.add(toNode(doc, v, null, room - 2, seq.flow || (FLOW_ITEMS.has(key) && shallow(v))));
+    for (const v of value) seq.add(toNode(doc, v, null, room - 2, seq.flow));
     return seq;
   }
   if (value && typeof value === "object") {
     const map = new YAML.YAMLMap();
     map.flow = flow || FLOW.has(key) || !Object.keys(value).length;
-    for (const [k, v] of Object.entries(value)) map.add(doc.createPair(k, toNode(doc, v, k, room - 2, map.flow || FLOW_ITEMS.has(key))));
+    for (const [k, v] of Object.entries(value)) map.add(doc.createPair(k, toNode(doc, v, k, room - 2, map.flow)));
     return map;
   }
   return doc.createNode(value);
 }
 
 // "key: value" as text, for a key that starts at column `col`. Lines after the first are indented to match.
-function pairText(key, value, col, flow = false) {
+function pairText(key, value, col) {
   const d = new YAML.Document({});
-  d.set(key, toNode(d, value, key, WIDTH - col, flow));
-  // Figures and fields stay one to a line however long they are, which is how they are easiest to compare.
-  const lines = d.toString({ lineWidth: flow || FLOW_ITEMS.has(key) ? 0 : Math.max(40, WIDTH - col), flowCollectionPadding: false }).replace(/\n+$/, "").split("\n");
+  d.set(key, toNode(d, value, key, WIDTH - col));
+  const lines = d.toString({ lineWidth: Math.max(40, WIDTH - col), flowCollectionPadding: false }).replace(/\n+$/, "").split("\n");
   return lines.map((l, i) => (i && l ? " ".repeat(col) + l : l)).join("\n");
 }
-function itemText(value, col, key) {
+function itemText(value, col) {
   const d = new YAML.Document({});
-  d.contents = toNode(d, value, null, WIDTH - col - 2, FLOW_ITEMS.has(key) && shallow(value));
+  d.contents = toNode(d, value, null, WIDTH - col - 2);
   const lines = d.toString({ lineWidth: Math.max(40, WIDTH - col - 2), flowCollectionPadding: false }).replace(/\n+$/, "").split("\n");
   return lines.map((l, i) => (i ? (l ? " ".repeat(col + 2) + l : l) : " ".repeat(col) + "- " + l)).join("\n");
 }
@@ -110,14 +105,11 @@ function normal(v) {
 }
 const same = (a, b) => JSON.stringify(normal(a)) === JSON.stringify(normal(b));
 
-// One figure or one field, saved by itself, is written on one line like its neighbors.
-const inline = (path, value) => FLOW_ITEMS.has(path.at(-2)) && !!value && typeof value === "object";
-
 function splice(src, doc, { op, value }, path) {
   const parent = doc.getIn(path.slice(0, -1), true), last = path.at(-1);
   if (op === "set" && isSeq(parent) && !parent.flow && parent.items[last]) {
     const item = parent.items[last], col = column(src, item.range[0]) - 2;
-    return src.slice(0, item.range[0]) + itemText(value, col, path.at(-2)).slice(col + 2) + src.slice(trimEnd(src, item.range[1]));
+    return src.slice(0, item.range[0]) + itemText(value, col).slice(col + 2) + src.slice(trimEnd(src, item.range[1]));
   }
   if (op === "set") {
     if (!isMap(parent) || parent.flow) return null;
@@ -126,12 +118,12 @@ function splice(src, doc, { op, value }, path) {
       const kept = sameLines(src, pair.value, value, last);
       if (kept !== null) return kept;
       const start = pair.key.range[0], end = pair.value ? trimEnd(src, pair.value.range[1]) : pair.key.range[1] + 1;
-      return src.slice(0, start) + pairText(last, value, column(src, start), inline(path, value)) + src.slice(end);
+      return src.slice(0, start) + pairText(last, value, column(src, start)) + src.slice(end);
     }
     const tail = parent.items.at(-1);
     if (!tail?.value) return null;
     const col = column(src, parent.items[0].key.range[0]), end = trimEnd(src, tail.value.range[1]);
-    return src.slice(0, end) + "\n" + " ".repeat(col) + pairText(last, value, col, inline(path, value)) + src.slice(end);
+    return src.slice(0, end) + "\n" + " ".repeat(col) + pairText(last, value, col) + src.slice(end);
   }
   if (op === "add") {
     const seq = doc.getIn(path, true);
@@ -140,7 +132,7 @@ function splice(src, doc, { op, value }, path) {
     const col = column(src, starts[0]) - 2, end = trimEnd(src, seq.items.at(-1).range[1]);
     // Keep the blank line between items when the list has one.
     const gap = seq.items.length > 1 && /\n[ \t]*\n/.test(src.slice(trimEnd(src, seq.items.at(-2).range[1]), starts.at(-1))) ? "\n\n" : "\n";
-    return src.slice(0, end) + gap + itemText(value, col, path.at(-1)) + src.slice(end);
+    return src.slice(0, end) + gap + itemText(value, col) + src.slice(end);
   }
   if (op === "remove" && isMap(parent)) {
     // One key of a block map goes with its whole line, or lines.
@@ -177,7 +169,7 @@ function sameLines(src, seq, value, key) {
   const used = new Set();
   const lines = value.map((v) => {
     const k = items.findIndex((n, i) => !used.has(i) && clean(n.value) === clean(v));
-    if (k < 0) return itemText(v, col, key);
+    if (k < 0) return itemText(v, col);
     used.add(k);
     // What stands between the line before and this one, which is its comments, goes with it.
     return src.slice(k ? stop(k - 1) + 1 : start(0), stop(k));
@@ -187,10 +179,10 @@ function sameLines(src, seq, value, key) {
 
 function whole(doc, { op, value }, path) {
   const key = path.at(-1);
-  if (op === "set") doc.setIn(path, toNode(doc, value, key, WIDTH, inline(path, value)));
+  if (op === "set") doc.setIn(path, toNode(doc, value, key, WIDTH));
   else if (op === "add") {
     if (!isSeq(doc.getIn(path, true))) doc.setIn(path, new YAML.YAMLSeq());
-    doc.addIn(path, toNode(doc, value, null, WIDTH, FLOW_ITEMS.has(key) && shallow(value)));
+    doc.addIn(path, toNode(doc, value, null, WIDTH));
   } else if (op === "remove") doc.deleteIn(path);
   return doc.toString({ lineWidth: WIDTH, flowCollectionPadding: false });
 }
@@ -213,12 +205,6 @@ function editText(src, change) {
   const doc = YAML.parseDocument(src);
   if (doc.errors.length) throw new Error("skeleton.yaml is not valid YAML just now, so the change was not saved. Fix the file first.");
   const data = doc.toJS();
-  if (typeof change.yaml === "string") {
-    let value;
-    try { value = YAML.parse(change.yaml) ?? {}; } catch (e) { throw new Error(`That is not valid YAML: ${e.message.split("\n")[0]}`); }
-    if (typeof value !== "object" || Array.isArray(value)) throw new Error("Write one line per figure, as name: {stat: ..., of: ...}.");
-    change = { op: "set", path: change.path, value };
-  }
   if (!["set", "add", "remove"].includes(change.op) || !Array.isArray(change.path) || !change.path.length) throw new Error("That change is not one the studio knows how to make.");
   // A step is a key or a place in a list, and never a name every object carries.
   if (change.path.some((k) => !(typeof k === "string" || Number.isInteger(k)) || ["__proto__", "constructor", "prototype"].includes(k))) throw new Error("That change is not one the studio knows how to make.");

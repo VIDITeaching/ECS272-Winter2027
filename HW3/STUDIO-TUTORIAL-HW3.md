@@ -10,11 +10,11 @@ HW3 uses the tab **HW3 - Piece specification** and **Progress**. The other two t
 
 ## 1. Install and run
 
-You need [Node.js](https://nodejs.org) 20 or newer and [Git](https://git-scm.com). Get the Studio from [the course repo](../FinalProject/prototype/stories): a folder named `stories`. In a terminal (on Windows, use Git Bash):
+You need [Node.js](https://nodejs.org) 20 or newer and [Git](https://git-scm.com). Get the Studio from [the course repo](../stories): a folder named `stories`. In a terminal (on Windows, use Git Bash):
 
 ```bash
 git clone https://github.com/VIDITeaching/ECS272-Winter2027.git
-cd ECS272-Winter2027/FinalProject/prototype/stories
+cd ECS272-Winter2027/stories
 npm install
 npm run studio
 ```
