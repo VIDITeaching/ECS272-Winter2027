@@ -185,26 +185,6 @@ select.kind { width: auto; min-width: 190px; align-self: flex-start; }
 .frame iframe.live { pointer-events: auto; }
 .frame .open { position: absolute; inset: 0; width: 100%; background: none; border: 0; cursor: zoom-in; }
 .frame.none { display: grid; place-items: center; border-style: dashed; border-color: var(--rule); background: none; color: var(--quiet); font-size: 14px; text-align: center; padding: 8px; }
-/* A piece in Preview fills the window, as in a slide show: the whole page at once, on a dark ground. */
-.big { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #10181E; color: #E7EEF2; }
-.big[open] { display: flex; flex-direction: column; }
-.big form { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 20px; }
-.big h2 { font: 600 16px var(--label); }
-/* The pieces that can be gone through there, under the names of their routes. */
-.big nav { flex: 0 1 auto; display: flex; gap: 6px 26px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-.big .ofroute { flex: none; display: flex; align-items: center; gap: 4px; }
-.big .rn { margin-right: 6px; font: 500 14.5px var(--label); color: color-mix(in srgb, #E7EEF2 68%, #10181E); }
-.big nav button { padding: 5px 12px; border: 0; border-radius: 6px; background: none; font: 600 15px/20px var(--label); color: inherit; white-space: nowrap; }
-.big nav button:hover { background: color-mix(in srgb, #E7EEF2 16%, #10181E); }
-.big nav button[aria-pressed="true"] { background: #E7EEF2; color: #10181E; }
-.big :focus-visible { outline-color: #E7EEF2; }
-.big nav button:focus-visible { outline-offset: -2px; }
-.big nav button[aria-pressed="true"]:focus-visible { outline-color: #10181E; outline-offset: -4px; }
-.big .back { border-color: currentColor; padding: 4px 12px; }
-.big .show { flex: 1 1 0; min-height: 0; margin: 0 20px 16px; display: grid; place-items: center; }
-.big .sheet { overflow: hidden; border-radius: 4px; background: #FFFFFF; }
-.big iframe { display: block; width: 1200px; height: 750px; border: 0; transform-origin: 0 0; }
-
 /* A piece that is open by itself, and the pages that start and delete a story */
 .pv { max-width: 900px; margin-top: 20px; }
 .pv h2 { font-size: 24px; margin-top: 14px; }
@@ -480,7 +460,7 @@ button.lname { cursor: pointer; }
 .folder .info > summary:focus-visible { outline-color: var(--on); }
 .folder .info > .tip { left: auto; top: calc(100% + 7px); width: min(48ch, 100vw - 2 * var(--edge)); max-height: calc(100vh - 180px); overflow-y: auto; white-space: normal; }
 /* Preview, for the pieces of the homework that is open. It is always at the end of the band. */
-.full { flex: none; display: inline-flex; align-items: center; align-self: center; gap: 8px; height: 34px; margin: 0 0 7px auto; padding: 0 13px; border: 1px solid color-mix(in srgb, var(--on) 44%, var(--band)); border-radius: 7px; background: none; font: 500 15px/1.2 var(--label); color: var(--on); white-space: nowrap; }
+.full { flex: none; text-decoration: none; display: inline-flex; align-items: center; align-self: center; gap: 8px; height: 34px; margin: 0 0 7px auto; padding: 0 13px; border: 1px solid color-mix(in srgb, var(--on) 44%, var(--band)); border-radius: 7px; background: none; font: 500 15px/1.2 var(--label); color: var(--on); white-space: nowrap; }
 .folder .full { margin: 0; }
 .modes > * + :is(.folder, .full):not(nav + *) { margin-left: 0; }
 .full:hover { border-color: color-mix(in srgb, var(--on) 72%, var(--band)); }
@@ -846,7 +826,7 @@ div.pfile .menu > .items { left: auto; right: 0; }
 /* What stays at the top has an edge while the page runs under it. */
 .stuck::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 1px solid var(--rule); }
 /* It is in view by itself, so the page stays where it is when the Tab key or an arrow key comes to it. */
-:is(.modes, .pcell:first-child, .phead, .ptail > .group > h3) :is(button, summary) { scroll-margin-top: calc(-1 * var(--clear, 0px)); }
+:is(.modes, .pcell:first-child, .phead, .ptail > .group > h3) :is(button, summary, a) { scroll-margin-top: calc(-1 * var(--clear, 0px)); }
 .pcell > .found { margin-bottom: 10px; }
 .pcell > .group { margin: 0; padding: 0; border: 0; }
 .group > textarea, .pcell .acts { margin-top: 10px; }

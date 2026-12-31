@@ -41,8 +41,8 @@ export function report(r, name, base = "") {
   // For homework 4 a piece that follows an opening is for its audience, which is written with the opening alone. In the final project each piece has its own.
   const later = followers(sk), audienceOf = (id) => (r.stage === "hw4" && later.has(String(id)) ? pieces.find((p) => String(p.id) === routesOf(sk).find((x) => x.ids.includes(String(id)))?.ids[0])?.audience : "");
   // A piece's name opens its page when the studio serves this sheet. Opened from disk the
-  // sheet has no studio to build the piece, so the name is plain text.
-  const pieceLink = (id) => { const at = base ? obj(r.urls)[id] : null; return at ? `<a href="${esc(String(at).split("/").map(encodeURIComponent).join("/"))}">${esc(pieceName(id))}</a>` : esc(pieceName(id)); };
+  // sheet has no studio to build the piece, so the name is plain text. It opens as in Preview, and on a route it has the arrows.
+  const pieceLink = (id, route = "") => { const at = base ? obj(r.urls)[id] : null; return at ? `<a href="${esc(String(at).split("/").map(encodeURIComponent).join("/"))}?preview=${encodeURIComponent(route)}" target="_blank">${esc(pieceName(id))}</a>` : esc(pieceName(id)); };
   // What a rule's fields say it does, and what the new order of pieces leaves to make good.
   const readAs = (x) => { const v = obj(obj(r.reads)[x.id]), p = (id) => (id ? esc(pieceName(id)) : "<i>not chosen</i>"), c = list(obj(obj(r.effects)[x.id]).cases)[0];
     const does = c ? { skip: `skipping ${c.skipped.map(p).join(" and ")}`, back: "going back to a piece already met", cross: c.onto ? `crossing to ${esc(routeName(c.onto))}` : "leaving the routes", detour: `as a detour${c.next ? `, back to ${p(c.next)}` : ""}` }[c.kind] : "";
@@ -70,8 +70,8 @@ export function report(r, name, base = "") {
       seen.add(linkId(p.from, p.to));
       return `<tr><td>${esc(pieceName(p.from))}, ${esc(pieceName(p.to))}</td>${again ? `<td colspan="4"><i>the same link as on an earlier route</i></td>` : `<td>${esc(flat(l.type).replace(/^./, (c) => c.toUpperCase())) || "<i>not chosen</i>"}</td><td>${esc(flat(l.notices)) || "<i>not written</i>"}</td><td>${esc(flat(l.question)) || "<i>not written</i>"}</td><td>${esc(flat(l.why)) || "<i>not written</i>"}</td>`}</tr>`; }).join("")}</table>` : "<p><i>this route has fewer than two pieces</i></p>"}`)],
     3: routes.map((x) => `<h4>Route: ${esc(x.name ?? x.id)}</h4>${table([
-      raw("Pieces in order", list(x.pieces).map(pieceLink).join(" &rarr; ")),
-      raw("Ends on", list(x.pieces).length ? pieceLink(list(x.pieces).at(-1)) : ""),
+      raw("Pieces in order", list(x.pieces).map((id) => pieceLink(id, x.id)).join(" &rarr; ")),
+      raw("Ends on", list(x.pieces).length ? pieceLink(list(x.pieces).at(-1), x.id) : ""),
       raw("Readers it serves", readers(x.for)),
       row("Why it exists", x.why),
     ])}`),

@@ -44,6 +44,7 @@
       <p>If you know neither housing market, start with the price of one square foot. It puts a small apartment and a large house on the same scale.</p>
       <p>Each dot is one listing, and listings at about the same price per square foot are stacked. The darker dots are the middle half of each city's listings: about a quarter ask less per square foot, and about a quarter ask more.</p>
       <p>San Francisco's middle half ends at <b data-n="sfHigh"></b> and New York's begins at <b data-n="nyLow"></b>. So $1,000 per square foot roughly separates the two cities: about three in four New York listings ask more, and about three in four San Francisco listings ask less.</p>
+      <p>How much more would New York ask for a home the size of yours?</p>
     </section>
     <section>
       <svg viewBox="0 0 792 657" role="img" aria-label="Listings of New York and San Francisco as dots on one scale of price per square foot. San Francisco's middle half ends and New York's begins near $1,000."></svg>
@@ -58,6 +59,13 @@
   </main>
   <script type="module">
     import * as d3 from "d3";
+
+    // The page is laid out for a window of 1200 by 750, and grows or shrinks with the window it is in. When the reader zooms
+    // in or out, which changes devicePixelRatio, it is left alone, so that the zoom works.
+    const fill = () => { document.body.style.zoom = Math.min(innerWidth / 1200, innerHeight / 750); };
+    let ratio = devicePixelRatio;
+    fill();
+    addEventListener("resize", () => { if (devicePixelRatio === ratio) fill(); ratio = devicePixelRatio; });
 
     const rows = await d3.csv("housing.csv", d3.autoType);
     const usd = (v) => d3.format(Number.isInteger(v) ? "$,d" : "$,.2f")(v);

@@ -8,7 +8,7 @@
 #
 # Write it in the studio:  npm run studio      (in the story-studio folder)
 # Check it with:           npm run check -- housing-final
-# What each part means:    story-studio/INPUTS.md
+# What each box is for:    the (i) beside it in the studio
 
 story:
   id: housing-final

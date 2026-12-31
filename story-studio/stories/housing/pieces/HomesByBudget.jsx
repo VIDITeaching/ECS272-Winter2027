@@ -5,9 +5,16 @@
 // The data is from R2D3, A Visual Introduction to Machine Learning (CC BY-NC-SA 4.0).
 // Do not copy the fonts, colors or layout of this example. Choose a style that fits your own
 // story and audience.
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import * as d3 from "d3";
 import csv from "./housing.csv";
+
+// The page is laid out for a window of 1200 by 750, and grows or shrinks with the window it is in. When the reader zooms
+// in or out, which changes devicePixelRatio, it is left alone, so that the zoom works.
+const fill = () => { document.body.style.zoom = Math.min(innerWidth / 1200, innerHeight / 750); };
+let ratio = devicePixelRatio;
+fill();
+addEventListener("resize", () => { if (devicePixelRatio === ratio) fill(); ratio = devicePixelRatio; });
 
 const NEED = 3, START = 1000000; // the fewest bedrooms the family needs, and the most it can pay now, as in "Bedrooms"
 const HIGH = 3000000, STEP = 50000; // the highest budget a reader can set, and the step between two budgets
@@ -79,7 +86,7 @@ function Prices({ budget, next }) {
         <g key={city.name}>
           <line x1="0" x2={END} y1={city.base} y2={city.base} stroke="var(--soft)" />
           {[...d3.group(within(city, HIGH), stepOf)].map(([step, column]) => column.map((d, level) => (
-            <rect key={`${step} ${level}`} x={middleOf(step) - 3.6} y={city.base - 14.6 - level * ROW} width="7.2" height="12" rx="0.6" stroke={city.color} strokeWidth="1.2" fill={d.price <= budget ? city.color : "none"} />
+            <rect key={`${step} ${level}`} data-home={homes.indexOf(d)} x={middleOf(step) - 3.6} y={city.base - 14.6 - level * ROW} width="7.2" height="12" rx="0.6" stroke={city.color} strokeWidth="1.2" fill={d.price <= budget ? city.color : "none"} />
           )))}
           <text className="city" x={END + 14} y={city.base - 46} style={{ fill: city.color }}>{city.name}</text>
           <text x={END + 14} y={city.base - 25}>{city.homes.length - within(city, HIGH).length} more over</text>
@@ -131,7 +138,28 @@ function Counts({ budget }) {
   );
 }
 
+// ---- For a reader who comes from "Bedrooms": the windows that fit there move to their prices in the first chart here.
+// Everything else on the charts waits until they have arrived. A home stands with the others of its floor, by price.
+const FLOORS = [{ y: 178.5, has: (d) => Math.floor(d.beds) === 3 }, { y: 59.5, has: (d) => d.beds >= 4 }]; // the middle of the top two floors, from the top of the building
+function comeFromBedrooms(charts) {
+  if (!decodeURIComponent(document.referrer).includes("/Bedrooms.jsx") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const svg = charts.querySelector("svg"), box = svg.getBoundingClientRect(), scale = box.width / 792, top = (22 * document.body.style.zoom - box.top) / scale; // the building starts 22 below the top of the page
+  const moving = new Set();
+  for (const { y, has } of FLOORS) within(SF, START).filter(has).forEach((d, n) => {
+    const home = svg.querySelector(`[data-home="${homes.indexOf(d)}"]`), to = home.getBBox();
+    const from = { x: 456 + (Math.floor(n / 3) + 0.5) * 16.6 - 6.8, y: top + 60 + y + ((n % 3) - 1) * 31 - 11.5 };
+    moving.add(home);
+    home.style.transformBox = "fill-box";
+    home.style.transformOrigin = "0 0";
+    home.animate([{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${13.6 / 7.2}, ${23 / 12})` }, { transform: "none" }], { delay: 450, duration: 1300, easing: "ease-in-out", fill: "backwards" });
+  });
+  const waiting = [...charts.querySelectorAll("h2, .legend, .budget, .source, svg:not(:first-of-type), svg:first-of-type > :not(g), svg:first-of-type > g > *")].filter((el) => !moving.has(el));
+  for (const el of waiting) el.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 1550, duration: 500, fill: "backwards" });
+}
+
 export default function HomesByBudget() {
+  const charts = useRef(null);
+  useLayoutEffect(() => comeFromBedrooms(charts.current), []);
   const [budget, setBudget] = useState(START);
   const [ny, sf] = CITIES.map((city) => within(city, budget).length), next = NY.homes.find((d) => d.price > budget);
   const chosen = <span className="chosen">{usd(budget)}</span>;
@@ -145,7 +173,7 @@ export default function HomesByBudget() {
         <p aria-live="polite">At {chosen} or less, New York has <b>{ny}</b> {ny === 1 ? "listing" : "listings"} with enough bedrooms and San Francisco has <b>{sf}</b>. The next one in New York asks <b>{usd(next.price)}</b>, which is <b>{usd(next.price - budget)}</b> over your budget.</p>
         <p><b>What to notice.</b> Going from {usd(START)} to {usd(2 * START)} adds <b>{added(SF)}</b> of San Francisco's {SF.homes.length} listings with enough bedrooms, and only <b>{added(NY)}</b> of New York's {NY.homes.length}.</p>
       </section>
-      <section>
+      <section ref={charts}>
         <h2>Listings with three or more bedrooms, by asking price in steps of $50,000</h2>
         <div className="legend">
           <span><i className="window ny" /><i className="window sf" />a listing within your budget</span>

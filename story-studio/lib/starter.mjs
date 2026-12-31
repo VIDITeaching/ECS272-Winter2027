@@ -17,8 +17,8 @@ const SKELETON = (id, title) => `# The skeleton of an agentic data story.
 # Run these in the story-studio folder:
 #   Write it in the studio:  npm run studio
 #   Check it with:           npm run check -- ${id}
-# What each part means is in story-studio/INPUTS.md. The worked examples are stories/housing
-# for homework 3 and homework 4, and stories/housing-final for the final project.
+# The (i) beside a box in the studio says what the box is for. The worked examples are
+# stories/housing for homework 3 and homework 4, and stories/housing-final for the final project.
 
 story:
   id: ${id}

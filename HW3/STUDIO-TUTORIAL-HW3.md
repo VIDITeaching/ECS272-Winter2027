@@ -53,7 +53,7 @@ Write about both openings before you make the pieces.
 
 ## 4. Make each piece (Step 2)
 
-A piece is one web page file and includes a title, its text, a chart drawn with code, labels, a legend and the data source. Work on it yourself or with AI. The Studio only shows it.
+A piece is one web page file and includes a title, its text, a chart drawn with code, labels, a legend and the data source. Work on it yourself or with AI. The Studio only shows it. If you work with AI, give it [REFERENCE.md](../story-studio/REFERENCE.md) too, which says what files, libraries and data a piece can use.
 
 1. Save the piece in your story's `pieces` folder locally under any name. If the Studio asks which opening it is for, choose **Opening A** or **Opening B**.
 2. The piece takes the name of its file (Figure 4 ①). Choose it to see its page beside the boxes you wrote.
@@ -62,7 +62,7 @@ A piece is one web page file and includes a title, its text, a chart drawn with 
 ![The example piece The pattern with its file, with badges 1 to 3](img/09-piece-and-file.png)
 
 - ① The file of this piece. `the-pattern.html` shows as **The pattern**.
-- ② Select **Preview**. Put your browser in full-screen mode and check that the entire opening is visible without scrolling up, down, or sideways. Switch between openings at the top of the window to check both.
+- ② Select **Preview** to open the piece in a new tab. Put your browser in full-screen mode and check that the entire opening is visible without scrolling up, down, or sideways. Then choose your other opening and do the same.
 - ③ **…**: moves the file to your other piece, if it is under the wrong one.
 
 ## 5. Document the design (Step 3)

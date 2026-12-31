@@ -221,14 +221,16 @@ export async function library(name) {
   return built.get(name).catch((e) => { built.delete(name); throw e; });
 }
 
+// Puts something at the start of the head of a page. A page with no head gets it after its first line, so that
+// <!doctype html> stays first. A tag that is only named in a comment or in a script does not count.
+export function intoHead(html, what) {
+  const bare = html.replace(/<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script\s*>/gi, (x) => " ".repeat(x.length));
+  const tag = [/<head(?=[\s>])[^>]*>/i, /<html(?=[\s>])[^>]*>/i, /<!doctype[^>]*>/i].map((t) => t.exec(bare)).find(Boolean), at = tag ? tag.index + tag[0].length : 0;
+  return `${html.slice(0, at)}\n${what}\n${html.slice(at).replace(/^\n/, "")}`;
+}
 // A plain page as the studio serves it: the student's own HTML, with the import map
 // added unless the page brings one.
-export function servedPage(html) {
-  if (/<script\b[^>]*type=["']importmap["']/i.test(html)) return html;
-  // The map goes inside the head. A page with no head gets it after its first line, so that <!doctype html> stays first.
-  for (const tag of [/<head[^>]*>/i, /<html[^>]*>/i, /<!doctype[^>]*>/i]) if (tag.test(html)) return html.replace(tag, (h) => `${h}\n${IMPORT_MAP}`);
-  return `${IMPORT_MAP}\n${html}`;
-}
+export const servedPage = (html) => (/<script\b[^>]*type=["']importmap["']/i.test(html) ? html : intoHead(html, IMPORT_MAP));
 
 // ---------------------------------------------------------------- a React piece, made into a page
 
@@ -296,7 +298,7 @@ createRoot(document.getElementById("root")).render(typeof Piece !== "function" &
     inputs = Object.keys(r.metafile.inputs).filter((f) => !f.includes(":") || path.isAbsolute(f)).map((f) => path.resolve(home, f)).filter(isFile).map((f) => [f, mtime(f)]);
     if (!inputs.some(([f]) => f === path.resolve(file))) inputs.push([file, mtime(file)]);
   } catch (e) {
-    const said = (e.errors ?? []).map((x) => `${x.location ? `${x.location.file}, line ${x.location.line}: ` : ""}${x.text}${/Could not resolve/.test(x.text) && !/"\.{0,2}\//.test(x.text) ? `\nThe studio provides ${SHARED.slice(0, 5).join(", ")}. Load any other library from a CDN, by its full address.` : ""}`).join("\n\n") || e.message;
+    const said = (e.errors ?? []).map((x) => `${x.location ? `${x.location.file}, line ${x.location.line}: ` : ""}${x.text}${/Could not resolve/.test(x.text) && !/"\.{0,2}\//.test(x.text) ? `\nThe studio provides ${SHARED.slice(0, 5).join(", ")}. Load any other library from a CDN, by its full address. Section 1 of REFERENCE.md shows how.` : ""}`).join("\n\n") || e.message;
     out = { js: `const el = Object.assign(document.createElement("pre"), { className: "builderror", textContent: ${JSON.stringify(`This piece could not be built.\n\n${said}`)} }); document.body.replaceChildren(el);`, css: "" };
   }
   // A build that failed is not kept, so the piece is built again as soon as it is asked for.
