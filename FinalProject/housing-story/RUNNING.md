@@ -28,3 +28,7 @@ Add `#h5` or `#n8` to start at a scene. Pass another port as an argument if 5272
 ## Keyboard
 
 Left and Right change scenes. Tab to the chart, then use the arrow keys to move between homes. Escape clears a selection or leaves an optional question.
+
+## Comparing versions
+
+Open [compare.html](compare.html) through the local server. The switch reloads the current route and main scene. Temporary interactions may reset. The ai-made/ runtime is a byte-for-byte copy of the files at tag housing-ai-made-v1. Edit only the working files outside that directory.

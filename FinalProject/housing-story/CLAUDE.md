@@ -38,3 +38,7 @@ Run the experience in a browser. Check the complete routes on desktop and a narr
 - Check rapid Next/Back, reverse scrolling, keyboard navigation, reduced motion, empty filters, and returning from an optional piece with state intact.
 - Verify the sample counts and reported medians against the README. Check for console errors, clipped labels, and controls hidden behind the rail.
 - Include a short screen recording of the opening sequence and a chart-to-chart transition if recording is available. Report what was tested and any remaining motion or data issues.
+
+## Version boundary
+
+Never edit ai-made/. It preserves the original runtime from housing-ai-made-v1. Apply revisions to the working files at this folder root. Keep compare.html and stable scene IDs working across revisions.
