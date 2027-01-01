@@ -9,10 +9,10 @@ node FinalProject/housing-story/serve.mjs
 | Page | Address |
 | --- | --- |
 | Choose a story | http://127.0.0.1:5272/ |
-| Homebuyer, H0–H11 | http://127.0.0.1:5272/buyer.html |
-| News reader, N0–N12 | http://127.0.0.1:5272/news.html |
+| Homebuyer, H0–H12 | http://127.0.0.1:5272/buyer.html |
+| News reader, N0–N9 | http://127.0.0.1:5272/news.html |
 
-Add `#h5` or `#n8` to start at a scene. Pass another port as an argument if 5272 is taken. Any static server that serves this folder also works.
+Add `#h5` or `#n8` to start at a scene. The optional news branches start at `#a1` (building age), `#b1` (rooms) and `#c1` (geography). Pass another port as an argument if 5272 is taken. Any static server that serves this folder also works.
 
 ## Files
 
@@ -20,10 +20,10 @@ Add `#h5` or `#n8` to start at a scene. Pass another port as an argument if 5272
 - `js/layouts.js` decides where each home sits in each arrangement.
 - `js/parts.js` draws the chart furniture both routes share.
 - `js/core.js` holds the copy panels, progress rail, tooltip, keyboard access and optional visits.
-- `js/buyer.js` and `js/news.js` are the two routes. `js/visits.js` holds the borrowed visits and O1–O5. O6 is a note in `core.js`.
+- `js/buyer.js` and `js/news.js` are the two routes. `js/explore.js` holds the last four homebuyer scenes, H9–H12. H11 is optional and opens from H10 once a home is saved. `js/investigation.js` holds the news story from N7 on: the three questions, their branches, the summary and the ending. `js/journey.js` remembers what a reader explored, for that browser session. `js/visits.js` holds the borrowed visits and O1–O5.
 - `js/data.js` loads the CSV and defines the counting rules and bands.
 - `data/` has the cleaned data, the script that makes it, and notes on its source.
-- `recordings/` has two short clips of the motion.
+- `recordings/` has three short clips of the motion: the opening, chart changes, and the redesigned homebuyer ending. They do not show the redesigned news investigation.
 
 ## Keyboard
 

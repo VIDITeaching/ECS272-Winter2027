@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Two Cities, Two Housing Stories</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='8' fill='%23174883'/%3E%3Ccircle cx='21' cy='16' r='8' fill='%23449C2E'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/story.css">
+<style>.doors{display:grid;grid-template-columns:1fr 1fr;gap:40px;text-align:left;pointer-events:auto}.doors a{color:inherit;text-decoration:none;border-top:2px solid var(--ink);padding-top:16px;display:block}.doors h2{font-size:27px}.doors p{font-size:16px!important;margin-top:8px}.doors span{display:inline-block;margin-top:12px;font-size:15px;font-weight:600;border-bottom:1px solid #9fb0a8}.doors a:hover span{border-color:var(--ink)}.rail{display:none}@media(max-width:640px){.doors{grid-template-columns:1fr;gap:26px}}</style></head>
+<body><noscript><a href="buyer.html">A Place to Call Home</a> <a href="news.html">Smaller Homes, Bigger Price Tags</a></noscript>
+<script type="module">
+import { App, LONG } from "./js/core.js";
+import { FACTS } from "./js/data.js";
+const app = new App({ route: "home", label: "", count: 1 });
+await app.start();
+const scene = { kind: "center", drift: 1, repel: true, beats: LONG,
+  html: () => `<h1>Two Cities, Two Housing Stories</h1><p>One sample of ${FACTS.all} homes in New York and San Francisco. Choose how you want to look at it.</p><div class="doors"><a href="buyer.html"><h2>A Place to Call Home</h2><p>Set a budget, weigh what you need, and see which homes fit.</p><span>Start searching</span></a><a href="news.html"><h2>Smaller Homes, Bigger Price Tags</h2><p>Follow a reporter who asks why the prices look so different.</p><span>Read the story</span></a></div>`,
+  draw(a, { first, dur }) { const f = a.L.field(); a.stage.arrange((d) => ({ ...f.pts[d.id], r: f.r, o: a.L.narrow ? 0.2 : 0.85 }), { dur: first ? 1000 : dur, stagger: first ? 200 : 0 }); a.stage.guides([]); } };
+app.swap(scene, { focus: false }); app.play(scene);
+</script></body></html>

@@ -1,11 +1,21 @@
 // One persistent stage. It owns one circle per home for the life of the page, plus keyed guides (axes,
 // lines, labels, bands). Every change is a tween from whatever is on screen right now, so any
 // move can be interrupted or reversed.
+import { CITY_NAMES, cityOf } from "./data.js";
 const NS = "http://www.w3.org/2000/svg";
 const make = (tag, parent) => parent.appendChild(document.createElementNS(NS, tag));
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const KEYS = { line: ["x1", "y1", "x2", "y2"], text: ["x", "y"], rect: ["x", "y", "width", "height"], circle: ["cx", "cy", "r"] };
+const KEYS = { line: ["x1", "y1", "x2", "y2"], text: ["x", "y"], rect: ["x", "y", "width", "height"], circle: ["cx", "cy", "r"], use: ["x", "y", "width", "height"], path: [] };
 
+// City names take their city color wherever they appear in a label.
+function write(el, text) {
+  el.textContent = ""; let from = 0;
+  for (const m of text.matchAll(CITY_NAMES)) {
+    if (m.index > from) make("tspan", el).textContent = text.slice(from, m.index);
+    const t = make("tspan", el); t.setAttribute("class", cityOf(m[0])); t.textContent = m[0]; from = m.index + m[0].length;
+  }
+  if (!from) el.textContent = text; else if (from < text.length) make("tspan", el).textContent = text.slice(from);
+}
 function aim(item, to, dur, delay, now) {
   let same = true;
   for (const k in to) if (Math.abs((item.to[k] ?? NaN) - to[k]) > 0.01 || item.to[k] === undefined) { same = false; break; }
@@ -36,19 +46,19 @@ export class Stage {
       const el = make("circle", this.dots);
       el.setAttribute("class", `home ${d.city}`); el.dataset.id = d.id;
       const h = (d.id * 0.61803398875) % 1;
-      const cur = { x: innerWidth / 2, y: innerHeight / 2, r: 0.01, o: 0, ring: 0 };
+      const cur = { x: innerWidth / 2, y: innerHeight / 2, r: 0.01, o: 0, ring: 0, hollow: 0 };
       return { d, el, cur, from: { ...cur }, to: {}, live: false, dirty: true, phase: h * 6.283, pace: 0.7 + ((d.id * 7) % 10) / 14, px: 0, py: 0, still: false };
     });
     this.frame = this.frame.bind(this);
   }
   wake() { if (!this.raf) this.raf = requestAnimationFrame(this.frame); }
 
-  // place(d, i) returns { x, y, r, o, ring, delay }. Missing values keep their last target.
+  // place(d, i) returns { x, y, r, o, ring, delay, hold, outside }. outside dashes the ring. hollow empties the circle to a dashed outline in its city color. Missing values keep their last target.
   arrange(place, { dur = 800, stagger = 0 } = {}) {
     const now = performance.now(), still = this.reduced, top = [];
     for (const m of this.marks) {
-      const { delay = 0, hold = false, ...to } = place(m.d, m.d.id);
-      to.ring ??= 0; m.still = hold;
+      const { delay = 0, hold = false, outside = false, ...to } = place(m.d, m.d.id);
+      to.ring ??= 0; to.hollow ??= 0; m.el.classList.toggle("hollow", to.hollow > 0); m.still = hold; m.el.classList.toggle("outside", outside);
       aim(m, to, still ? 0 : dur, still ? 0 : delay + stagger * ((m.d.id * 0.618) % 1), now);
       if (to.ring > 0) top.push(m);
     }
@@ -75,8 +85,11 @@ export class Stage {
       }
       const back = n.gone; n.gone = false;
       n.el.setAttribute("class", g.cls ?? "");
+      if (g.top) this.front.appendChild(n.el);
+      if (g.type === "path") n.el.setAttribute("d", g.d);
+      if (g.type === "use") n.el.setAttribute("href", g.href);
       if (g.type === "text") {
-        if (n.el.textContent !== g.text) n.el.textContent = g.text;
+        if (n.el.textContent !== String(g.text)) write(n.el, String(g.text));
         n.el.setAttribute("text-anchor", g.anchor ?? "start");
         n.rot = g.rot ?? 0;
       }
@@ -138,10 +151,11 @@ export class Stage {
       if (m.dirty) {
         el.setAttribute("r", Math.max(0, c.r).toFixed(2));
         // Fill and stroke opacity avoid a compositing group for each circle.
-        el.style.fillOpacity = el.style.strokeOpacity = c.o.toFixed(3);
-        const ring = c.ring > 0.02;
-        el.style.stroke = ring ? `rgba(192,90,55,${c.ring.toFixed(2)})` : "";
-        el.style.strokeWidth = ring ? 1 + Math.min(1.7, c.r * 0.3) * c.ring : "";
+        const ring = c.ring > 0.02, hollow = !ring && c.hollow > 0.02, dash = c.r * 0.7;
+        el.style.fillOpacity = (c.o * (1 - c.hollow)).toFixed(3); el.style.strokeOpacity = (ring ? c.ring * Math.min(1, c.o * 3) : hollow ? c.o * c.hollow : c.o).toFixed(3);
+        el.style.stroke = ring ? "var(--highlight)" : hollow ? `var(--${m.d.city})` : "";
+        el.style.strokeDasharray = hollow ? `${(dash * 0.95).toFixed(2)} ${(dash * 0.62).toFixed(2)}` : "";
+        el.style.strokeWidth = ring ? 1 + Math.min(1.7, c.r * 0.3) * c.ring : hollow ? 1.4 : "";
       }
       m.dirty = false;
     }
@@ -195,8 +209,8 @@ export function houseShape(svg) {
     door.style.opacity = Math.max(0, (k - 0.6) / 0.4);
   };
   return {
-    show(city, x, y, r0, r1, dur) {
-      cancelAnimationFrame(raf); g.style.display = ""; g.style.opacity = 1; body.setAttribute("class", city);
+    show(city, x, y, r0, r1, dur, outside = false) {
+      cancelAnimationFrame(raf); g.style.display = ""; g.classList.toggle("outside", outside); g.style.opacity = 1; body.setAttribute("class", city);
       const t0 = performance.now();
       const tick = (now) => { const t = dur ? Math.min(1, Math.max(0, now - t0) / dur) : 1; draw(x, y, r0, r1, ease(t)); if (t < 1) raf = requestAnimationFrame(tick); };
       tick(t0);

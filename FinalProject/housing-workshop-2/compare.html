@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Housing stories · Compare versions</title>
+<style>
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;color:#172a29;font:14px system-ui;background:white}
+header{display:flex;align-items:center;justify-content:space-between;padding:7px 3vw;border-bottom:1px solid #dde5e2}
+a{color:inherit;text-decoration:none;font:19px Georgia,serif}
+nav{background:#edf2f0;padding:3px;border-radius:20px;display:flex}
+button{font:600 13px system-ui;padding:7px 14px;border:0;border-radius:18px;background:transparent;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#174883;color:white}
+iframe{border:none;flex:1;width:100%;min-height:0}
+@media(max-width:480px){a{font-size:15px}button{padding:6px 9px;font-size:12px}}
+</style>
+<header><a href="compare.html">Stories</a>
+<nav aria-label="Story version"><button data-version="ai">AI made</button><button data-version="revision">Human revision</button></nav></header>
+<iframe title="Housing story"></iframe>
+<script>
+const frame = document.querySelector('iframe');
+const buttons = document.querySelectorAll('button');
+const params = new URLSearchParams(location.search);
+const pages = ['index.html','buyer.html','news.html'];
+function show(version, page, hash) {
+  if (!pages.includes(page)) page = 'index.html';
+  const base = version === 'ai' ? 'ai-made/' : './';
+  buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.version === version));
+  document.querySelector('header a').href = '?version=' + version;
+  history.replaceState(null, '', '?version=' + version + '&page=' + page + hash);
+  frame.contentWindow.location.replace(new URL(base + page + hash, location.href).href);
+}
+buttons.forEach(b => b.onclick = () => {
+  if (b.getAttribute('aria-pressed') === 'true') return;
+  const current = frame.contentWindow.location;
+  show(b.dataset.version, current.pathname.split('/').pop(), current.hash);
+});
+show(params.get('version') === 'ai' ? 'ai' : 'revision', params.get('page'), location.hash);
+</script>
+</html>

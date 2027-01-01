@@ -1,6 +1,6 @@
 // The shell both routes share: stage, copy panels, chart heading, progress rail, tooltip,
 // optional visits and keyboard access. A scene describes itself; the shell moves between them.
-import { FACTS, loadHomes, CITY, usd, area, bedText, bathText, num } from "./data.js";
+import { FACTS, CITY_NAMES, cityOf, loadHomes, CITY, usd, area, bedText, bathText, num } from "./data.js";
 import { Stage, houseShape } from "./stage.js";
 import { Layouts } from "./layouts.js";
 
@@ -12,7 +12,29 @@ const el = (html) => { const t = document.createElement("template"); t.innerHTML
 
 export const cityTag = (c) => `<b class="${c}">${CITY[c]}</b>`;
 export const question = (id, text) => `<button type="button" class="ask" data-visit="${id}">${text}</button>`;
-export const describe = (d) => `${CITY[d.city]}, ${usd(d.price)}, ${bedText(d.beds)}, ${bathText(d.baths)}, ${area(d.area)}, built ${d.year}, ${usd(d.ppsf)} per square foot, elevation ${d.elev} meters`;
+export const icon = (name) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+export const describe = (d) => `${CITY[d.city]}, ${usd(d.price)}, ${bedText(d.beds)}, ${bathText(d.baths)}, ${area(d.area)}, built ${d.year}, ${usd(d.ppsf)} per square foot`;
+
+// Colors every city name in the copy, including text that changes later. Names that already carry a
+// city class, chart labels and form options are left alone.
+const PLAIN = "svg,script,style,noscript,option,textarea,.live,.ny,.sf";
+function tint(root) {
+  if ((root.nodeType === 3 ? root.parentElement : root)?.closest?.(PLAIN) !== null) return;
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), found = [];
+  for (let n = root.nodeType === 3 ? root : walk.nextNode(); n; n = walk.nextNode()) if (n.data.search(CITY_NAMES) >= 0 && !n.parentElement.closest(PLAIN)) found.push(n);
+  for (const n of found) {
+    const out = document.createDocumentFragment(); let from = 0;
+    for (const m of n.data.matchAll(CITY_NAMES)) {
+      const b = document.createElement("b"); b.className = `city ${cityOf(m[0])}`; b.textContent = m[0];
+      out.append(n.data.slice(from, m.index), b); from = m.index + m[0].length;
+    }
+    out.append(n.data.slice(from)); n.replaceWith(out);
+  }
+}
+function tintAll() {
+  new MutationObserver((list) => { for (const m of list) { if (m.type === "characterData") { if (m.target.isConnected) tint(m.target); } else for (const n of m.addedNodes) if (n.isConnected) tint(n); } })
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+}
 
 // Beats: the pause before each paragraph, control or action appears.
 const BEATS = [230, 520, 800, 1080, 1330, 1550, 1750, 1900];
@@ -24,7 +46,7 @@ export function pace(root, beats = BEATS) {
 export class App {
   constructor({ route, label, count }) {
     this.label = label; this.count = count; this.timers = new Set(); this.visits = {}; this.visit = null; this.pinned = null; this.hover = null;
-    document.body.dataset.route = route;
+    document.body.dataset.route = route; this.route = route; tintAll();
     document.body.prepend(...$$(":scope > *", el(`<div>
       <div class="backdrop"></div>
       <svg class="stage" tabindex="0" role="group" aria-label="Homes in this scene. Use the arrow keys to move between homes."></svg>
@@ -36,17 +58,19 @@ export class App {
         <span class="where"></span>
         <span class="track" role="progressbar" aria-label="Story progress" aria-valuemin="0" aria-valuemax="100"><i></i></span>
         <span class="count"></span>
-        <button type="button" class="quiet more" aria-haspopup="true" aria-expanded="false">More questions</button>
         <button type="button" class="quiet next"><span>Next</span> →</button>
       </nav>
-      <div class="menu" hidden></div>
       <dialog class="note"></dialog>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-beds" viewBox="0 0 24 24"><path d="M3 5v14M3 15.5h18M21 19v-6a3 3 0 0 0-3-3h-7v5.5"/><circle cx="7" cy="11.2" r="1.9"/></symbol>
+        <symbol id="i-baths" viewBox="0 0 24 24"><path d="M2.5 12h19M4 12v2.5A4.5 4.5 0 0 0 8.5 19h7a4.5 4.5 0 0 0 4.5-4.5V12M7 19l-1 2M17 19l1 2M6 12V5.8a2.3 2.3 0 0 1 4.5-.7M8.5 6.8l3.7-1.3"/></symbol>
+      </svg>
     </div>`)));
-    this.svg = $(".stage"); this.heads = $(".heads"); this.footEl = $(".foot"); this.panels = $(".panels"); this.tip = $(".tip"); this.live = $(".live"); this.menu = $(".menu"); this.note = $(".note");
+    this.svg = $(".stage"); this.heads = $(".heads"); this.footEl = $(".foot"); this.panels = $(".panels"); this.tip = $(".tip"); this.live = $(".live"); this.note = $(".note");
   }
   async start() {
     this.homes = await loadHomes();
-    this.L = new Layouts(this.homes);
+    this.L = new Layouts(this.homes, this.route === "buyer");
     this.stage = new Stage(this.svg, this.homes);
     this.house = houseShape(this.svg);
     this.stage.setReduced(motion.matches);
@@ -115,8 +139,11 @@ export class App {
     const panel = el(`<section class="panel ${scene.kind} ${scene.cls ?? ""}"><div class="inner">${scene.html(this)}</div></section>`);
     pace($(".inner", panel), scene.beats);
     this.panels.append(panel); this.panel = panel;
+    // A block arrives once. Without this, moving focus out of it would replay its entrance.
+    const arrived = (e) => { const n = e.type === "focusin" ? !e.target.matches("h1") && e.target.closest(".beat") : e.target; if (n) n.classList.remove("beat"); };
+    panel.addEventListener("animationend", arrived); panel.addEventListener("focusin", arrived);
     scene.mount?.(this, panel);
-    if (focus) { const h = $("h1", panel); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+    if (focus) { const h = $("h1", panel); if (h) { h.tabIndex = -1; if (!scene.hush) h.classList.remove("beat"); h.focus({ preventScroll: true }); } }
     return panel;
   }
   progress(i, name) {
@@ -127,10 +154,9 @@ export class App {
 
   // Optional visits. The route keeps its own place; closing a visit restores it.
   openVisit(id, args = {}) {
-    if (id === "o6" || id === "methods") return this.openNote(id);
+    if (id === "methods") return this.openNote();
     const make = this.visits[id]; if (!make) return;
     const from = this.visit ? this.visit.from : this.suspend();
-    this.closeMenu();
     const scene = make(this, args);
     const before = this.visit?.from ? this.visit.opener : document.activeElement;
     this.visit = { id, from, opener: before };
@@ -148,32 +174,25 @@ export class App {
     this.restore(from, opener);
     this.onvisit?.(false);
   }
-  openNote(id) {
-    this.closeMenu();
-    this.note.innerHTML = id === "methods" ? `<h2>How we compared the homes</h2>
+  openNote() {
+    this.note.innerHTML = `<h2>How we compared the homes</h2>
       <p><strong>The sample.</strong> ${FACTS.ny} New York homes and ${FACTS.sf} San Francisco homes, one circle each. This is example data, adapted from <a href="https://github.com/jadeyee/r2d3-part-1-data">the data R2D3 published</a> with its visual introduction to machine learning under a <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0 license</a>. R2D3 collected it for learning and asks readers not to draw conclusions about either housing market.</p><p><strong>What we changed.</strong> The original file has 492 rows. We took out 69 that repeat another home: exact copies, and rows with the same city, price and size where only one other detail differed. We also replaced 32 filler elevations in New York, corrected three room counts, and raised the prices of 29 San Francisco homes by 8 percent. Then we added 69 made-up homes, 46 in New York and 23 in San Francisco, so each city has as many homes as the original file.</p>
       <p><strong>Average and median.</strong> The average adds every price and divides by the number of homes, so a few very expensive homes pull it up. The median is the price in the middle. We use the median for a typical price.</p>
       <p><strong>Boundaries.</strong> A range includes its lower limit and stops just before its upper limit. A home with exactly 1,500 sq ft falls in 1,500–1,999. Price, size and price per square foot are drawn on scales where equal distances mean equal multiples.</p>
-      <p><strong>What is missing.</strong> The file has no addresses, listing dates, property types, fees, renovation records or selection criteria. These comparisons cannot speak for either city as a whole or show what causes a price.</p><button type="button" class="go">Back to story</button>` : `<h2>Which homes are missing?</h2><p class="lede">If this sample has no matches, does that mean the city has none?</p>
-      <p>No. The file holds ${FACTS.ny} New York homes and ${FACTS.sf} San Francisco homes. It does not say when they were listed, whether they are still for sale, or how well they cover each city.</p>
-      <p>A count of zero describes the rows that passed the filters. A city median describes the homes included here.</p><button type="button" class="go">Back to story</button>`;
+      <p><strong>What is missing.</strong> The file has no addresses, listing dates, property types, fees, renovation records or selection criteria. These comparisons cannot speak for either city as a whole or show what causes a price.</p><button type="button" class="go">Back to story</button>`;
     $("button", this.note).onclick = () => this.note.close();
     this.note.showModal();
   }
-  openMenu() {
-    const items = this.questions?.(this) ?? [], b = $(".more");
-    this.menu.innerHTML = `<p>These are optional. The story makes sense without them.</p>` + items.map(([id, text]) => `<button type="button" data-visit="${id}">${text}</button>`).join("");
-    this.menu.hidden = false; b.setAttribute("aria-expanded", "true"); $("button", this.menu)?.focus();
-  }
-  closeMenu(focus) { if (this.menu.hidden) return; this.menu.hidden = true; const b = $(".more"); b.setAttribute("aria-expanded", "false"); if (focus) b.focus(); }
 
   // Inspecting homes: hover, tap, or arrow keys on the stage.
   can(d) { const t = this.scene?.inspect; return t === true ? true : !!t?.(d, this); }
   showTip(d, pinned = false) {
     this.hover = d;
     if (!d) { this.tip.hidden = true; return; }
+    // Some scenes print the selected home, or every home, in the copy instead of the tooltip.
+    const told = this.scene.details; if (told === "all" || (told && d === this.pinned)) { this.tip.hidden = true; if (pinned) this.live.textContent = describe(d); return; }
     const extra = this.scene.tipExtra?.(d, this) ?? "";
-    this.tip.innerHTML = `<b class="${d.city}">${CITY[d.city]}</b><strong>${usd(d.price)}</strong><span>${bedText(d.beds)}, ${bathText(d.baths)}, ${area(d.area)}</span><span>Built ${d.year}. ${usd(d.ppsf)} per sq ft. Elevation ${num(d.elev)} m.</span>${extra}`;
+    this.tip.innerHTML = `<b class="${d.city}">${CITY[d.city]}</b><strong>${usd(d.price)}</strong><span>Built ${d.year}</span><span>${bedText(d.beds)}, ${bathText(d.baths)}</span><span>${area(d.area)}, ${usd(d.ppsf)} per sq ft</span>${extra}`;
     this.tip.hidden = false; this.tip.classList.toggle("pinned", pinned && !!extra);
     this.syncTip();
     if (pinned) this.live.textContent = describe(d);
@@ -181,12 +200,15 @@ export class App {
   syncTip() {
     if (!this.hover || this.tip.hidden) return;
     const p = this.stage.at(this.hover.id), b = this.tip.getBoundingClientRect();
-    let x = p.x + 14, y = p.y - b.height - 12;
-    if (x + b.width > this.w - 8) x = p.x - b.width - 14;
-    if (y < 6) y = p.y + 14;
-    this.tip.style.transform = `translate(${Math.max(6, x)}px,${Math.min(y, this.h - b.height - 6)}px)`;
+    // Try each corner. Take the first that stays on screen and leaves the selected home in view.
+    const gap = p.r + 10, right = p.x + gap, left = p.x - b.width - gap, up = p.y - b.height - gap, down = p.y + gap, s = this.pinned && this.pinned !== this.hover ? this.stage.at(this.pinned.id) : null;
+    const spots = [[right, up], [left, up], [right, down], [left, down]], on = spots.filter(([x, y]) => x >= 6 && x + b.width <= this.w - 6 && y >= 6 && y + b.height <= this.h - 6);
+    const [x, y] = on.find(([x, y]) => !s || s.x < x - s.r - 8 || s.x > x + b.width + s.r + 8 || s.y < y - s.r - 8 || s.y > y + b.height + s.r + 8) ?? on[0] ?? [right, up];
+    this.tip.style.transform = `translate(${Math.max(6, Math.min(x, this.w - b.width - 6))}px,${Math.max(6, Math.min(y, this.h - b.height - 6))}px)`;
   }
-  // The red ring is a guide that follows one home. The city fill stays under it.
+  // The home under a point. A scene that draws a home more than once answers for itself.
+  find(x, y, reach) { return this.scene.hit ? this.scene.hit(this, x, y, reach) : this.stage.nearest(x, y, reach, (h) => this.can(h)); }
+  // The highlight ring is a guide that follows one home. The city fill stays under it.
   ring(d) {
     const m = d && this.stage.marks[d.id];
     if (this.ringed && this.ringed !== m) { this.ringed.el.classList.remove("ringed"); }
@@ -196,7 +218,7 @@ export class App {
   pin(d) { this.pinned = d; this.ring(d); }
 
   listen() {
-    const blocked = (t) => t.closest?.("button,input,a,label,select,.card,.menu,.rail,dialog,summary,.tip,table");
+    const blocked = (t) => t.closest?.("button,input,a,label,select,.card,.rail,dialog,summary,.tip,table");
     const inFrame = (x, y) => { const F = this.L.F; return x > F.x - 12 && x < F.x + F.w + 12 && y > F.y - 12 && y < F.y + F.h + 12; };
     addEventListener("pointermove", (e) => {
       this.stage.pointer = e.pointerType === "touch" ? null : { x: e.clientX, y: e.clientY };
@@ -204,7 +226,7 @@ export class App {
       if (this.brushing) return this.brushMove(e);
       if (e.pointerType === "touch" || !this.scene?.inspect) return;
       if (blocked(e.target) || this.tip.classList.contains("pinned") && !this.tip.hidden && this.pinned) return;
-      const d = this.stage.nearest(e.clientX, e.clientY, 16, (h) => this.can(h));
+      const d = this.find(e.clientX, e.clientY, 16);
       const active = this.scene.kind !== "chart" || inFrame(e.clientX, e.clientY);
       document.body.style.cursor = active && d ? "pointer" : active && this.scene.brush ? "crosshair" : "";
       if ((active ? d : null) === this.hover) return this.syncTip();
@@ -212,7 +234,6 @@ export class App {
     });
     document.addEventListener("pointerleave", () => { this.stage.pointer = null; });
     addEventListener("pointerdown", (e) => {
-      if (!this.menu.hidden && !e.target.closest(".menu,.more")) this.closeMenu();
       const s = this.scene;
       if (!s?.brush || e.pointerType === "touch" || e.button || blocked(e.target) || !inFrame(e.clientX, e.clientY)) return;
       e.preventDefault(); this.brushing = { x: e.clientX, y: e.clientY, moved: false }; s.brush.start?.(this, e.clientX, e.clientY);
@@ -225,21 +246,19 @@ export class App {
       if (this.brushed) { this.brushed = false; return; }
       if (!this.scene?.inspect || blocked(e.target)) return;
       if (this.scene.kind === "chart" && !inFrame(e.clientX, e.clientY)) return;
-      const d = this.stage.nearest(e.clientX, e.clientY, 24, (h) => this.can(h));
+      const d = this.find(e.clientX, e.clientY, this.scene.details && e.pointerType !== "touch" ? 14 : 24);
       this.pin(d); this.showTip(d, true); this.scene.pick?.(d, this);
     });
-    $(".more").onclick = () => (this.menu.hidden ? this.openMenu() : this.closeMenu(true));
     addEventListener("keydown", (e) => {
       if (this.note.open) return;
       if (e.key === "Escape") {
-        if (!this.menu.hidden) return this.closeMenu(true);
-        if (this.pinned || this.hover) { this.pin(null); return this.showTip(null); }
+        if (this.pinned || this.hover) { this.pin(null); this.showTip(null); if (this.scene.details) this.scene.pick?.(null, this); return; }
         if (this.visit) return this.closeVisit();
       }
       if (document.activeElement === this.svg && this.scene?.inspect && /^(Arrow|Enter$)/.test(e.key)) {
         e.preventDefault(); return this.walk(e.key);
       }
-      if (e.target.closest?.("input,select,textarea,.menu,dialog") || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target.closest?.("input,select,textarea,dialog") || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "ArrowRight") this.go?.(1); else if (e.key === "ArrowLeft") this.go?.(-1);
     });
     this.svg.addEventListener("blur", () => { if (!this.pinned) this.showTip(null); });
@@ -253,7 +272,7 @@ export class App {
     list.sort((a, b) => v(a) - v(b));
     const i = this.pinned ? list.findIndex((m) => m.d === this.pinned) : way > 0 ? -1 : 0;
     const d = list[(i + way + list.length) % list.length].d;
-    this.pin(d); this.showTip(d, true);
+    this.pin(d); this.showTip(d, true); if (this.scene.details) this.scene.pick?.(d, this);
   }
   brushMove(e) {
     const b = this.brushing;
@@ -284,7 +303,7 @@ export function onSlide(root, name, list, show, fn) {
   const input = $("input", box), out = $("output", box);
   const set = (v) => { out.textContent = show(v); input.setAttribute("aria-valuetext", show(v)); input.style.setProperty("--p", `${(input.value / input.max) * 100}%`); };
   input.addEventListener("input", () => { const v = list[+input.value]; set(v); fn(v); });
-  set(list[+input.value]);
+  input.style.setProperty("--p", `${(input.value / input.max) * 100}%`); // The label keeps the exact value, even between steps.
   return (v) => { input.value = near(list, v); set(v); };
 }
 export const budgetBox = (value) => `<div class="budget"><label>Budget <span class="money"><i>$</i><input type="text" inputmode="numeric" data-budget value="${num(value)}" aria-label="Budget in dollars" autocomplete="off"></span></label><input type="range" data-budget-range min="0" max="${BUDGETS.length - 1}" value="${near(BUDGETS, value)}" aria-label="Budget"></div>`;
@@ -299,7 +318,7 @@ export function onBudget(root, fn) {
   text.addEventListener("keydown", (e) => { if (e.key === "Enter") text.blur(); });
   paint(kept);
 }
-export const stepper = (name, label, value, max) => `<div class="stepper" data-step="${name}" role="group" aria-label="${label}"><span>${label}</span><button type="button" data-by="-1" aria-label="Fewer ${label.toLowerCase()}">−</button><output aria-live="polite">${value ? value + "+" : "Any"}</output><button type="button" data-by="1" data-max="${max}" aria-label="More ${label.toLowerCase()}">+</button></div>`;
+export const stepper = (name, label, value, max) => `<div class="stepper" data-step="${name}" role="group" aria-label="${label}"><span>${icon(name)}${label}</span><button type="button" data-by="-1" aria-label="Fewer ${label.toLowerCase()}">−</button><output aria-live="polite">${value ? value + "+" : "Any"}</output><button type="button" data-by="1" data-max="${max}" aria-label="More ${label.toLowerCase()}">+</button></div>`;
 export function onStep(root, name, get, fn) {
   const box = $(`[data-step="${name}"]`, root); if (!box) return () => {};
   const [less, more] = $$("button", box), out = $("output", box), max = +more.dataset.max;

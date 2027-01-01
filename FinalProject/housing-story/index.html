@@ -10,7 +10,7 @@ import { FACTS } from "./js/data.js";
 const app = new App({ route: "home", label: "", count: 1 });
 await app.start();
 const scene = { kind: "center", drift: 1, repel: true, beats: LONG,
-  html: () => `<h1>Two Cities, Two Housing Stories</h1><p>One sample of ${FACTS.all} homes in New York and San Francisco. Choose how you want to look at it.</p><div class="doors"><a href="buyer.html"><h2>A Place to Call Home</h2><p>Set a budget, weigh what you need, and choose a home.</p><span>Start searching</span></a><a href="news.html"><h2>Smaller Homes, Bigger Price Tags</h2><p>Follow a reporter who asks why the prices look so different.</p><span>Read the story</span></a></div>`,
+  html: () => `<h1>Two Cities, Two Housing Stories</h1><p>One sample of ${FACTS.all} homes in New York and San Francisco. Choose how you want to look at it.</p><div class="doors"><a href="buyer.html"><h2>A Place to Call Home</h2><p>Set a budget, weigh what you need, and see which homes fit.</p><span>Start searching</span></a><a href="news.html"><h2>Smaller Homes, Bigger Price Tags</h2><p>Follow a reporter who asks why the prices look so different.</p><span>Read the story</span></a></div>`,
   draw(a, { first, dur }) { const f = a.L.field(); a.stage.arrange((d) => ({ ...f.pts[d.id], r: f.r, o: a.L.narrow ? 0.2 : 0.85 }), { dur: first ? 1000 : dur, stagger: first ? 200 : 0 }); a.stage.guides([]); } };
 app.swap(scene, { focus: false }); app.play(scene);
 </script></body></html>
