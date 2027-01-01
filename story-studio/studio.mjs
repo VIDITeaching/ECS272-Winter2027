@@ -26,7 +26,7 @@ const { report } = await import("./lib/report.mjs");
 const { inspect, stories } = await import("./lib/skeleton.mjs");
 const { newStory } = await import("./lib/starter.mjs");
 const { arrange, aside, give, leave, move, oneAudience, unplaced } = await import("./lib/openings.mjs");
-const { library, reactBundle, reactPage, servedPage, scan } = await import("./lib/pieces.mjs");
+const { library, reactBundle, reactPage, servedPage, intoHead, scan } = await import("./lib/pieces.mjs");
 const { agentStatus, envNotes, plain } = await import("./lib/agent.mjs");
 const reading = await import("./lib/read.mjs");
 const saved = await import("./lib/saved.mjs");
@@ -61,7 +61,7 @@ const port = portAsked();
 const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript" };
 // What a piece's page may load from the project: the page itself, its own files and what
 // they import, and the data, fonts, pictures, sound and video a piece may keep beside it.
-// A file of any other kind is not served. REFERENCE.md lists these for the student.
+// A file of any other kind is not served.
 const source = {
   ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".map": "application/json",
   // data
@@ -216,6 +216,24 @@ async function toTrash(dir) {
 // On Windows, 3 is a folder on a drive with no Recycle Bin.
 const noBin = (e) => process.platform === "win32" && e?.code === 3;
 const whyNot = (e) => (e?.code === "EXDEV" ? `, because the ${BIN} is on another disk` : ["EACCES", "EPERM"].includes(e?.code) ? ", because the computer did not allow it" : noBin(e) ? `, because the drive it is on has no ${BIN}` : "");
+
+// The route that has both pieces, for a link that is pressed on the studio's own page, where a piece is shown without its route.
+function routeWith(name, ...pages) {
+  const dir = folder(name), insp = dir ? inspect(dir) : {}, at = pages.map((p) => decodeURIComponent(p).split("/").slice(3).join("/"));
+  const ids = at.map((p) => Object.keys(insp.urls ?? {}).find((id) => insp.urls[id] === p));
+  return String(insp.routes?.find((r) => ids.every((id) => r.pieces.map(String).includes(id)))?.id ?? "");
+}
+
+// A piece that Preview opens is its own page, with arrows to the pieces before and after it when it is opened on a route.
+// `v` is the piece as it is shown, so that its page can tell when the piece has changed.
+function steps(name, dir, route, file) {
+  // While the file of the story cannot be read there are no arrows, and the page still waits for it to be mended.
+  const insp = inspect(dir), urls = insp.urls ?? {}, here = Object.keys(urls).find((id) => path.join(dir, urls[id]) === file);
+  const on = insp.routes?.find((r) => String(r.id) === route)?.pieces.map(String).filter((id) => urls[id]) ?? [], ids = on.includes(here) ? [...new Set(on)] : here ? [here] : [];
+  const pieces = ids.map((id) => ({ name: String(insp.skeleton.pieces.find((p) => String(p.id) === id)?.name ?? id), url: `/stories/${[name, ...urls[id].split("/")].map(encodeURIComponent).join("/")}?preview=${encodeURIComponent(route)}` }));
+  const about = JSON.stringify({ v: insp.versions?.[here] ?? 0, pieces, at: ids.indexOf(here) }).replace(/</g, "\\u003c");
+  return `<style>@view-transition { navigation: auto; }</style><script type="application/json" id="story-steps">${about}</script><script defer src="/steps.js"></script>`;
+}
 
 // The studio answers its own page only. A request that names another host, or a change
 // sent from another site's page, is refused.
@@ -377,6 +395,14 @@ async function answer(req, res) {
       // A file's kind is read from its ending, in small or capital letters.
       const file = path.join(root, ...parts), kind = path.extname(file).toLowerCase(), type = source[kind];
       const open = parts.every((p) => p && !p.startsWith(".") && !p.includes("\\") && p.toLowerCase() !== "node_modules");
+      // From one piece to another by a link or a button of the piece's own: that one opens in Preview, on the same route.
+      const from = URL.canParse(req.headers.referer ?? "") ? new URL(req.headers.referer) : null, react = [".jsx", ".tsx"].includes(kind);
+      if (open && from?.pathname.startsWith(`/stories/${url.pathname.split("/")[2]}/`) && !url.searchParams.has("preview") && req.headers["sec-fetch-dest"] === "document" && (react || kind === ".html")) {
+        url.searchParams.set("preview", from.searchParams.get("preview") ?? routeWith(parts[0], from.pathname, `${url.pathname}${react ? ".piece.html" : ""}`));
+        res.writeHead(302, { location: `${url.pathname}${react ? ".piece.html" : ""}${url.search}` });
+        return res.end();
+      }
+      const route = url.searchParams.get("preview"), withSteps = (html) => (route !== null && parts[0] && folder(parts[0]) ? intoHead(html, steps(parts[0], path.join(root, parts[0]), route, file)) : html);
       const send = (as, text) => { res.writeHead(200, { "content-type": as, "cache-control": "no-store" }); return res.end(text); };
       // A React piece has no page of its own. The studio makes one, and builds the component for it.
       const made = /^(.+\.(?:jsx|tsx))\.piece\.(html|js|css)$/i.exec(path.basename(file)), component = made && path.join(path.dirname(file), made[1]);
@@ -384,13 +410,13 @@ async function answer(req, res) {
       const adapted = url.searchParams.get("adapted");
       if (open && made && fs.existsSync(component)) {
         const copy = reading.copyOf(adapted, component), part = made[2].toLowerCase();
-        if (part === "html") return send("text/html", reactPage(made[1], url.searchParams.get("v") ?? Date.now(), copy ? adapted : ""));
+        if (part === "html") return send("text/html", withSteps(reactPage(made[1], url.searchParams.get("v") ?? Date.now(), copy ? adapted : "")));
         const out = await reactBundle(component, copy);
         return send(part === "css" ? "text/css" : "text/javascript", part === "css" ? out.css : out.js);
       }
       if (!open || !type || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); return res.end("Not found"); }
       // A page can import the studio's libraries by name.
-      if (kind === ".html") return send(type, servedPage(reading.copyOf(adapted, file)?.text ?? fs.readFileSync(file, "utf8")));
+      if (kind === ".html") return send(type, withSteps(servedPage(reading.copyOf(adapted, file)?.text ?? fs.readFileSync(file, "utf8"))));
       return send(type, fs.readFileSync(file));
     }
 

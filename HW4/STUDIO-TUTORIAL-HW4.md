@@ -33,6 +33,8 @@ Both pieces stay in view as you scroll down. Drag the line under them to make th
 
 If a piece is on the wrong route, choose the **…** button above it to move it.
 
+To add a button of your own or an animated transition between the two pieces, see [From one piece to the next](../story-studio/REFERENCE.md#2-from-one-piece-to-the-next).
+
 ## 4. Document the design and the interaction (Step 3)
 
 The rest of HW4 shows on the page once a new piece has its file. For each new piece:
@@ -47,8 +49,9 @@ The rest of HW4 shows on the page once a new piece has its file. For each new pi
 
 ## 5. Test each state (Step 4)
 
-1. Choose **Preview** and use the controls of the new piece there.
+1. Choose **Route A**, then **Preview**. Your HW3 piece opens in a new tab. Select the arrow at the right to go on to the new piece, and use its controls there.
 2. Under **States tested** (Figure 2 ②), choose **Add a state test** for each state and write what you found, at least three for each new piece.
+3. Choose **Route B** and do the same.
 
 ## 6. Critiques and the reader test (Step 5)
 

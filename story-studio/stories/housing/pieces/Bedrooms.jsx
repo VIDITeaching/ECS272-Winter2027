@@ -8,6 +8,13 @@
 import * as d3 from "d3";
 import csv from "./housing.csv";
 
+// The page is laid out for a window of 1200 by 750, and grows or shrinks with the window it is in. When the reader zooms
+// in or out, which changes devicePixelRatio, it is left alone, so that the zoom works.
+const fill = () => { document.body.style.zoom = Math.min(innerWidth / 1200, innerHeight / 750); };
+let ratio = devicePixelRatio;
+fill();
+addEventListener("resize", () => { if (devicePixelRatio === ratio) fill(); ratio = devicePixelRatio; });
+
 const BUDGET = 1000000, NEED = 3; // the most the family can pay, and the fewest bedrooms it needs
 const FLOORS = ["Studio", "1 bedroom", "2 bedrooms", "3 bedrooms", "4+ bedrooms"]; // from the ground up
 
@@ -85,6 +92,7 @@ export default function Bedrooms() {
         <p>Say your family needs three or more bedrooms and can pay up to $1,000,000. The first thing to know is which city has a home that fits.</p>
         <p>Each window is one listing at that price or less, on the floor for its number of bedrooms. The top two floors have enough bedrooms.</p>
         <p>On those floors New York is empty: <b>{ny.fit}</b> of its <b>{ny.all}</b> listings fit. In San Francisco, <b>{sf.fit}</b> of <b>{sf.all}</b> do.</p>
+        <p>How much more would your family have to pay in New York?</p>
       </section>
       <section>
         <svg viewBox={`0 0 ${WIDTH} ${GROUND + 4}`} role="img" aria-label={`Listings at $1,000,000 or less as the windows of a building, with one floor for each number of bedrooms. On the floors for three and for four or more bedrooms, New York has ${ny.fit} and San Francisco has ${sf.fit}.`}>

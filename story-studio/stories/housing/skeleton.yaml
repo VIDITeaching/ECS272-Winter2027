@@ -11,8 +11,8 @@
 # Run these in the story-studio folder:
 #   Write it in the studio:  npm run studio
 #   Check it with:           npm run check -- housing
-# What each part means is in story-studio/INPUTS.md. The worked example for the final project
-# is stories/housing-final.
+# The (i) beside a box in the studio says what the box is for. The worked example for the final
+# project is stories/housing-final.
 
 story:
   id: housing

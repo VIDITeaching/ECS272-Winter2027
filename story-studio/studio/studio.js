@@ -14,7 +14,6 @@
 // A piece is a page of the student's own. The studio shows it in a frame and never
 // changes it. Under Test, the story is played as a reader would meet it, and the agent
 // acts on the rules: there it reads a piece's code and shows a changed copy of it.
-// The model behind the page is described in story-studio/INPUTS.md.
 
 const app = document.getElementById("app");
 // The smallest width of the two pieces of homework 4. Smaller than that they would be of no use, so they are gone instead.
@@ -106,9 +105,9 @@ async function load(changed = false) {
   try { last = localStorage.getItem("studio.story"); } catch { /* storage is off */ }
   if (!names.includes(name)) name = names.includes(last) ? last : names.find((n) => !EXAMPLES.includes(n)) ?? names[0];
   let data = name ? await fetch(`/api/story?name=${encodeURIComponent(name)}`).then((r) => r.json()).catch(() => ({ fatal: "The studio is not answering.", detail: "Start it again with: npm run studio" })) : null;
-  // A button that is being pressed stays until it is let go, so that the press counts. A card dragged on the map is left out.
+  // A button or a link that is being pressed stays until it is let go, so that the press counts. A card dragged on the map is left out.
   let k = 0;
-  for (; k < 40 && app.querySelector("button:active:not([draggable] *), summary:active, .orow:active"); k++) await new Promise((go) => setTimeout(go, 30));
+  for (; k < 40 && app.querySelector("button:active:not([draggable] *), a:active, summary:active, .orow:active"); k++) await new Promise((go) => setTimeout(go, 30));
   // What was read before the button was let go is read again.
   if (k % 40 || mark !== writes) return load(changed);
   // Another story was chosen while this one was being read, and is being read in its turn.
@@ -525,8 +524,8 @@ const pageUrl = (m, id) => `/stories/${encodeURIComponent(state.name)}/${String(
 function frame(m, id, scale, over) {
   const p = m.pieceById[id];
   if (!p) return `<div class="frame none" style="--s:${scale}"><span>This piece is no longer in the story.</span></div>`;
-  if (!p.page) return `<div class="frame none" style="--s:${scale}"><span>${p.partOf ? `Now a part of ${esc(p.partOf)}` : p.planned ? "No file yet" : "Its file is gone"}</span>${over ?? ""}</div>`;
-  return `<div class="frame" style="--s:${scale}" data-frame="${esc(pageUrl(m, id))}" data-piece="${esc(id)}">${over ?? `<button class="open" data-open="${esc(id)}" aria-label="Preview ${esc(p.name)}"></button>`}</div>`;
+  if (!p.page) return `<div class="frame none" style="--s:${scale}"><span>${p.partOf ? `Now a part of ${esc(p.partOf)}` : p.planned ? "No file yet" : "Its file is gone"}</span>${over}</div>`;
+  return `<div class="frame" style="--s:${scale}" data-frame="${esc(pageUrl(m, id))}" data-piece="${esc(id)}">${over}</div>`;
 }
 
 // Where a piece's file is, for a sentence that starts "Its file is". A planned piece has none yet, which is not the same as one that is gone.
@@ -684,11 +683,22 @@ function mountFrames() {
     el.dataset.key = key;
     coming.add(el);
     el.addEventListener("load", () => coming.delete(el), { once: true });
-    if (live) el.addEventListener("load", () => { try { el.contentWindow.addEventListener("focus", () => { fromPiece = true; keepClear(); }); } catch { /* a piece that has gone to another site */ } });
+    if (live) el.addEventListener("load", () => { try {
+      el.contentWindow.addEventListener("focus", () => { fromPiece = true; keepClear(); });
+      el.contentWindow.addEventListener("click", awayInTab, true);
+    } catch { /* a piece that has gone to another site */ } });
     slot.prepend(el);
   }
   shelf.replaceChildren();
   fitFrames();
+}
+
+// A link of a piece to another page opens in a new tab, or that page would take the place of the piece here. Another piece opens in Preview there (studio.mjs).
+function awayInTab(e) {
+  const a = e.target.closest?.("a[href]"), bare = (u) => u.href.split("#")[0];
+  if (!a || !URL.canParse(a.getAttribute("href"), a.baseURI)) return;
+  const to = new URL(a.getAttribute("href"), a.baseURI);
+  if (to.protocol.startsWith("http") && bare(to) !== bare(a.ownerDocument.location)) a.setAttribute("target", "_blank");
 }
 
 // The frames whose page is still loading. `framesIn` waits for those on the page, and no longer than `most` milliseconds.
@@ -728,10 +738,10 @@ async function turnPage() {
 }
 // While the page turns, pictures stand in for the tabs and a press goes through them. A press on the band is given to the button it was meant for, on the page that has turned.
 addEventListener("click", (e) => {
-  const band = turning && !e.target.closest?.(".modes :is(button, summary)") && app.querySelector(".modes")?.getBoundingClientRect();
+  const band = turning && !e.target.closest?.(".modes :is(button, summary, a)") && app.querySelector(".modes")?.getBoundingClientRect();
   if (!band || e.clientY < band.top || e.clientY > band.bottom) return;
   e.preventDefault(); e.stopPropagation(); hurry();
-  turning.then(() => document.elementFromPoint(e.clientX, e.clientY)?.closest(".modes :is(button, summary)")?.click());
+  turning.then(() => document.elementFromPoint(e.clientX, e.clientY)?.closest(".modes :is(button, summary, a)")?.click());
 }, true);
 function slideTab(was) {
   const nav = app.querySelector(".modes nav"), tabs = tabsNow(), on = tabs.find((t) => t.getAttribute("aria-selected") === "true");
@@ -743,61 +753,26 @@ function slideTab(was) {
   tabs.forEach((t, i) => t.animate([{ color: was.colors[i] }, { color: getComputedStyle(t).color }], TURN));
 }
 
-// A piece at full size, over the page: the whole piece at once, as in a slide show, with nothing to
-// scroll. It is drawn at its own size, and made smaller only when it is larger than the window.
-// A page that grows with its frame, as one of 100vh with a margin does, has no height of its own.
-// It is shown one screen high, and scrolls.
-const big = Object.assign(document.createElement("dialog"), { className: "big" });
-document.body.append(big);
-let bigSize = null;
-// The pieces with a page that can be gone through there, each under the name of its route, and the one it opens with. For homework 3 they are the
-// openings. For homework 4 they are the pieces of every route, and it opens with the new piece of the route that is open. For the final project they are those of the open route.
-function sheets(m) {
-  const { row, open } = m.stage === "hw3" ? {} : openIn(m), on = (r) => (r?.route ? r.route.name : "Not on a route"), pages = (ids) => ids.map((id) => m.pieceById[id]).filter((p) => p?.page);
+// Preview opens a piece as its own page, in a tab of its own, where it has the whole window. A piece on a route has arrows there to the
+// pieces before and after it (steps.js). For homework 3 it is the opening that is chosen, for homework 4 the first piece of the route
+// that is open, and for the final project the piece that is chosen, or the first piece of the route whose panel is open on the map.
+function previewUrl(m, id, on = m.stage === "hw3" ? null : m.laid.find((r) => r.ids.includes(String(id)))) {
+  const page = `/stories/${encodeURIComponent(state.name)}/${String(m.pieceById[id]?.url ?? "").split("/").map(encodeURIComponent).join("/")}`;
+  return `${page}?preview=${on ? encodeURIComponent(on.route.id) : ""}`;
+}
+function previewed(m) {
+  const page = (id) => (m.pieceById[id]?.page ? String(id) : null), any = (ids) => ids.map(page).find(Boolean);
+  if (m.stage === "hw3") return [page(state.piece) ?? any(m.openings.map((p) => p.id)), null];
   const at = m.stage === "final" && state.view === "map" && state.pop?.kind === "piece" ? m.laid.find((r) => String(r.route.id) === state.pop.lane && r.ids.includes(state.pop.id)) : null;
-  const groups = m.stage === "hw3" ? [{ pieces: pages(m.openings.map((p) => p.id)) }] : m.stage === "hw4" ? [...m.laid, ...(row && !row.route ? [row] : [])].map((r) => ({ name: on(r), pieces: pages(r.ids) })) : [{ name: on(at ?? row), pieces: pages((at ?? row)?.ids ?? []) }];
-  const all = groups.flatMap((g) => g.pieces), chosen = m.stage === "hw3" ? state.piece : at ? state.pop.id : m.stage === "hw4" && row?.route && row.ids.indexOf(String(open.id)) < 2 ? row.ids[1] ?? row.ids[0] : open?.id;
-  return { groups: groups.filter((g) => g.pieces.length), first: all.find((p) => p.id === chosen) ?? all.find((p) => row?.ids.includes(String(p.id))) ?? all[0] };
+  const lane = m.stage === "final" && state.view === "map" && state.pop?.kind === "route" ? m.laid.find((r) => String(r.route.id) === String(state.pop.id)) : null;
+  const { row, open } = openIn(m), on = at ?? lane ?? (row?.route ? row : null);
+  const id = (m.stage === "final" && !lane ? page(at ? state.pop.id : open?.id) : null) ?? any((on ?? row)?.ids ?? []) ?? any(m.pieces.map((p) => p.id));
+  return [id, on?.ids.includes(id) ? on : undefined];
 }
-const fullButton = (m) => (sheets(m).first ? `<button class="full" data-full aria-haspopup="dialog" aria-label="Preview" title="Preview">${ICON.full}<span>Preview</span></button>` : "");
-function openPiece(id) {
-  const m = model(), p = m.pieceById[id], its = sheets(m).groups;
-  if (!p?.page) return;
-  const groups = its.some((g) => g.pieces.includes(p)) ? its : [{ pieces: [p] }];
-  big.innerHTML = `<form method="dialog">${groups.flatMap((g) => g.pieces).length < 2 ? `<h2>${esc(p.name)}</h2>` : `<nav aria-label="Pieces">${groups.map((g) => `<span class="ofroute">${g.name ? `<span class="rn">${esc(g.name)}</span>` : ""}${g.pieces.map((q) => `<button type="button" data-sheet="${esc(q.id)}">${esc(q.name)}</button>`).join("")}</span>`).join("")}</nav>`}<button class="back">Close</button></form>
-    <div class="show"></div>`;
-  big.showModal();
-  showSheet(m, p);
-  big.querySelector('[aria-pressed="true"]')?.focus();
+function fullButton(m) {
+  const [id, on] = previewed(m);
+  return id ? `<a class="full" href="${esc(previewUrl(m, id, on))}" target="_blank" aria-label="Preview, in a new tab" title="Preview">${ICON.full}<span>Preview</span></a>` : "";
 }
-// One of them, in the window that is open.
-function showSheet(m, p) {
-  const room = big.querySelector(".show");
-  for (const b of big.querySelectorAll("[data-sheet]")) b.setAttribute("aria-pressed", b.dataset.sheet === String(p.id));
-  room.innerHTML = `<div class="sheet"><iframe src="${esc(pageUrl(m, p.id))}" title="The piece ${esc(p.name)}"></iframe></div>`;
-  const el = room.querySelector("iframe"), sheet = room.querySelector(".sheet");
-  let tall = 750, tries = 0;
-  // How tall the page is in a frame of one height.
-  const at = (h) => { el.style.height = `${h}px`; const doc = el.contentDocument; return Math.max(doc?.documentElement?.scrollHeight ?? 0, doc?.body?.scrollHeight ?? 0); };
-  const fit = () => {
-    if (!el.isConnected) return;
-    // Asked again whenever the page changes size, because a chart may be drawn late.
-    const needs = at(tall), more = needs - tall;
-    if (tries < 16 ? more > 0 && at(needs) - needs >= Math.max(8, more) : more >= 8) [tall, tries] = [750, 16]; else if (more > 0 && tries < 16) { tall = needs; tries++; }
-    const s = Math.min(1, room.clientWidth / 1200, room.clientHeight / tall);
-    el.style.height = `${tall}px`;
-    el.style.transform = `scale(${s})`;
-    Object.assign(sheet.style, { width: `${1200 * s}px`, height: `${tall * s}px` });
-  };
-  el.addEventListener("load", () => { fit(); const w = el.contentWindow, d = el.contentDocument;
-    if (d?.body && w.ResizeObserver) { const seen = new w.ResizeObserver(fit); seen.observe(d.documentElement); seen.observe(d.body); } });
-  bigSize = fit;
-  fit();
-}
-addEventListener("resize", () => bigSize?.());
-big.addEventListener("close", () => { bigSize = null; big.replaceChildren(); });
-big.addEventListener("click", (e) => { const id = e.target.closest("[data-sheet]")?.dataset.sheet, m = id && model();
-  if (id) { if (m.pieceById[id]?.page) showSheet(m, m.pieceById[id]); } else if (e.target === big || e.target.matches(".show")) big.close(); });
 
 // ---------------------------------------------------------------- the Pieces tab
 
@@ -879,7 +854,7 @@ const OBJ_TIP = about("One sentence that connects what you planned for the piece
 // Homeworks 3 and 4 ask for a short paragraph instead.
 const HW3_OBJ_TIP = "Explain why your encodings help your audience see the pattern they need to answer the opening question. In a short paragraph, describe what readers should compare or notice and how a specific feature of the chart makes that task easier.";
 // How a piece the reader can change works, and the states it was looked at in, in the student's own words.
-const INTERACT_TIP = about("For a piece the reader can change, as in homework 4. Say in your own words how the interaction works. A static piece from homework 3 does not have one.", [
+const INTERACT_TIP = about("For a piece the reader can change, as in homework 4. Say in your own words how the interaction works. A static piece does not have one.", [
   ["What to say", "What one thing the reader changes and the values it can take, and with which control or direct manipulation. Why that control suits the audience and the task, and why you chose it over a plausible alternative. Which views respond, what each one adds to the answer, why showing them together helps, and how the reader can tell they are linked. What stays the same across states, such as encodings, scales or reference values, so the reader can compare states, and how any changes affect comparison. What the piece shows when a selection is empty or at an extreme. How the title, the annotations and the concluding statement stay true as the state changes."],
   ONE_PARAGRAPH,
 ]);
@@ -2321,7 +2296,7 @@ app.addEventListener("input", (e) => {
 function valueOf(box) {
   const as = box.dataset.as;
   if (as === "lines") return box.value.split("\n").map(one).filter(Boolean);
-  // A yes or no is written in the file as true or false, which is how REFERENCE.md gives it.
+  // A yes or no is written in the file as true or false.
   if (as === "flag") return box.value === "yes";
   // One item of a list, such as an encoding. Anything written in the file that has no box here is kept.
   if (as === "map") return { ...obj(known(JSON.parse(box.dataset.path))), ...Object.fromEntries([...box.querySelectorAll("[data-key]")].map((el) => [el.dataset.key, el.value])) };
@@ -2532,8 +2507,6 @@ app.addEventListener("click", (e) => {
     return leave(() => { Object.assign(state, { pop: next, pick: null, bridge: null, asking: null, fresh: !!next, reveal: !!next }); render(); }); }
   if ((el = on("[data-bridge]"))) { state.bridge = state.bridge === el.dataset.bridge ? null : el.dataset.bridge; return render(); }
   if ((el = on("[data-adding]"))) { state.adding = el.dataset.adding || null; state.opened = !!state.adding; state.addError = null; return render(); }
-  if ((el = on("[data-open]"))) return openPiece(el.dataset.open);
-  if (on("[data-full]")) return openPiece(sheets(model()).first.id);
   if ((el = on("[data-view]"))) { Object.assign(state, { view: el.dataset.view, pick: null, deleting: null }); render(); if (state.view === "read") readStatus().then(() => render()); return scrollTo({ top: 0 }); }
   // Delete this story asks for the story's name first. Nothing is moved until Move to Trash is chosen.
   if ((el = on("[data-delstory]"))) {
@@ -2722,7 +2695,7 @@ addEventListener("keydown", (e) => {
 // Escape closes a panel that is open on the map, and the caret goes back to what opened it.
 // Anything else that Escape answers first, such as an info mark or a question, is left to do so.
 addEventListener("keydown", (e) => {
-  if (e.key !== "Escape" || !state.pop || state.view !== "map" || state.progress || state.pick || state.asking || state.adding || big.open || document.querySelector("details.info[open], details.menu[open]")) return;
+  if (e.key !== "Escape" || !state.pop || state.view !== "map" || state.progress || state.pick || state.asking || state.adding || document.querySelector("details.info[open], details.menu[open]")) return;
   const was = state.pop;
   leave(() => { Object.assign(state, { pop: null, pick: null, bridge: null, hold: null }); render(); popButton(was)?.focus({ preventScroll: true }); });
 });

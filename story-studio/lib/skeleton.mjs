@@ -1,4 +1,4 @@
-// Reads and checks a story skeleton, alongside the model in story-studio/INPUTS.md.
+// Reads and checks a story skeleton.
 // Used by the command line check (story-studio/check.mjs) and by the studio page.
 //
 // A story is pieces, the characteristics of its readers, routes, links, adaptation rules
@@ -154,7 +154,7 @@ function read(dir) {
     // For homeworks 3 and 4, that a piece has no file yet is work still to do, and not a problem. It is said with the boxes still empty, below.
     if (!f && planned(p) && stage !== "final") continue;
     if (!f && planned(p)) { problems.push({ ...entry(at, `has no file yet. Save it as \`${p.id}.html\` in the pieces folder (or as \`${p.id}.jsx\` or \`${p.id}.tsx\` for React). What you write about it is kept`), plan: true }); continue; }
-    if (!f) { err(at, `has no file in pieces/, and a route or a rule still uses it. Put its file back, or take it off the routes and rules that use it. If you renamed its file, the new file is listed as a new piece, and REFERENCE.md says how to keep what you wrote about this one`); continue; }
+    if (!f) { err(at, `has no file in pieces/, and a route or a rule still uses it. Put its file back, or take it off the routes and rules that use it. If you renamed its file, give the file its old name back, and change the piece's name in its Name box under Pieces instead`); continue; }
     Object.assign(forms, { [p.id]: f.form }); mains[p.id] = f.file; urls[p.id] = f.url; versions[p.id] = f.version;
     version = Math.max(version, f.version);
   }
